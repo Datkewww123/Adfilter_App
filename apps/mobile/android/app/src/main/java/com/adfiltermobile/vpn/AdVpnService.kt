@@ -12,7 +12,11 @@ import android.os.ParcelFileDescriptor
 import com.adfiltermobile.MainActivity
 import com.adfiltermobile.R
 import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.IOException
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
 
 class AdVpnService : VpnService() {
 
@@ -23,7 +27,41 @@ class AdVpnService : VpnService() {
     private const val NOTIFICATION_ID = 1001
     private const val TUN_CLIENT_ADDRESS = "10.0.0.2"
     private const val VIRTUAL_DNS_ADDRESS = "10.0.0.3"
+    private const val UPSTREAM_DNS_HOST = "1.1.1.1"
+    private const val UPSTREAM_DNS_PORT = 53
+    private const val UPSTREAM_TIMEOUT_MS = 2500
     private const val VPN_MTU = 1500
+
+    private val SEED_BLOCKED_DOMAINS =
+      setOf(
+        "doubleclick.net",
+        "googlesyndication.com",
+        "googleadservices.com",
+        "taboola.com",
+        "outbrain.com",
+        "criteo.com",
+        "criteo.net",
+        "pubmatic.com",
+        "rubiconproject.com",
+        "openx.net",
+        "adnxs.com",
+        "amazon-adsystem.com",
+        "moatads.com",
+        "scorecardresearch.com",
+        "popads.net",
+        "popcash.net",
+        "exoclick.com",
+        "juicyads.com",
+        "trafficjunky.net",
+        "tsyndicate.com",
+        "clickadu.com",
+        "adqc.net",
+        "magiamgia.space",
+        "mplmncb.com",
+        "sunwinchinhhang.com",
+        "gemwinchinhhang.com",
+        "rikvipchinhhang.com",
+      )
   }
 
   @Volatile private var vpnInterface: ParcelFileDescriptor? = null
@@ -55,6 +93,7 @@ class AdVpnService : VpnService() {
       return
     }
     VpnStateStore.updateStatus("STARTING", null)
+    VpnStateStore.setLoadedRules(SEED_BLOCKED_DOMAINS.size.toLong())
     ensureNotificationChannel()
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -78,9 +117,7 @@ class AdVpnService : VpnService() {
 
       try {
         builder.addDisallowedApplication(packageName)
-      } catch (_: Exception) {
-        // Bỏ qua nếu gói không tìm thấy trên môi trường đặc biệt
-      }
+      } catch (_: Exception) {}
 
       val pfd = builder.establish()
       if (pfd == null) {
@@ -109,15 +146,42 @@ class AdVpnService : VpnService() {
   }
 
   private fun runTunnelLoop(pfd: ParcelFileDescriptor) {
-    val buffer = ByteArray(VPN_MTU)
+    val inBuffer = ByteArray(VPN_MTU)
+    val upstreamBuffer = ByteArray(VPN_MTU)
+
     try {
       FileInputStream(pfd.fileDescriptor).use { input ->
-        while (running && !Thread.currentThread().isInterrupted) {
-          val length = input.read(buffer)
-          if (length <= 0) {
-            continue
+        FileOutputStream(pfd.fileDescriptor).use { output ->
+          val upstreamAddress = InetAddress.getByName(UPSTREAM_DNS_HOST)
+
+          while (running && !Thread.currentThread().isInterrupted) {
+            val length = input.read(inBuffer)
+            if (length <= 0) {
+              continue
+            }
+
+            val query = DnsPacketParser.parseIpv4UdpDns(inBuffer, length) ?: continue
+
+            if (isDomainBlocked(query.domain)) {
+              val blockedResponse = DnsPacketParser.buildBlockedDnsResponse(inBuffer, query)
+              output.write(blockedResponse)
+              output.flush()
+              VpnStateStore.recordBlocked(query.domain)
+            } else {
+              val forwarded =
+                forwardToUpstreamDns(
+                  rawPacket = inBuffer,
+                  query = query,
+                  upstreamAddress = upstreamAddress,
+                  responseBuffer = upstreamBuffer,
+                )
+              if (forwarded != null) {
+                output.write(forwarded)
+                output.flush()
+              }
+              VpnStateStore.recordAllowed()
+            }
           }
-          // Ngày 4 sẽ gắn DnsPacketParser xử lý gói UDP/53 tại đây
         }
       }
     } catch (_: IOException) {
@@ -125,58 +189,33 @@ class AdVpnService : VpnService() {
     }
   }
 
-  private fun stopTunnel() {
-    running = false
-    workerThread?.interrupt()
-    workerThread = null
-    try {
-      vpnInterface?.close()
-    } catch (_: IOException) {}
-    vpnInterface = null
-
-    try {
-      stopForeground(STOP_FOREGROUND_REMOVE)
-    } catch (_: Exception) {}
-
-    VpnStateStore.updateStatus("DISCONNECTED", null)
-  }
-
-  private fun ensureNotificationChannel() {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val manager = getSystemService(NotificationManager::class.java) ?: return
-      val channel =
-        NotificationChannel(
-          CHANNEL_ID,
-          "Khiên bảo vệ DNS AdFilter",
-          NotificationManager.IMPORTANCE_LOW,
-        ).apply {
-          description = "Duy trì bộ lọc quảng cáo DNS cục bộ trên thiết bị"
-          setShowBadge(false)
-        }
-      manager.createNotificationChannel(channel)
-    }
-  }
-
-  private fun buildNotification(): Notification {
-    val openAppIntent = Intent(this, MainActivity::class.java)
-    val pendingFlags =
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    val pendingIntent = PendingIntent.getActivity(this, 0, openAppIntent, pendingFlags)
-
-    val builder =
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        Notification.Builder(this, CHANNEL_ID)
-      } else {
-        @Suppress("DEPRECATION")
-        Notification.Builder(this)
+  private fun isDomainBlocked(host: String): Boolean {
+    var current = host.trim().lowercase().trimEnd('.')
+    while (current.isNotEmpty()) {
+      if (SEED_BLOCKED_DOMAINS.contains(current)) {
+        return true
       }
-
-    return builder
-      .setContentTitle("AdFilter Shield đang bật")
-      .setContentText("Đang bảo vệ DNS cục bộ (0 thu thập dữ liệu)")
-      .setSmallIcon(R.mipmap.ic_launcher)
-      .setContentIntent(pendingIntent)
-      .setOngoing(true)
-      .build()
+      val dot = current.indexOf('.')
+      if (dot == -1) {
+        return false
+      }
+      current = current.substring(dot + 1)
+    }
+    return false
   }
-}
+
+  private fun forwardToUpstreamDns(
+    rawPacket: ByteArray,
+    query: ParsedDnsQuery,
+    upstreamAddress: InetAddress,
+    responseBuffer: ByteArray,
+  ): ByteArray? {
+    var socket: DatagramSocket? = null
+    return try {
+      socket = DatagramSocket()
+      if (!protect(socket)) {
+        return null
+      }
+      socket.soTimeout = UPSTREAM_TIMEOUT_MS
+
+      val outReq

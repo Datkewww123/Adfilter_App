@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Platform,
   Pressable,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   CORE_ENGINE_VERSION,
   type DomainCheckResult,
@@ -30,7 +31,7 @@ const INITIAL_SNAPSHOT: VpnSnapshot = {
 };
 
 export function HomeScreen(): React.JSX.Element {
-  const insets = useSafeAreaInsets();
+  const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const [snapshot, setSnapshot] = useState<VpnSnapshot>(INITIAL_SNAPSHOT);
   const [domainInput, setDomainInput] = useState<string>('ads.taboola.com');
   const [checkResult, setCheckResult] = useState<DomainCheckResult | null>(() =>
@@ -96,7 +97,7 @@ export function HomeScreen(): React.JSX.Element {
       style={styles.screen}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 24 },
+        { paddingTop: topInset + 16, paddingBottom: 32 },
       ]}>
       <View style={styles.header}>
         <Text style={styles.brandTitle}>AdFilter Shield</Text>

@@ -1,0 +1,30 @@
+# AdFilter Android DNS Blocklist
+# rulesVersion: 2026-11-28
+# domains: 27
+adnxs.com
+adqc.net
+amazon-adsystem.com
+clickadu.com
+criteo.com
+criteo.net
+doubleclick.net
+exoclick.com
+gemwinchinhhang.com
+googleadservices.com
+googlesyndication.com
+juicyads.com
+magiamgia.space
+moatads.com
+mplmncb.com
+openx.net
+outbrain.com
+popads.net
+popcash.net
+pubmatic.com
+rikvipchinhhang.com
+rubiconproject.com
+scorecardresearch.com
+sunwinchinhhang.com
+taboola.com
+trafficjunky.net
+tsyndicate.com

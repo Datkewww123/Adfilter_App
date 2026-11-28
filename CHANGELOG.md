@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- Khởi tạo ứng dụng di động `apps/mobile` bằng **React Native 0.88.1 + TypeScript `strict`** liên kết trực tiếp với `@adfilter/core`.
+- Xây dựng giao diện màn hình chính `HomeScreen.tsx` (nút Khiên Bật/Tắt VPN, thống kê số truy vấn đã chặn, công cụ kiểm tra nhanh tên miền) và cầu nối `vpnBridge.ts`.
+- Xây dựng Native Module Kotlin `AdVpnModule`, `AdVpnPackage`, `VpnStateStore` và dịch vụ `AdVpnService` thiết lập đường hầm mạng ảo `TUN` (`10.0.0.2`, chỉ định tuyến máy chủ DNS ảo `10.0.0.3/32`).
+- Xây dựng bộ phân tích gói tin `DnsPacketParser.kt` (chặn tại chỗ bằng `0.0.0.0`/`NXDOMAIN` và chuyển tiếp truy vấn hợp lệ qua `1.1.1.1` bằng socket `protect()`).
+- Tự động đồng bộ `blocklist.txt` từ `@adfilter/core` vào `assets` Android và tích hợp bộ khớp hậu tố `BlocklistMatcher.kt` có khóa bảo vệ cứng ngân hàng/thanh toán/SSO.
+
 ## [0.1.1] - 2026-11-27
 
 ### Fixed

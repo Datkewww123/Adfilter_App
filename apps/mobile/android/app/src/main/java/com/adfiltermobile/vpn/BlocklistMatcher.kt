@@ -20,9 +20,12 @@ class BlocklistMatcher(initialDomains: Iterable<String> = emptyList()) {
   val size: Int
     get() = blockedSet.size
 
-  fun shouldBlock(rawHost: String): Boolean {
+  fun shouldBlock(
+    rawHost: String,
+    userWhitelistedDomains: Set<String> = emptySet(),
+  ): Boolean {
     val host = normalizeHost(rawHost)
-    if (host.isEmpty() || isProtectedHost(host)) {
+    if (host.isEmpty() || isProtectedHost(host) || isUserWhitelisted(host, userWhitelistedDomains)) {
       return false
     }
 
@@ -110,6 +113,15 @@ class BlocklistMatcher(initialDomains: Iterable<String> = emptyList()) {
       }
       return PROTECTED_SUFFIXES.any { protectedDomain ->
         host == protectedDomain || host.endsWith(".$protectedDomain")
+      }
+    }
+
+    fun isUserWhitelisted(host: String, whitelist: Set<String>): Boolean {
+      if (whitelist.isEmpty()) {
+        return false
+      }
+      return whitelist.any { w ->
+        host == w || host.endsWith(".$w")
       }
     }
 

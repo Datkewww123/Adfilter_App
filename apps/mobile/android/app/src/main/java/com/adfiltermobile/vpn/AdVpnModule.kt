@@ -78,6 +78,65 @@ class AdVpnModule(reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun clearStats(promise: Promise) {
+    VpnStateStore.clearStats()
+    promise.resolve(VpnStateStore.snapshot().toWritableMap())
+  }
+
+  @ReactMethod
+  fun getPreferences(promise: Promise) {
+    val prefs = VpnPreferencesStore.load(reactApplicationContext)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
+  fun setUpstreamDns(provider: String, promise: Promise) {
+    val prefs = VpnPreferencesStore.setUpstreamDns(reactApplicationContext, provider)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
+  fun setFilterToggles(
+    globalEnabled: Boolean,
+    vietnamEnabled: Boolean,
+    autoStartOnBoot: Boolean,
+    promise: Promise,
+  ) {
+    val prefs =
+      VpnPreferencesStore.setFilterToggles(
+        reactApplicationContext,
+        globalEnabled,
+        vietnamEnabled,
+        autoStartOnBoot,
+      )
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
+  fun addWhitelistedDomain(domain: String, promise: Promise) {
+    val prefs = VpnPreferencesStore.addWhitelistedDomain(reactApplicationContext, domain)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
+  fun removeWhitelistedDomain(domain: String, promise: Promise) {
+    val prefs = VpnPreferencesStore.removeWhitelistedDomain(reactApplicationContext, domain)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
+  fun addWhitelistedApp(packageName: String, promise: Promise) {
+    val prefs = VpnPreferencesStore.addWhitelistedApp(reactApplicationContext, packageName)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
+  fun removeWhitelistedApp(packageName: String, promise: Promise) {
+    val prefs = VpnPreferencesStore.removeWhitelistedApp(reactApplicationContext, packageName)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
   fun startVpn(promise: Promise) {
     val context = reactApplicationContext
     val prepareIntent = VpnService.prepare(context)
@@ -110,14 +169,10 @@ class AdVpnModule(reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun addListener(eventName: String) {
-    // Bắt buộc khai báo cho NativeEventEmitter của React Native
-  }
+  fun addListener(eventName: String) {}
 
   @ReactMethod
-  fun removeListeners(count: Int) {
-    // Bắt buộc khai báo cho NativeEventEmitter của React Native
-  }
+  fun removeListeners(count: Int) {}
 
   private fun launchVpnService() {
     val context = reactApplicationContext

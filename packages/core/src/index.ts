@@ -1,4 +1,4 @@
-export const version = '0.2.0';
+export const version = '0.3.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -6,5 +6,6 @@ export * from './whitelist';
 export * from './adFields';
 export * from './classifier';
 export * from './ruleParser';
+export * from './dnsStats';
 export * from './compile/android';
 export * from './compile/ios';

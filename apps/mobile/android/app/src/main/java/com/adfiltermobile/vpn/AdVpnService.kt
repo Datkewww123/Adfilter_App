@@ -26,9 +26,10 @@ class AdVpnService : VpnService() {
     private const val BLOCKLIST_ASSET_NAME = "blocklist.txt"
     private const val CHANNEL_ID = "adfilter_vpn_shield"
     private const val NOTIFICATION_ID = 1001
-    private const val TUN_CLIENT_ADDRESS = "10.0.0.2"
-    private const val VIRTUAL_DNS_ADDRESS = "10.0.0.3"
-    private const val UPSTREAM_DNS_HOST = "1.1.1.1"
+    private const val TUN_CLIENT_IPV4 = "10.0.0.2"
+    private const val VIRTUAL_DNS_IPV4 = "10.0.0.3"
+    private const val TUN_CLIENT_IPV6 = "fd00::2"
+    private const val VIRTUAL_DNS_IPV6 = "fd00::3"
     private const val UPSTREAM_DNS_PORT = 53
     private const val UPSTREAM_TIMEOUT_MS = 2500
     private const val VPN_MTU = 1500
@@ -41,15 +42,18 @@ class AdVpnService : VpnService() {
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     if (intent?.action == ACTION_STOP) {
+      VpnPreferencesStore.setVpnActiveFlag(this, false)
       stopTunnel()
       stopSelf()
       return START_NOT_STICKY
     }
+    VpnPreferencesStore.setVpnActiveFlag(this, true)
     startTunnel()
     return START_STICKY
   }
 
   override fun onRevoke() {
+    VpnPreferencesStore.setVpnActiveFlag(this, false)
     stopTunnel()
     super.onRevoke()
   }
@@ -73,7 +77,14 @@ class AdVpnService : VpnService() {
       return
     }
     VpnStateStore.updateStatus("STARTING", null)
-    val matcher = loadMatcherFromAssets()
+    val prefs = VpnPreferencesStore.load(this)
+    val filtersActive = prefs.globalFilterEnabled || prefs.vietnamFilterEnabled
+    val matcher =
+      if (filtersActive) {
+        loadMatcherFromAssets()
+      } else {
+        BlocklistMatcher(emptyList())
+      }
     blocklistMatcher = matcher
     VpnStateStore.setLoadedRules(matcher.size.toLong())
     ensureNotificationChannel()
@@ -93,13 +104,20 @@ class AdVpnService : VpnService() {
         Builder()
           .setSession("AdFilter DNS Shield")
           .setMtu(VPN_MTU)
-          .addAddress(TUN_CLIENT_ADDRESS, 32)
-          .addDnsServer(VIRTUAL_DNS_ADDRESS)
-          .addRoute(VIRTUAL_DNS_ADDRESS, 32)
+          .addAddress(TUN_CLIENT_IPV4, 32)
+          .addDnsServer(VIRTUAL_DNS_IPV4)
+          .addRoute(VIRTUAL_DNS_IPV4, 32)
+          .addAddress(TUN_CLIENT_IPV6, 128)
+          .addDnsServer(VIRTUAL_DNS_IPV6)
+          .addRoute(VIRTUAL_DNS_IPV6, 128)
 
-      try {
-        builder.addDisallowedApplication(packageName)
-      } catch (_: Exception) {}
+      val excludedPackages = HashSet<String>(prefs.whitelistedApps)
+      excludedPackages.add(packageName)
+      for (pkg in excludedPackages) {
+        try {
+          builder.addDisallowedApplication(pkg)
+        } catch (_: Exception) {}
+      }
 
       val pfd = builder.establish()
       if (pfd == null) {
@@ -134,8 +152,6 @@ class AdVpnService : VpnService() {
     try {
       FileInputStream(pfd.fileDescriptor).use { input ->
         FileOutputStream(pfd.fileDescriptor).use { output ->
-          val upstreamAddress = InetAddress.getByName(UPSTREAM_DNS_HOST)
-
           while (running && !Thread.currentThread().isInterrupted) {
             val length = input.read(inBuffer)
             if (length <= 0) {
@@ -143,13 +159,17 @@ class AdVpnService : VpnService() {
             }
 
             val query = DnsPacketParser.parseIpv4UdpDns(inBuffer, length) ?: continue
+            val currentPrefs = VpnPreferencesStore.load(this)
+            val whitelistedDomains = currentPrefs.whitelistedDomains.toSet()
 
-            if (blocklistMatcher.shouldBlock(query.domain)) {
+            if (blocklistMatcher.shouldBlock(query.domain, whitelistedDomains)) {
               val blockedResponse = DnsPacketParser.buildBlockedDnsResponse(inBuffer, query)
               output.write(blockedResponse)
               output.flush()
               VpnStateStore.recordBlocked(query.domain)
             } else {
+              val upstreamIp = VpnPreferencesStore.resolveUpstreamDnsIp(this)
+              val upstreamAddress = InetAddress.getByName(upstreamIp)
               val forwarded =
                 forwardToUpstreamDns(
                   rawPacket = inBuffer,
@@ -161,7 +181,7 @@ class AdVpnService : VpnService() {
                 output.write(forwarded)
                 output.flush()
               }
-              VpnStateStore.recordAllowed()
+              VpnStateStore.recordAllowed(query.domain)
             }
           }
         }

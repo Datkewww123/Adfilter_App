@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.3.0] - 2026-11-29
+
+### Added
+- Bổ sung bộ quản lý nhật ký truy vấn DNS giới hạn dung lượng (Ring Buffer `DnsStatsTracker` tối đa 100 bản ghi gần nhất), thống kê Top tên miền bị chặn và cấu hình `ShieldPreferences` trong `@adfilter/core`.
+- Xây dựng `VpnPreferencesStore.kt` lưu trữ bền vững trên Android (`SharedPreferences`): lựa chọn máy chủ Upstream DNS (`Cloudflare`, `Google`, `Quad9`), công tắc bộ lọc Quốc tế / Việt Nam, tự khởi động cùng hệ thống, danh sách Whitelist tên miền và Whitelist ứng dụng (`packageName`).
+- Xây dựng `BootCompletedReceiver.kt` tự động khôi phục Khiên VPN sau khi khởi động lại thiết bị Android (`BOOT_COMPLETED`) nếu người dùng bật tùy chọn tự khởi động.
+- Nâng cấp `AdVpnService.kt`: hỗ trợ địa chỉ giao diện `TUN` Dual-Stack IPv4 + IPv6 (`fd00:1:fd00:1:fd00:1:fd00:1/128`), định tuyến DNS IPv6 (`2606:4700:4700::1111/128`), loại trừ ứng dụng nằm trong Per-App Whitelist bằng `addDisallowedApplication(pkg)` và ghi nhận nhật ký DNS theo thời gian thực.
+- Mở rộng giao diện ứng dụng di động `apps/mobile` lên 3 tab chuyên biệt: **Khiên Bảo Vệ** (`HomeScreen.tsx`), **Nhật Ký DNS** (`StatsScreen.tsx`) và **Cài Đặt & Whitelist** (`SettingsScreen.tsx`).
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

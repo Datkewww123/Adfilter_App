@@ -6,5 +6,6 @@ export * from './whitelist';
 export * from './adFields';
 export * from './classifier';
 export * from './ruleParser';
+export * from './dnsStats';
 export * from './compile/android';
 export * from './compile/ios';

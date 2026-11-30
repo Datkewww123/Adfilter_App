@@ -8,5 +8,6 @@ export * from './classifier';
 export * from './ruleParser';
 export * from './dnsStats';
 export * from './cosmeticEngine';
+export * from './webViewInject';
 export * from './compile/android';
 export * from './compile/ios';

@@ -137,6 +137,19 @@ class AdVpnModule(reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun addCustomCosmeticSelector(selector: String, promise: Promise) {
+    val prefs = VpnPreferencesStore.addCustomCosmeticSelector(reactApplicationContext, selector)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
+  fun removeCustomCosmeticSelector(selector: String, promise: Promise) {
+    val prefs =
+      VpnPreferencesStore.removeCustomCosmeticSelector(reactApplicationContext, selector)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
   fun startVpn(promise: Promise) {
     val context = reactApplicationContext
     val prepareIntent = VpnService.prepare(context)

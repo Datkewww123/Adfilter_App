@@ -30,6 +30,7 @@ export interface ShieldPreferences {
   upstreamDns: UpstreamDnsProvider;
   whitelistedDomains: string[];
   whitelistedApps: string[];
+  customCosmeticSelectors?: string[];
 }
 
 export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
@@ -39,6 +40,7 @@ export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
   upstreamDns: 'cloudflare',
   whitelistedDomains: [],
   whitelistedApps: [],
+  customCosmeticSelectors: [],
 };
 
 export interface DnsLogEntry {

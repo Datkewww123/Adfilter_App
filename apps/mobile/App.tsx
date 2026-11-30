@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { BrowserScreen } from './src/screens/BrowserScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
-import { StatsScreen } from './src/screens/StatsScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { StatsScreen } from './src/screens/StatsScreen';
 
-type TabKey = 'shield' | 'stats' | 'settings';
+type TabKey = 'shield' | 'browser' | 'stats' | 'settings';
 
 function App(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<TabKey>('shield');
@@ -15,6 +16,7 @@ function App(): React.JSX.Element {
 
       <View style={styles.screenArea}>
         {activeTab === 'shield' && <HomeScreen />}
+        {activeTab === 'browser' && <BrowserScreen />}
         {activeTab === 'stats' && <StatsScreen />}
         {activeTab === 'settings' && <SettingsScreen />}
       </View>
@@ -25,7 +27,16 @@ function App(): React.JSX.Element {
           onPress={() => setActiveTab('shield')}
           style={[styles.tabItem, activeTab === 'shield' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'shield' && styles.tabTextActive]}>
-            Khiên Bảo Vệ
+            Khiên DNS
+          </Text>
+        </Pressable>
+
+        <Pressable
+          testID="tab-browser"
+          onPress={() => setActiveTab('browser')}
+          style={[styles.tabItem, activeTab === 'browser' && styles.tabItemActive]}>
+          <Text style={[styles.tabText, activeTab === 'browser' && styles.tabTextActive]}>
+            Trình Duyệt
           </Text>
         </Pressable>
 
@@ -34,7 +45,7 @@ function App(): React.JSX.Element {
           onPress={() => setActiveTab('stats')}
           style={[styles.tabItem, activeTab === 'stats' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'stats' && styles.tabTextActive]}>
-            Nhật Ký DNS
+            Nhật Ký
           </Text>
         </Pressable>
 
@@ -66,8 +77,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#1E293B',
     paddingVertical: 10,
-    paddingHorizontal: 12,
-    gap: 8,
+    paddingHorizontal: 10,
+    gap: 6,
   },
   tabItem: {
     flex: 1,
@@ -80,7 +91,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     color: '#64748B',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
   },
   tabTextActive: {

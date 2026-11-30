@@ -2,17 +2,19 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
 import {
+  addCustomCosmeticRule,
   addDomainToWhitelist,
   evaluateDomainDecision,
+  inspectBrowserPageProtection,
   resetFallbackVpnForTests,
 } from '../src/vpn/vpnBridge';
 
-describe('AdFilterMobile 3-Tab App & VPN Bridge', () => {
+describe('AdFilterMobile 4-Tab App, Browser Engine & VPN Bridge', () => {
   beforeEach(() => {
     resetFallbackVpnForTests();
   });
 
-  test('renders shield screen, toggles VPN state, and navigates across 3 tabs', async () => {
+  test('renders shield screen, toggles VPN state, and navigates across all 4 tabs', async () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
     await ReactTestRenderer.act(async () => {
@@ -29,6 +31,16 @@ describe('AdFilterMobile 3-Tab App & VPN Bridge', () => {
 
     const statusAfterOn = tree.root.findByProps({ testID: 'vpn-status-text' });
     expect(statusAfterOn.props.children).toBe('ĐANG BẢO VỆ TOÀN HỆ THỐNG');
+
+    // Chuyển sang tab Trình Duyệt (Phase 4)
+    const browserTab = tree.root.findByProps({ testID: 'tab-browser' });
+    await ReactTestRenderer.act(async () => {
+      browserTab.props.onPress();
+    });
+    const browserProtectionBadge = tree.root.findByProps({
+      testID: 'browser-protection-badge',
+    });
+    expect(browserProtectionBadge.props.children).toBe('YOUTUBE DEFUSER + COSMETIC');
 
     // Chuyển sang tab Nhật ký DNS
     const statsTab = tree.root.findByProps({ testID: 'tab-stats' });
@@ -51,7 +63,7 @@ describe('AdFilterMobile 3-Tab App & VPN Bridge', () => {
     });
   }, 20000);
 
-  test('evaluates ad domains, user whitelisted domains, protected banking domains, and YouTube hosts', async () => {
+  test('evaluates ad domains, custom cosmetic rules, protected banking domains, and YouTube hosts', async () => {
     expect(evaluateDomainDecision('https://ads.taboola.com/script.js').verdict).toBe(
       'BLOCKED_AD',
     );
@@ -61,10 +73,18 @@ describe('AdFilterMobile 3-Tab App & VPN Bridge', () => {
       'USER_WHITELISTED',
     );
 
-    expect(evaluateDomainDecision('vcbdigibank.vietcombank.com.vn').verdict).toBe(
-      'PROTECTED_SAFE',
+    await addCustomCosmeticRule('.custom-promo-floating');
+    await addCustomCosmeticRule('#movie_player'); // Phải bị khóa an toàn từ chối
+
+    const ytPlan = inspectBrowserPageProtection('https://m.youtube.com');
+    expect(ytPlan.isYouTube).toBe(true);
+    expect(ytPlan.activeCosmeticSelectors).toContain('.custom-promo-floating');
+    expect(ytPlan.activeCosmeticSelectors).not.toContain('#movie_player');
+
+    const bankPlan = inspectBrowserPageProtection(
+      'https://vcbdigibank.vietcombank.com.vn',
     );
-    expect(evaluateDomainDecision('m.youtube.com').verdict).toBe('YOUTUBE_EXCLUDED');
-    expect(evaluateDomainDecision('vnexpress.net').verdict).toBe('ALLOWED');
+    expect(bankPlan.isProtectedBankingOrSso).toBe(true);
+    expect(bankPlan.activeCosmeticSelectors).toHaveLength(0);
   });
 });

@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.4.0] - 2026-11-30
+
+### Added
+- Xây dựng engine lọc phần tử quảng cáo `cosmeticEngine.ts` trong `@adfilter/core`: phân giải CSS selector theo tên miền, tích hợp danh sách selector ẩn quảng cáo an toàn cho YouTube Mobile (`m.youtube.com`), khóa cấm tuyệt đối các selector nguy hiểm (`#movie_player`, `video`, `body`, `html`) và tự động bỏ qua 100% trang ngân hàng/thanh toán/SSO (`PROTECTED_DOMAINS`).
+- Xây dựng hàm `sanitizeYouTubePayload` và bộ sinh script tiêm WebView `webViewInject.ts` (`buildMobileInjectScript`, `shouldInterceptWebViewRequest`, `normalizePickedSelector`) giúp gỡ bỏ các trường `adPlacements`, `playerAds`, `adSlots` khỏi JSON player YouTube ở thời điểm `document-start`, tự động bấm nút bỏ qua quảng cáo và hỗ trợ chế độ chạm chọn phần tử cảm ứng (Element Picker).
+- Xây dựng cổng đánh giá chất lượng tự động `mobileBrowserEval.ts` (`evaluateMobileBrowserProtection`) trên bộ mẫu Golden Dataset di động đạt `precision = 1.0`, `recall = 1.0` (`>= 0.90`) và `0` false-positive trên luồng phát video chính & cổng ngân hàng.
+- Mở rộng `VpnPreferencesStore.kt`, `AdVpnModule.kt` và `vpnBridge.ts` để lưu trữ bền vững các luật Cosmetic tùy chỉnh của người dùng.
+- Xây dựng màn hình **Trình Duyệt Bảo Vệ** (`BrowserScreen.tsx`) và nâng cấp thanh điều hướng `App.tsx` lên 4 tab chuyên biệt (**Khiên DNS**, **Trình Duyệt**, **Nhật Ký**, **Cài Đặt**).
+
 ## [0.3.0] - 2026-11-29
 
 ### Added

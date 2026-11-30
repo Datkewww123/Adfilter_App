@@ -9,11 +9,15 @@ import {
   UPSTREAM_DNS_SERVERS,
   type UpstreamDnsProvider,
   addToWhitelist,
+  buildMobileInjectScript,
   isProtectedHost,
+  isSafeCosmeticSelector,
   isUserWhitelisted,
   isYouTubeHost,
   normalizeHost,
   removeFromWhitelist,
+  resolveCosmeticSelectorsForHost,
+  shouldInterceptWebViewRequest,
   version as coreVersion,
 } from '@adfilter/core';
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
@@ -69,6 +73,8 @@ interface NativeAdVpnSpec {
   removeWhitelistedDomain(domain: string): Promise<ShieldPreferences>;
   addWhitelistedApp(packageName: string): Promise<ShieldPreferences>;
   removeWhitelistedApp(packageName: string): Promise<ShieldPreferences>;
+  addCustomCosmeticSelector?(selector: string): Promise<ShieldPreferences>;
+  removeCustomCosmeticSelector?(selector: string): Promise<ShieldPreferences>;
   addListener(eventName: string): void;
   removeListeners(count: number): void;
 }
@@ -103,6 +109,7 @@ let fallbackPrefs: ShieldPreferences = {
   ...DEFAULT_SHIELD_PREFERENCES,
   whitelistedDomains: [],
   whitelistedApps: [],
+  customCosmeticSelectors: [],
 };
 
 let fallbackSnapshot: VpnSnapshot = {
@@ -196,6 +203,7 @@ export function resetFallbackVpnForTests(): void {
     ...DEFAULT_SHIELD_PREFERENCES,
     whitelistedDomains: [],
     whitelistedApps: [],
+    customCosmeticSelectors: [],
   };
   fallbackSnapshot = {
     status: 'DISCONNECTED',
@@ -268,6 +276,7 @@ export async function getShieldPreferences(): Promise<ShieldPreferences> {
     ...fallbackPrefs,
     whitelistedDomains: [...fallbackPrefs.whitelistedDomains],
     whitelistedApps: [...fallbackPrefs.whitelistedApps],
+    customCosmeticSelectors: [...(fallbackPrefs.customCosmeticSelectors ?? [])],
   };
 }
 
@@ -350,6 +359,93 @@ export async function removeAppFromWhitelist(packageName: string): Promise<Shiel
     whitelistedApps: fallbackPrefs.whitelistedApps.filter((item) => item !== pkg),
   };
   return getShieldPreferences();
+}
+
+export async function addCustomCosmeticRule(selector: string): Promise<ShieldPreferences> {
+  if (Platform.OS === 'android' && nativeAdVpn?.addCustomCosmeticSelector) {
+    return nativeAdVpn.addCustomCosmeticSelector(selector);
+  }
+  const trimmed = selector.trim();
+  if (isSafeCosmeticSelector(trimmed)) {
+    const next = new Set(fallbackPrefs.customCosmeticSelectors ?? []);
+    next.add(trimmed);
+    fallbackPrefs = {
+      ...fallbackPrefs,
+      customCosmeticSelectors: [...next].sort(),
+    };
+  }
+  return getShieldPreferences();
+}
+
+export async function removeCustomCosmeticRule(selector: string): Promise<ShieldPreferences> {
+  if (Platform.OS === 'android' && nativeAdVpn?.removeCustomCosmeticSelector) {
+    return nativeAdVpn.removeCustomCosmeticSelector(selector);
+  }
+  const trimmed = selector.trim();
+  fallbackPrefs = {
+    ...fallbackPrefs,
+    customCosmeticSelectors: (fallbackPrefs.customCosmeticSelectors ?? []).filter(
+      (item) => item !== trimmed,
+    ),
+  };
+  return getShieldPreferences();
+}
+
+export interface BrowserPageProtectionPlan {
+  url: string;
+  host: string;
+  isProtectedBankingOrSso: boolean;
+  isYouTube: boolean;
+  activeCosmeticSelectors: string[];
+  injectedScript: string;
+  blockedSubRequestsCount: number;
+}
+
+export function inspectBrowserPageProtection(
+  rawUrl: string,
+  sampleSubRequests: readonly string[] = [],
+  enableElementPicker: boolean = false,
+): BrowserPageProtectionPlan {
+  const cleanedUrl = rawUrl.trim();
+  const withProtocol = /^https?:\/\//i.test(cleanedUrl)
+    ? cleanedUrl
+    : `https://${cleanedUrl}`;
+  const hostPart = withProtocol.replace(/^https?:\/\//i, '').split('/')[0] ?? '';
+  const host = normalizeHost(hostPart);
+  const customSelectors = fallbackPrefs.customCosmeticSelectors ?? [];
+  const whitelist = fallbackPrefs.whitelistedDomains;
+
+  const activeCosmeticSelectors = resolveCosmeticSelectorsForHost(
+    host,
+    undefined,
+    customSelectors,
+    whitelist,
+  );
+  const injectedScript = buildMobileInjectScript({
+    host,
+    customUserSelectors: customSelectors,
+    userWhitelist: whitelist,
+    enableElementPicker,
+    enableYouTubeDefuser: true,
+  });
+
+  let blockedSubRequestsCount = 0;
+  for (const reqUrl of sampleSubRequests) {
+    const decision = shouldInterceptWebViewRequest(reqUrl, host, whitelist);
+    if (decision.shouldBlock) {
+      blockedSubRequestsCount += 1;
+    }
+  }
+
+  return {
+    url: withProtocol,
+    host,
+    isProtectedBankingOrSso: isProtectedHost(host),
+    isYouTube: isYouTubeHost(host),
+    activeCosmeticSelectors,
+    injectedScript,
+    blockedSubRequestsCount,
+  };
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

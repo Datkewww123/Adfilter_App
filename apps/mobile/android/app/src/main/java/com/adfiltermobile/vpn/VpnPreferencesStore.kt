@@ -11,6 +11,7 @@ data class ShieldPrefsData(
   val upstreamDns: String,
   val whitelistedDomains: List<String>,
   val whitelistedApps: List<String>,
+  val customCosmeticSelectors: List<String>,
 ) {
   fun toWritableMap(): WritableMap {
     val map = Arguments.createMap()
@@ -30,6 +31,12 @@ data class ShieldPrefsData(
       appsArray.pushString(app)
     }
     map.putArray("whitelistedApps", appsArray)
+
+    val cosmeticArray = Arguments.createArray()
+    for (selector in customCosmeticSelectors) {
+      cosmeticArray.pushString(selector)
+    }
+    map.putArray("customCosmeticSelectors", cosmeticArray)
     return map
   }
 }
@@ -42,7 +49,11 @@ object VpnPreferencesStore {
   private const val KEY_UPSTREAM_DNS = "upstream_dns"
   private const val KEY_WHITELIST_DOMAINS = "whitelisted_domains"
   private const val KEY_WHITELIST_APPS = "whitelisted_apps"
+  private const val KEY_CUSTOM_COSMETIC = "custom_cosmetic_selectors"
   private const val KEY_WAS_VPN_ACTIVE = "was_vpn_active"
+
+  private val FORBIDDEN_SELECTORS =
+    setOf("#movie_player", "video", "body", "html", "head", "main", "#app", "#root")
 
   private fun prefs(context: Context) =
     context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -59,6 +70,11 @@ object VpnPreferencesStore {
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .sorted()
+    val cosmetic =
+      (p.getStringSet(KEY_CUSTOM_COSMETIC, emptySet()) ?: emptySet())
+        .map { it.trim() }
+        .filter { isSafeSelector(it) }
+        .sorted()
 
     return ShieldPrefsData(
       globalFilterEnabled = p.getBoolean(KEY_GLOBAL_ENABLED, true),
@@ -67,7 +83,18 @@ object VpnPreferencesStore {
       upstreamDns = p.getString(KEY_UPSTREAM_DNS, "cloudflare") ?: "cloudflare",
       whitelistedDomains = domains,
       whitelistedApps = apps,
+      customCosmeticSelectors = cosmetic,
     )
+  }
+
+  private fun isSafeSelector(raw: String): Boolean {
+    val sel = raw.trim()
+    if (sel.isEmpty() || sel.length > 240) return false
+    if (FORBIDDEN_SELECTORS.contains(sel.lowercase())) return false
+    if (sel.contains('{') || sel.contains('}') || sel.contains('<') || sel.contains('>')) {
+      return false
+    }
+    return true
   }
 
   fun resolveUpstreamDnsIp(context: Context): String =
@@ -138,6 +165,25 @@ object VpnPreferencesStore {
     val current = HashSet(load(context).whitelistedApps)
     current.remove(pkg)
     prefs(context).edit().putStringSet(KEY_WHITELIST_APPS, current).apply()
+    return load(context)
+  }
+
+  fun addCustomCosmeticSelector(context: Context, rawSelector: String): ShieldPrefsData {
+    val sel = rawSelector.trim()
+    if (!isSafeSelector(sel)) {
+      return load(context)
+    }
+    val current = HashSet(load(context).customCosmeticSelectors)
+    current.add(sel)
+    prefs(context).edit().putStringSet(KEY_CUSTOM_COSMETIC, current).apply()
+    return load(context)
+  }
+
+  fun removeCustomCosmeticSelector(context: Context, rawSelector: String): ShieldPrefsData {
+    val sel = rawSelector.trim()
+    val current = HashSet(load(context).customCosmeticSelectors)
+    current.remove(sel)
+    prefs(context).edit().putStringSet(KEY_CUSTOM_COSMETIC, current).apply()
     return load(context)
   }
 

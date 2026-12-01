@@ -11,5 +11,6 @@ export * from './cosmeticEngine';
 export * from './webViewInject';
 export * from './mobileBrowserEval';
 export * from './ruleUpdater';
+export * from './iosPackManifest';
 export * from './compile/android';
 export * from './compile/ios';

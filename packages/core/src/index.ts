@@ -10,5 +10,6 @@ export * from './dnsStats';
 export * from './cosmeticEngine';
 export * from './webViewInject';
 export * from './mobileBrowserEval';
+export * from './ruleUpdater';
 export * from './compile/android';
 export * from './compile/ios';

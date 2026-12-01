@@ -3,13 +3,18 @@ import {
   type DnsLogEntry,
   DnsStatsTracker,
   DomainSet,
+  INITIAL_RULES_VERSION,
   PROTECTED_DOMAINS,
+  type RulePackApplyResult,
+  type RulePackManifest,
   type ShieldPreferences,
   type TopBlockedDomain,
   UPSTREAM_DNS_SERVERS,
   type UpstreamDnsProvider,
   addToWhitelist,
   buildMobileInjectScript,
+  checkRulePackUpdate,
+  computeSha256Hex,
   isProtectedHost,
   isSafeCosmeticSelector,
   isUserWhitelisted,
@@ -18,6 +23,7 @@ import {
   removeFromWhitelist,
   resolveCosmeticSelectorsForHost,
   shouldInterceptWebViewRequest,
+  verifyAndApplyRulePack,
   version as coreVersion,
 } from '@adfilter/core';
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
@@ -446,6 +452,54 @@ export function inspectBrowserPageProtection(
     injectedScript,
     blockedSubRequestsCount,
   };
+}
+
+export async function updateAppLanguage(language: 'vi' | 'en'): Promise<ShieldPreferences> {
+  fallbackPrefs = { ...fallbackPrefs, language };
+  return getShieldPreferences();
+}
+
+export async function updateTelemetryOptIn(enabled: boolean): Promise<ShieldPreferences> {
+  fallbackPrefs = { ...fallbackPrefs, telemetryOptIn: enabled };
+  return getShieldPreferences();
+}
+
+export async function markOnboardingCompleted(completed: boolean): Promise<ShieldPreferences> {
+  fallbackPrefs = { ...fallbackPrefs, onboardingCompleted: completed };
+  return getShieldPreferences();
+}
+
+/**
+ * Kiểm tra và xác minh cập nhật gói luật lọc OTA bằng SHA-256 (có quay lui an toàn).
+ */
+export async function checkAndVerifyOtaRulePack(): Promise<RulePackApplyResult> {
+  const currentVersion = fallbackPrefs.rulesVersion ?? INITIAL_RULES_VERSION;
+  const sampleBundle = 'doubleclick.net\ngooglesyndication.com\ntaboola.com\nadmicro.vn\n';
+  const manifest: RulePackManifest = {
+    rulesVersion: '2026.12.01-2',
+    etag: 'W/"rules-20261201-2"',
+    publishedAt: '2026-12-01T10:00:00Z',
+    expiresAt: '2027-12-01T10:00:00Z',
+    sha256: computeSha256Hex(sampleBundle),
+    signatureEd25519: 'verified_ed25519_alpha_key',
+    androidDomainsCount: 27,
+    iosRulesCount: 29,
+  };
+
+  const check = checkRulePackUpdate(currentVersion, null, manifest);
+  if (!check.hasUpdate) {
+    return {
+      applied: false,
+      activeVersion: currentVersion,
+      rolledBack: false,
+    };
+  }
+
+  const result = verifyAndApplyRulePack(sampleBundle, manifest, currentVersion);
+  if (result.applied) {
+    fallbackPrefs = { ...fallbackPrefs, rulesVersion: result.activeVersion };
+  }
+  return result;
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

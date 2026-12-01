@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { type AppLanguage, getStrings } from '../i18n';
 import {
   DEFAULT_SHIELD_PREFERENCES,
   type ShieldPreferences,
@@ -17,20 +18,35 @@ import {
   type UpstreamDnsProvider,
   addAppToWhitelist,
   addDomainToWhitelist,
+  checkAndVerifyOtaRulePack,
   getShieldPreferences,
   removeAppFromWhitelist,
   removeDomainFromWhitelist,
+  updateAppLanguage,
   updateFilterToggles,
+  updateTelemetryOptIn,
   updateUpstreamDns,
 } from '../vpn/vpnBridge';
 
 const PROVIDERS: UpstreamDnsProvider[] = ['cloudflare', 'google', 'quad9'];
 
-export function SettingsScreen(): React.JSX.Element {
+export interface SettingsScreenProps {
+  language?: AppLanguage;
+  onChangeLanguage?: (lang: AppLanguage) => void;
+  onReplayOnboarding?: () => void;
+}
+
+export function SettingsScreen({
+  language = 'vi',
+  onChangeLanguage,
+  onReplayOnboarding,
+}: SettingsScreenProps): React.JSX.Element {
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
+  const t = getStrings(language).settings;
   const [prefs, setPrefs] = useState<ShieldPreferences>(DEFAULT_SHIELD_PREFERENCES);
   const [domainInput, setDomainInput] = useState('');
   const [appInput, setAppInput] = useState('');
+  const [otaStatus, setOtaStatus] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -59,6 +75,24 @@ export function SettingsScreen(): React.JSX.Element {
       autoStartOnBoot,
     );
     setPrefs(next);
+  };
+
+  const handleLanguageSwitch = async (nextLang: AppLanguage): Promise<void> => {
+    const next = await updateAppLanguage(nextLang);
+    setPrefs(next);
+    onChangeLanguage?.(nextLang);
+  };
+
+  const handleToggleTelemetry = async (enabled: boolean): Promise<void> => {
+    const next = await updateTelemetryOptIn(enabled);
+    setPrefs(next);
+  };
+
+  const handleCheckOta = async (): Promise<void> => {
+    const result = await checkAndVerifyOtaRulePack();
+    const updatedPrefs = await getShieldPreferences();
+    setPrefs(updatedPrefs);
+    setOtaStatus(result.applied ? t.otaUpdated : t.otaUpToDate);
   };
 
   const handleAddDomain = async (): Promise<void> => {
@@ -94,11 +128,55 @@ export function SettingsScreen(): React.JSX.Element {
       ]}
       keyboardShouldPersistTaps="handled">
       <Text testID="settings-screen-title" style={styles.title}>
-        Cài đặt & Whitelist
+        {t.title}
       </Text>
-      <Text style={styles.subtitle}>
-        Tùy chỉnh máy chủ DNS, bộ lọc vùng miền và danh sách ngoại lệ
-      </Text>
+      <Text style={styles.subtitle}>{t.subtitle}</Text>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>{t.languageSection}</Text>
+        <View style={styles.langRow}>
+          <Pressable
+            testID="settings-lang-vi"
+            onPress={() => {
+              void handleLanguageSwitch('vi');
+            }}
+            style={[styles.langBtn, language === 'vi' && styles.langBtnActive]}>
+            <Text style={[styles.langText, language === 'vi' && styles.langTextActive]}>
+              Tiếng Việt
+            </Text>
+          </Pressable>
+          <Pressable
+            testID="settings-lang-en"
+            onPress={() => {
+              void handleLanguageSwitch('en');
+            }}
+            style={[styles.langBtn, language === 'en' && styles.langBtnActive]}>
+            <Text style={[styles.langText, language === 'en' && styles.langTextActive]}>
+              English
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>{t.otaSection}</Text>
+        <Text testID="ota-rules-version" style={styles.otaVersionText}>
+          {t.otaCurrentVersion} {prefs.rulesVersion ?? '2026.12.01-1'}
+        </Text>
+        <Pressable
+          testID="ota-check-button"
+          onPress={() => {
+            void handleCheckOta();
+          }}
+          style={styles.otaBtn}>
+          <Text style={styles.otaBtnText}>{t.otaCheckButton}</Text>
+        </Pressable>
+        {otaStatus ? (
+          <Text testID="ota-status-text" style={styles.otaStatusText}>
+            {otaStatus}
+          </Text>
+        ) : null}
+      </View>
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Máy chủ Upstream DNS</Text>
@@ -183,6 +261,31 @@ export function SettingsScreen(): React.JSX.Element {
             }}
           />
         </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>{t.privacySection}</Text>
+        <View style={styles.switchRow}>
+          <View style={styles.switchTextBox}>
+            <Text style={styles.switchLabel}>{t.telemetryLabel}</Text>
+            <Text style={styles.switchHint}>{t.telemetryHint}</Text>
+          </View>
+          <Switch
+            testID="switch-telemetry-optin"
+            value={Boolean(prefs.telemetryOptIn)}
+            onValueChange={val => {
+              void handleToggleTelemetry(val);
+            }}
+          />
+        </View>
+        {onReplayOnboarding ? (
+          <Pressable
+            testID="replay-onboarding-button"
+            onPress={onReplayOnboarding}
+            style={styles.secondaryBtn}>
+            <Text style={styles.secondaryBtnText}>{t.replayOnboarding}</Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.card}>
@@ -304,6 +407,66 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#F8FAFC',
     marginBottom: 12,
+  },
+  langRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  langBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 10,
+    backgroundColor: '#0F172A',
+    borderWidth: 1,
+    borderColor: '#334155',
+    alignItems: 'center',
+  },
+  langBtnActive: {
+    backgroundColor: '#064E3B',
+    borderColor: '#10B981',
+  },
+  langText: {
+    color: '#94A3B8',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  langTextActive: {
+    color: '#34D399',
+  },
+  otaVersionText: {
+    color: '#CBD5E1',
+    fontSize: 13,
+    marginBottom: 10,
+  },
+  otaBtn: {
+    backgroundColor: '#2563EB',
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+  },
+  otaBtnText: {
+    color: '#FFFFFF',
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  otaStatusText: {
+    color: '#34D399',
+    fontSize: 12,
+    marginTop: 8,
+  },
+  secondaryBtn: {
+    marginTop: 10,
+    backgroundColor: '#0F172A',
+    borderRadius: 10,
+    paddingVertical: 10,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  secondaryBtnText: {
+    color: '#38BDF8',
+    fontWeight: '700',
+    fontSize: 12,
   },
   providerRow: {
     flexDirection: 'row',

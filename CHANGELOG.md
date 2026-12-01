@@ -2,6 +2,14 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.5.0] - 2026-12-01
+
+### Added
+- Xây dựng bộ cập nhật gói luật từ xa an toàn `ruleUpdater.ts` trong `@adfilter/core`: kiểm tra `rulesVersion`, `ETag`, hạn hiệu lực manifest, xác minh độ toàn vẹn bằng hàm băm `SHA-256` thuần TypeScript (chạy trực tiếp trên React Native Hermes), hỗ trợ kiểm tra chữ ký `Ed25519` và tự động quay lui (`rollback`) về gói luật ổn định trước đó nếu phát hiện sai lệch.
+- Xây dựng bộ định nghĩa & kiểm định kiến trúc iOS `iosPackManifest.ts`: khai báo App Group `group.com.adfilter`, 4 nhóm target Xcode (`Main App`, `4 Safari Content Blockers`, `Safari Web Extension`, `DNS Settings`) và trình kiểm tra tự động giới hạn `150.000` luật / Content Blocker của Apple.
+- Hoàn thiện bộ tài liệu tuân thủ cửa hàng & phát hành: `PRIVACY.md` (khai báo `VpnService`, Google Play Data Safety & Apple App Privacy Labels theo Quy tắc 8), `docs/ANDROID_ALPHA_RELEASE.md` (quy trình đóng gói `.aab`, Staged Rollout 10% -> 50% -> 100% & Rollback) và `docs/IOS_ARCHITECTURE.md`.
+- Bổ sung hệ thống đa ngôn ngữ `vi` / `en` (`apps/mobile/src/i18n.ts`), màn hình chào mừng `OnboardingScreen.tsx` (kèm công tắc báo cáo sự cố ẩn danh Opt-in mặc định **TẮT**) và tích hợp mục cập nhật Rule Pack OTA + chuyển ngôn ngữ ngay trong `SettingsScreen.tsx` & `App.tsx`.
+
 ## [0.4.0] - 2026-11-30
 
 ### Added

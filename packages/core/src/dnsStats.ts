@@ -1,4 +1,5 @@
 import { normalizeHost } from './domainMatcher';
+import { INITIAL_RULES_VERSION } from './ruleUpdater';
 
 export type UpstreamDnsProvider = 'cloudflare' | 'google' | 'quad9';
 
@@ -31,6 +32,10 @@ export interface ShieldPreferences {
   whitelistedDomains: string[];
   whitelistedApps: string[];
   customCosmeticSelectors?: string[];
+  language?: 'vi' | 'en';
+  telemetryOptIn?: boolean;
+  onboardingCompleted?: boolean;
+  rulesVersion?: string;
 }
 
 export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
@@ -41,6 +46,10 @@ export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
   whitelistedDomains: [],
   whitelistedApps: [],
   customCosmeticSelectors: [],
+  language: 'vi',
+  telemetryOptIn: false,
+  onboardingCompleted: false,
+  rulesVersion: INITIAL_RULES_VERSION,
 };
 
 export interface DnsLogEntry {

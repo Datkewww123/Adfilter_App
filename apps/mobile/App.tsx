@@ -1,14 +1,74 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { type AppLanguage, getStrings } from './src/i18n';
 import { BrowserScreen } from './src/screens/BrowserScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { StatsScreen } from './src/screens/StatsScreen';
+import {
+  getShieldPreferences,
+  markOnboardingCompleted,
+  updateAppLanguage,
+  updateTelemetryOptIn,
+} from './src/vpn/vpnBridge';
 
 type TabKey = 'shield' | 'browser' | 'stats' | 'settings';
 
 function App(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<TabKey>('shield');
+  const [language, setLanguage] = useState<AppLanguage>('vi');
+  const [telemetryOptIn, setTelemetryOptIn] = useState<boolean>(false);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(true);
+
+  useEffect(() => {
+    let active = true;
+    void getShieldPreferences().then((prefs) => {
+      if (!active) return;
+      if (prefs.language === 'en' || prefs.language === 'vi') {
+        setLanguage(prefs.language);
+      }
+      setTelemetryOptIn(Boolean(prefs.telemetryOptIn));
+      if (prefs.onboardingCompleted) {
+        setShowOnboarding(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleLanguageChange = (nextLang: AppLanguage): void => {
+    setLanguage(nextLang);
+    void updateAppLanguage(nextLang);
+  };
+
+  const handleTelemetryChange = (enabled: boolean): void => {
+    setTelemetryOptIn(enabled);
+    void updateTelemetryOptIn(enabled);
+  };
+
+  const handleCompleteOnboarding = (): void => {
+    setShowOnboarding(false);
+    void markOnboardingCompleted(true);
+  };
+
+  const tabStrings = getStrings(language).tabs;
+
+  if (showOnboarding) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <OnboardingScreen
+          language={language}
+          telemetryOptIn={telemetryOptIn}
+          onChangeLanguage={handleLanguageChange}
+          onToggleTelemetry={handleTelemetryChange}
+          onComplete={handleCompleteOnboarding}
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.root}>
@@ -18,44 +78,54 @@ function App(): React.JSX.Element {
         {activeTab === 'shield' && <HomeScreen />}
         {activeTab === 'browser' && <BrowserScreen />}
         {activeTab === 'stats' && <StatsScreen />}
-        {activeTab === 'settings' && <SettingsScreen />}
+        {activeTab === 'settings' && (
+          <SettingsScreen
+            language={language}
+            onChangeLanguage={handleLanguageChange}
+            onReplayOnboarding={() => setShowOnboarding(true)}
+          />
+        )}
       </View>
 
       <View style={styles.tabBar}>
         <Pressable
           testID="tab-shield"
+          accessibilityRole="tab"
           onPress={() => setActiveTab('shield')}
           style={[styles.tabItem, activeTab === 'shield' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'shield' && styles.tabTextActive]}>
-            Khiên DNS
+            {tabStrings.shield}
           </Text>
         </Pressable>
 
         <Pressable
           testID="tab-browser"
+          accessibilityRole="tab"
           onPress={() => setActiveTab('browser')}
           style={[styles.tabItem, activeTab === 'browser' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'browser' && styles.tabTextActive]}>
-            Trình Duyệt
+            {tabStrings.browser}
           </Text>
         </Pressable>
 
         <Pressable
           testID="tab-stats"
+          accessibilityRole="tab"
           onPress={() => setActiveTab('stats')}
           style={[styles.tabItem, activeTab === 'stats' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'stats' && styles.tabTextActive]}>
-            Nhật Ký
+            {tabStrings.stats}
           </Text>
         </Pressable>
 
         <Pressable
           testID="tab-settings"
+          accessibilityRole="tab"
           onPress={() => setActiveTab('settings')}
           style={[styles.tabItem, activeTab === 'settings' && styles.tabItemActive]}>
           <Text
             style={[styles.tabText, activeTab === 'settings' && styles.tabTextActive]}>
-            Cài Đặt
+            {tabStrings.settings}
           </Text>
         </Pressable>
       </View>

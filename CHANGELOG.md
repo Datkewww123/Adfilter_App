@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.6.0] - 2026-12-02
+
+### Added
+- Nâng cấp bộ biên dịch iOS (`packages/core/src/compile/ios.ts` & `compile-mobile.ts`) tự động phân mảnh và đồng bộ 4 gói Safari Content Blocker JSON (`blocker-general.json`, `blocker-adnetworks.json`, `blocker-trackers.json`, `blocker-vietnam.json`) tuân thủ giới hạn `150.000` luật / blocker vào `apps/mobile/ios/SharedRulePacks/`.
+- Xây dựng tầng Swift iOS dùng chung App Group `group.com.adfilter`: `AppGroupRuleStore.swift` (ghi đè an toàn atomic có kiểm định định dạng mảng JSON) và `ContentBlockerRequestHandler.swift` cho 4 target Safari Content Blocker Extension.
+- Xây dựng Native Module Swift `AdIosBlockerModule.swift` & `AdIosBlockerModule.m` tích hợp `SFContentBlockerManager` (`getStateOfContentBlocker`, `reloadContentBlocker` kèm đo thời gian nạp `loadTimeMs`) và `BGAppRefreshTask` tự động làm mới gói luật nền mỗi 24 giờ.
+- Xây dựng cầu nối TypeScript `iosBlockerBridge.ts` và màn hình **Quản lý Safari Content Blocker (iOS)** (`IosBlockerScreen.tsx`) hiển thị hướng dẫn bật trong *Settings → Safari → Extensions*, trạng thái từng blocker, số lượng luật và nút nạp lại bộ lọc ngay.
+- Đồng bộ nâng phiên bản lên `v0.6.0` trên cả Android (`versionCode 6`) và iOS (`MARKETING_VERSION = 0.6.0`, `CURRENT_PROJECT_VERSION = 6`).
+
 ## [0.5.0] - 2026-12-01
 
 ### Added

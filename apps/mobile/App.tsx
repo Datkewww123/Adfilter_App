@@ -3,6 +3,7 @@ import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { type AppLanguage, getStrings } from './src/i18n';
 import { BrowserScreen } from './src/screens/BrowserScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
+import { IosBlockerScreen } from './src/screens/IosBlockerScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { StatsScreen } from './src/screens/StatsScreen';
@@ -20,6 +21,7 @@ function App(): React.JSX.Element {
   const [language, setLanguage] = useState<AppLanguage>('vi');
   const [telemetryOptIn, setTelemetryOptIn] = useState<boolean>(false);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(true);
+  const [showIosBlocker, setShowIosBlocker] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
@@ -70,6 +72,18 @@ function App(): React.JSX.Element {
     );
   }
 
+  if (showIosBlocker) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <IosBlockerScreen
+          language={language}
+          onBack={() => setShowIosBlocker(false)}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
@@ -83,6 +97,7 @@ function App(): React.JSX.Element {
             language={language}
             onChangeLanguage={handleLanguageChange}
             onReplayOnboarding={() => setShowOnboarding(true)}
+            onOpenIosBlocker={() => setShowIosBlocker(true)}
           />
         )}
       </View>

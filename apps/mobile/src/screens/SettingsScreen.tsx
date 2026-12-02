@@ -34,12 +34,14 @@ export interface SettingsScreenProps {
   language?: AppLanguage;
   onChangeLanguage?: (lang: AppLanguage) => void;
   onReplayOnboarding?: () => void;
+  onOpenIosBlocker?: () => void;
 }
 
 export function SettingsScreen({
   language = 'vi',
   onChangeLanguage,
   onReplayOnboarding,
+  onOpenIosBlocker,
 }: SettingsScreenProps): React.JSX.Element {
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const t = getStrings(language).settings;
@@ -284,6 +286,18 @@ export function SettingsScreen({
             onPress={onReplayOnboarding}
             style={styles.secondaryBtn}>
             <Text style={styles.secondaryBtnText}>{t.replayOnboarding}</Text>
+          </Pressable>
+        ) : null}
+        {onOpenIosBlocker ? (
+          <Pressable
+            testID="open-ios-blocker-button"
+            onPress={onOpenIosBlocker}
+            style={styles.secondaryBtn}>
+            <Text style={styles.secondaryBtnText}>
+              {language === 'en'
+                ? 'Safari Content Blockers (iOS — 4 Extensions)'
+                : 'Quản lý Safari Content Blocker (iOS — 4 gói chặn)'}
+            </Text>
           </Pressable>
         ) : null}
       </View>

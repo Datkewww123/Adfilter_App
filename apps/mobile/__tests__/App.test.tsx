@@ -82,6 +82,22 @@ describe('AdFilterMobile Onboarding, i18n, 4-Tab App & OTA Bridge', () => {
       tree.root.findByProps({ testID: 'switch-telemetry-optin' }).props.value,
     ).toBe(false);
 
+    // Bước 6: Mở màn hình Safari Content Blocker (Phase 6 iOS) & nạp lại cả 4 bộ chặn
+    const openIosBtn = tree.root.findByProps({ testID: 'open-ios-blocker-button' });
+    await ReactTestRenderer.act(async () => {
+      openIosBtn.props.onPress();
+    });
+    expect(tree.root.findByProps({ testID: 'ios-blocker-row-general' })).toBeDefined();
+    expect(tree.root.findByProps({ testID: 'ios-blocker-row-vietnam' })).toBeDefined();
+
+    const reloadIosBtn = tree.root.findByProps({ testID: 'ios-reload-blockers-button' });
+    await ReactTestRenderer.act(async () => {
+      await reloadIosBtn.props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'ios-reload-report-text' }).props.children,
+    ).toContain('4/4');
+
     await ReactTestRenderer.act(async () => {
       tree.unmount();
     });

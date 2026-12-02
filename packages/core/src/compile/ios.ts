@@ -152,3 +152,45 @@ export function buildIosRules(parsed: ParseResult): WkRule[] {
 export function chunkRules(rules: readonly WkRule[], max: number = WK_MAX_RULES): WkRule[][] {
   return chunk(rules, max);
 }
+
+export type IosPackCategory = 'general' | 'adnetworks' | 'trackers' | 'vietnam';
+
+const VIETNAM_RULE_PATTERN = /(\.vn|vnexpress|dantri|tuoitre|kenh14|admicro|adtima|eclick|novanet|abpvn)/i;
+const TRACKER_RULE_PATTERN = /(analytics|telemetry|pixel|tracker|metric|beacon|sentry|mixpanel|amplitude|doubleverify)/i;
+const ADNETWORK_RULE_PATTERN = /(doubleclick|googlesyndication|googleadservices|taboola|outbrain|criteo|popads|exoclick|clickadu|adservice|adnxs|pubmatic)/i;
+
+/**
+ * Phân loại tập luật WKContentRuleList thành 4 gói chuyên biệt cho 4 Safari Content Blocker trên iOS:
+ * General, AdNetworks, Trackers, Vietnam (mỗi gói giới hạn tối đa 150.000 luật theo quy định Apple).
+ */
+export function buildCategorizedIosPacks(
+  parsed: ParseResult,
+  maxPerBlocker: number = WK_MAX_RULES,
+): Record<IosPackCategory, WkRule[]> {
+  const allRules = buildIosRules(parsed);
+  const packs: Record<IosPackCategory, WkRule[]> = {
+    general: [],
+    adnetworks: [],
+    trackers: [],
+    vietnam: [],
+  };
+
+  for (const rule of allRules) {
+    const fingerprint = `${rule.trigger['url-filter']} ${(rule.trigger['if-domain'] ?? []).join(' ')} ${rule.action.selector ?? ''}`;
+    let category: IosPackCategory = 'general';
+
+    if (VIETNAM_RULE_PATTERN.test(fingerprint)) {
+      category = 'vietnam';
+    } else if (TRACKER_RULE_PATTERN.test(fingerprint)) {
+      category = 'trackers';
+    } else if (ADNETWORK_RULE_PATTERN.test(fingerprint)) {
+      category = 'adnetworks';
+    }
+
+    if (packs[category].length < maxPerBlocker) {
+      packs[category].push(rule);
+    }
+  }
+
+  return packs;
+}

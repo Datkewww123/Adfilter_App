@@ -18,6 +18,21 @@ import {
   reloadIosContentBlockers,
   scheduleIosBackgroundRuleRefresh,
 } from '../ios/iosBlockerBridge';
+import {
+  IOS_DNS_PROFILES,
+  type IosDnsProviderId,
+  type IosDnsStatus,
+  applyIosDohProvider,
+  disableIosDnsProfile,
+  getIosDnsStatus,
+} from '../ios/iosDnsAndSafariBridge';
+
+const DOH_PROVIDERS: IosDnsProviderId[] = [
+  'adguard_doh',
+  'cloudflare_doh',
+  'quad9_doh',
+  'google_doh',
+];
 
 export interface IosBlockerScreenProps {
   language?: AppLanguage;
@@ -32,15 +47,24 @@ export function IosBlockerScreen({
   const [blockers, setBlockers] = useState<IosContentBlockerStatus[]>([]);
   const [reloadReport, setReloadReport] = useState<IosReloadReport | null>(null);
   const [bgScheduled, setBgScheduled] = useState(false);
+  const [dnsStatus, setDnsStatus] = useState<IosDnsStatus>({
+    enabled: false,
+    providerId: null,
+    serverUrl: '',
+    localizedDescription: 'AdFilter Encrypted DNS',
+  });
 
   const isEn = language === 'en';
 
   useEffect(() => {
     let active = true;
-    void getIosContentBlockerStates().then((states) => {
-      if (!active) return;
-      setBlockers(states);
-    });
+    void Promise.all([getIosContentBlockerStates(), getIosDnsStatus()]).then(
+      ([states, dns]) => {
+        if (!active) return;
+        setBlockers(states);
+        setDnsStatus(dns);
+      },
+    );
     return () => {
       active = false;
     };
@@ -58,6 +82,16 @@ export function IosBlockerScreen({
     setBgScheduled(res.scheduled);
   };
 
+  const handleApplyDoh = async (providerId: IosDnsProviderId): Promise<void> => {
+    const next = await applyIosDohProvider(providerId);
+    setDnsStatus(next);
+  };
+
+  const handleDisableDoh = async (): Promise<void> => {
+    const next = await disableIosDnsProfile();
+    setDnsStatus(next);
+  };
+
   return (
     <ScrollView
       style={styles.container}
@@ -67,12 +101,16 @@ export function IosBlockerScreen({
       ]}>
       {onBack ? (
         <Pressable testID="ios-blocker-back" onPress={onBack} style={styles.backBtn}>
-          <Text style={styles.backText}>{isEn ? '← Back to Settings' : '← Quay lại Cài đặt'}</Text>
+          <Text style={styles.backText}>
+            {isEn ? '← Back to Settings' : '← Quay lại Cài đặt'}
+          </Text>
         </Pressable>
       ) : null}
 
       <Text testID="ios-blocker-title" style={styles.title}>
-        {isEn ? 'iOS Safari Content Blockers' : 'Trình chặn Safari Content Blocker (iOS)'}
+        {isEn
+          ? 'iOS Safari & Encrypted DNS Shield'
+          : 'Trung tâm Chặn QC iOS (Safari & DNS DoH)'}
       </Text>
       <Text style={styles.subtitle}>
         App Group: {IOS_APP_GROUP_ID} • {isEn ? 'Max' : 'Tối đa'}{' '}
@@ -81,31 +119,84 @@ export function IosBlockerScreen({
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
-          {isEn ? 'How to enable in iOS Settings' : 'Hướng dẫn bật trên iPhone / iPad'}
+          {isEn
+            ? 'System-wide DNS-over-HTTPS (NEDNSSettingsManager)'
+            : 'Chặn QC ngoài Safari bằng DNS-over-HTTPS (NEDNSSettingsManager)'}
+        </Text>
+        <Text testID="ios-dns-status-text" style={styles.stepText}>
+          {dnsStatus.enabled
+            ? isEn
+              ? `Active: ${dnsStatus.localizedDescription} (${dnsStatus.serverUrl})`
+              : `Đang bật: ${dnsStatus.localizedDescription} (${dnsStatus.serverUrl})`
+            : isEn
+              ? 'Not enabled — pick a DoH server below to protect all iOS apps.'
+              : 'Chưa bật — chọn máy chủ DoH bên dưới để chặn tên miền QC cho mọi ứng dụng iOS.'}
+        </Text>
+
+        {DOH_PROVIDERS.map((id) => {
+          const profile = IOS_DNS_PROFILES[id];
+          const selected = dnsStatus.enabled && dnsStatus.providerId === id;
+          return (
+            <Pressable
+              key={id}
+              testID={`ios-doh-${id}`}
+              onPress={() => {
+                void handleApplyDoh(id);
+              }}
+              style={[styles.dohRow, selected && styles.dohRowSelected]}>
+              <View style={styles.blockerInfo}>
+                <Text style={styles.blockerName}>{profile.label}</Text>
+                <Text style={styles.blockerMeta}>{profile.dohServerUrl}</Text>
+              </View>
+              <Text style={[styles.badgeText, selected && styles.selectedText]}>
+                {selected ? (isEn ? 'ACTIVE' : 'ĐANG DÙNG') : isEn ? 'USE' : 'BẬT'}
+              </Text>
+            </Pressable>
+          );
+        })}
+
+        {dnsStatus.enabled ? (
+          <Pressable
+            testID="ios-doh-disable-button"
+            onPress={() => {
+              void handleDisableDoh();
+            }}
+            style={styles.secondaryBtn}>
+            <Text style={styles.dangerText}>
+              {isEn ? 'Disable iOS Encrypted DNS' : 'Tắt cấu hình DNS mã hóa iOS'}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          {isEn
+            ? 'Safari Web Extension (MV3) & WKWebView'
+            : 'Safari Web Extension (MV3) & Trình duyệt WKWebView'}
         </Text>
         <Text style={styles.stepText}>
           {isEn
-            ? '1. Open iOS Settings → Safari → Extensions.'
-            : '1. Mở Cài đặt (Settings) trên iPhone → Safari → Phần mở rộng (Extensions).'}
+            ? '• Injects Cosmetic CSS & YouTube Mobile Ad Defuser at document_start in Safari iOS.'
+            : '• Tiêm Cosmetic CSS & YouTube Mobile Ad Defuser ngay ở document_start trên Safari iOS.'}
         </Text>
         <Text style={styles.stepText}>
           {isEn
-            ? '2. Enable all 4 AdFilter Content Blockers (General, AdNetworks, Trackers, Vietnam).'
-            : '2. Bật công tắc cho cả 4 gói AdFilter Content Blocker (General, AdNetworks, Trackers, Vietnam).'}
-        </Text>
-        <Text style={styles.stepText}>
-          {isEn
-            ? '3. Tap Reload below to compile rules into Safari.'
-            : '3. Nhấn nút Nạp lại bên dưới để Safari biên dịch danh sách chặn mới nhất.'}
+            ? '• Automatically skips Banking, Payment & SSO domains (Zero MITM).'
+            : '• Tự động bỏ qua 100% trang Ngân hàng, Ví điện tử và cổng đăng nhập SSO.'}
         </Text>
       </View>
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
-          {isEn ? 'Active Blocker Extensions' : 'Trạng thái 4 Safari Content Blocker'} ({blockers.length})
+          {isEn ? 'Active Blocker Extensions' : 'Trạng thái 4 Safari Content Blocker'} (
+          {blockers.length})
         </Text>
         {blockers.map((item) => (
-          <View key={item.bundleId} testID={`ios-blocker-row-${item.category}`} style={styles.blockerRow}>
+          <View
+            key={item.bundleId}
+            testID={`ios-blocker-row-${item.category}`}
+            style={styles.blockerRow}>
             <View style={styles.blockerInfo}>
               <Text style={styles.blockerName}>{item.name}</Text>
               <Text style={styles.blockerMeta}>
@@ -205,7 +296,30 @@ const styles = StyleSheet.create({
     color: '#CBD5E1',
     fontSize: 13,
     lineHeight: 20,
-    marginBottom: 6,
+    marginBottom: 8,
+  },
+  dohRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: '#0F172A',
+    borderWidth: 1,
+    borderColor: '#334155',
+    marginBottom: 8,
+  },
+  dohRowSelected: {
+    borderColor: '#10B981',
+    backgroundColor: '#064E3B',
+  },
+  selectedText: {
+    color: '#34D399',
+  },
+  dangerText: {
+    color: '#F87171',
+    fontSize: 12,
+    fontWeight: '700',
   },
   blockerRow: {
     flexDirection: 'row',

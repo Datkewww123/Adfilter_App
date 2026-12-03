@@ -1,4 +1,4 @@
-export const version = '0.6.0';
+export const version = '0.7.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -12,5 +12,6 @@ export * from './webViewInject';
 export * from './mobileBrowserEval';
 export * from './ruleUpdater';
 export * from './iosPackManifest';
+export * from './iosDnsProfile';
 export * from './compile/android';
 export * from './compile/ios';

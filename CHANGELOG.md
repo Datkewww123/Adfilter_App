@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.7.0] - 2026-12-03
+
+### Added
+- Xây dựng module `iosDnsProfile.ts` trong `@adfilter/core`: định nghĩa 4 cấu hình DNS-over-HTTPS / DoT chuẩn Apple (`AdGuard DNS DoH`, `Cloudflare 1.1.1.1`, `Quad9 Security`, `Google Public DNS`) và trình sinh cấu hình `.mobileconfig` XML hợp lệ.
+- Xây dựng **Safari Web Extension (Manifest V3)** cho Safari iOS (`apps/mobile/ios/AdFilterSafariExtension/`): `manifest.json` MV3, `content.js` tiêm Cosmetic CSS & YouTube Mobile Ad Defuser ở `document_start` (bỏ qua 100% ngân hàng/thanh toán/SSO) và `SafariWebExtensionHandler.swift` đọc Whitelist + luật tùy chỉnh từ App Group `group.com.adfilter`.
+- Xây dựng tầng Native Swift cho iOS DNS & Trình duyệt tích hợp: `AdIosDnsManager.swift` + `AdIosDnsModule.m` (cấu hình DNS mã hóa toàn hệ thống qua `NEDNSSettingsManager`) và `AdWkWebViewCoordinator.swift` (nạp `WKUserScript` ở `.atDocumentStart` + biên dịch `WKContentRuleList`).
+- Xây dựng cầu nối TypeScript `iosDnsAndSafariBridge.ts` và nâng cấp `IosBlockerScreen.tsx` thành trung tâm điều khiển iOS hoàn chỉnh (**4 Safari Content Blockers + Safari Web Extension MV3 + DNS-over-HTTPS**).
+- Bổ sung bài kiểm định chất lượng Safari iOS Eval (`iosSafariEval.test.ts` đạt ngưỡng `recall >= 85%`, `precision >= 90%`, `0` false-positive) và đồng bộ nâng phiên bản lên `v0.7.0` trên cả Android (`versionCode 7`) & iOS (`MARKETING_VERSION = 0.7.0`, `CURRENT_PROJECT_VERSION = 7`).
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../App';
+import { resetFallbackIosDnsForTests } from '../src/ios/iosDnsAndSafariBridge';
 import {
   addCustomCosmeticRule,
   addDomainToWhitelist,
@@ -13,6 +14,7 @@ import {
 describe('AdFilterMobile Onboarding, i18n, 4-Tab App & OTA Bridge', () => {
   beforeEach(() => {
     resetFallbackVpnForTests();
+    resetFallbackIosDnsForTests();
   });
 
   test('completes onboarding, switches language, toggles VPN, and navigates across all 4 tabs', async () => {
@@ -97,6 +99,15 @@ describe('AdFilterMobile Onboarding, i18n, 4-Tab App & OTA Bridge', () => {
     expect(
       tree.root.findByProps({ testID: 'ios-reload-report-text' }).props.children,
     ).toContain('4/4');
+
+    // Bước 7: Kích hoạt DNS-over-HTTPS (Phase 7 iOS NEDNSSettingsManager)
+    const adguardDohBtn = tree.root.findByProps({ testID: 'ios-doh-adguard_doh' });
+    await ReactTestRenderer.act(async () => {
+      await adguardDohBtn.props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'ios-dns-status-text' }).props.children,
+    ).toContain('https://dns.adguard-dns.com/dns-query');
 
     await ReactTestRenderer.act(async () => {
       tree.unmount();

@@ -1,16 +1,20 @@
-# AdFilter Mobile (`v0.6.0`)
+# AdFilter Mobile (`v0.7.0`)
 
-![Version](https://img.shields.io/badge/version-0.6.0-blue)
+![Version](https://img.shields.io/badge/version-0.7.0-blue)
 
-Ứng dụng chặn quảng cáo đa nền tảng **Android, iOS & Smart TV** xây dựng bằng **TypeScript + React Native** (kèm Native `VpnService` trên Android, Trình duyệt tích hợp `WebView` tiêm Cosmetic CSS / YouTube Defuser và 4 gói **Safari Content Blocker** trên iOS).
+Ứng dụng chặn quảng cáo đa nền tảng **Android, iOS & Smart TV** xây dựng bằng **TypeScript + React Native** (kèm Native `VpnService` trên Android, Trình duyệt tích hợp `WebView` / `WKWebView`, 4 gói **Safari Content Blocker**, **Safari Web Extension MV3** và **DNS-over-HTTPS** trên iOS).
 
 ## Trạng thái dự án
-- **Phiên bản hiện tại:** `0.6.0` (Hoàn thành Phase 6 — iOS Safari Content Blocker 4 gói chuyên biệt, App Group `group.com.adfilter`, Native Module `SFContentBlockerManager` + `BGAppRefreshTask` & Màn hình quản lý `IosBlockerScreen`)
+- **Phiên bản hiện tại:** `0.7.0` (Hoàn thành Phase 7 — Trọn vẹn Giai đoạn B iOS: Safari Content Blocker 4 gói, Safari Web Extension MV3, DNS-over-HTTPS `NEDNSSettingsManager`, `.mobileconfig` & `WKWebViewCoordinator`)
 
 ## Tính năng chính
 - **Khiên VPN DNS Cục bộ (Android):** Chặn quảng cáo và trình theo dõi toàn hệ thống ở tầng DNS (`0.0.0.0` / `NXDOMAIN`) Dual-Stack IPv4/IPv6 không làm chậm băng thông, hỗ trợ tự động khôi phục sau khi khởi động lại máy (`BootCompletedReceiver`).
-- **Safari Content Blocker (iOS — 4 gói độc lập):** Chia tự động thành 4 bộ chặn (`General`, `AdNetworks`, `Trackers`, `Vietnam`) dùng chung qua App Group `group.com.adfilter`, tuân thủ giới hạn `150.000` luật/blocker của Apple, hỗ trợ nạp lại qua `SFContentBlockerManager` và làm mới nền `BGAppRefreshTask`.
-- **Trình duyệt Bảo vệ Tích hợp (Cosmetic + YouTube Defuser):** Tiêm script `mobile-inject.js` ở thời điểm `document-start` để ẩn phần tử quảng cáo bằng CSS, gỡ bỏ `adPlacements`/`playerAds`/`adSlots` khỏi JSON player của YouTube Mobile (`m.youtube.com`), chặn sub-request quảng cáo và hỗ trợ chế độ chạm chọn phần tử (Element Picker).
+- **Hệ sinh thái Chặn QC Toàn diện trên iOS (Phase 6 & 7):**
+  - **4 Safari Content Blockers** (`General`, `AdNetworks`, `Trackers`, `Vietnam` ≤ `150.000` luật/blocker) dùng chung qua App Group `group.com.adfilter` với `SFContentBlockerManager` + `BGAppRefreshTask`.
+  - **Safari Web Extension (MV3)** tiêm Cosmetic CSS & YouTube Mobile Ad Defuser ở `document_start`, tự động bỏ qua Ngân hàng/Thanh toán/SSO.
+  - **DNS-over-HTTPS (`NEDNSSettingsManager` & `.mobileconfig`)** chặn tên miền quảng cáo cho mọi ứng dụng ngoài Safari mà không cần VPN MITM.
+  - **In-App Browser `WKWebView`** nạp `WKUserScript` + `WKContentRuleList`.
+- **Trình duyệt Bảo vệ Tích hợp (Android & iOS):** Tiêm `mobile-inject.js` ở `document-start`, gỡ `adPlacements`/`playerAds`/`adSlots` khỏi YouTube Mobile và hỗ trợ Element Picker cảm ứng.
 - **Cập nhật Luật từ xa OTA An toàn (`ruleUpdater.ts`):** Xác minh mã băm toàn vẹn `SHA-256`, chữ ký `Ed25519` và tự động quay lui (`rollback`) nếu gói luật gặp lỗi.
 - **Đa ngôn ngữ (`vi`/`en`), Onboarding & Quyền riêng tư (`PRIVACY.md`):** Xử lý 100% thống kê DNS bằng Ring Buffer cục bộ, báo lỗi ẩn danh Opt-in mặc định TẮT, tuân thủ Google Play Data Safety & Apple App Privacy Labels.
 

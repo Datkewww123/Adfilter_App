@@ -1,5 +1,10 @@
 import { DomainSet } from './domainMatcher';
 
+function nowMs(): number {
+  const perf = (globalThis as { performance?: { now(): number } }).performance;
+  return perf ? perf.now() : Date.now();
+}
+
 export interface DnsBenchmarkReport {
   domainCount: number;
   iterations: number;
@@ -51,9 +56,9 @@ export function runDnsLookupBenchmark(
 
   for (let i = 0; i < safeIterations; i++) {
     const query = queries[i] ?? '';
-    const start = performance.now();
+    const start = nowMs();
     const matched = set.has(query);
-    const elapsed = performance.now() - start;
+    const elapsed = nowMs() - start;
     if (matched) matchedCount += 1;
     latenciesMs.push(elapsed);
   }

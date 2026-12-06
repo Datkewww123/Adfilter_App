@@ -14,5 +14,6 @@ export * from './ruleUpdater';
 export * from './iosPackManifest';
 export * from './iosDnsProfile';
 export * from './mobileFixtures';
+export * from './dnsBenchmark';
 export * from './compile/android';
 export * from './compile/ios';

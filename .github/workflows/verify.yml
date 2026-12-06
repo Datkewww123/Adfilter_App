@@ -19,3 +19,23 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       - run: pnpm compile:mobile
+      - name: Validate Mobile Rule Pack Artifacts (Android & iOS)
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const path = require('node:path');
+            const androidBlocklist = path.join('apps/mobile/android/app/src/main/assets/blocklist.txt');
+            if (!fs.existsSync(androidBlocklist) || fs.readFileSync(androidBlocklist, 'utf8').trim().length === 0) {
+              throw new Error('Missing or empty Android blocklist.txt');
+            }
+            const iosCategories = ['general', 'adnetworks', 'trackers', 'vietnam'];
+            for (const cat of iosCategories) {
+              const file = path.join('apps/mobile/ios/SharedRulePacks', 'blocker-' + cat + '.json');
+              if (!fs.existsSync(file)) throw new Error('Missing iOS pack: ' + file);
+              const parsed = JSON.parse(fs.readFileSync(file, 'utf8'));
+              if (!Array.isArray(parsed) || parsed.length > 150000) {
+                throw new Error('Invalid iOS rule pack or >150k rules: ' + file);
+              }
+            }
+            console.log('Validated Android blocklist.txt and 4 iOS Content Blocker packs OK');
+          "

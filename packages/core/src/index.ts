@@ -1,4 +1,4 @@
-export const version = '0.7.0';
+export const version = '0.8.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -13,5 +13,7 @@ export * from './mobileBrowserEval';
 export * from './ruleUpdater';
 export * from './iosPackManifest';
 export * from './iosDnsProfile';
+export * from './mobileFixtures';
+export * from './dnsBenchmark';
 export * from './compile/android';
 export * from './compile/ios';

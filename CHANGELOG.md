@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.8.0] - 2026-12-06
+
+### Added
+- Xây dựng bộ trang kiểm thử cố định theo User-Agent di động `mobileFixtures.ts` (16 mẫu kiểm thử đại diện cho báo chí Việt Nam, quốc tế, YouTube Mobile và Ngân hàng/Thanh toán/SSO) + hàm `runMobileFixtureSuite()` và test Vitest.
+- Xây dựng bộ benchmark hiệu năng độ trễ tra cứu DNS `dnsBenchmark.ts` (`runDnsLookupBenchmark` trên 50.000 tên miền, đạt ngân sách `p95LatencyMs < 5 ms`).
+- Xây dựng bộ kiểm thử Fuzzing tất định (600 chuỗi đầu vào nhiễu/Unicode/quá dài) & hồi quy an toàn 100% danh sách bảo vệ cứng `PROTECTED_DOMAINS` (`fuzzAndSafety.test.ts`).
+- Bổ sung bộ kiểm thử hồi quy giao diện React Native `MobileUiFlows.test.tsx` (luồng `SettingsScreen`: đổi Upstream DNS Quad9, thêm/gỡ Whitelist Domain & App, kiểm tra Opt-in Telemetry mặc định `false`; luồng `BrowserScreen`: bảo vệ Vietcombank Safe, Element Picker, khóa cấm `#movie_player`).
+- Mở rộng GitHub Actions workflow `.github/workflows/verify.yml` kiểm định tự động sự toàn vẹn của `assets/blocklist.txt` (Android) và 4 gói `SharedRulePacks/blocker-*.json` (iOS ≤ 150.000 luật).
+- Đồng bộ nâng phiên bản lên `v0.8.0` trên cả Android (`versionCode 8`) và iOS (`MARKETING_VERSION = 0.8.0`, `CURRENT_PROJECT_VERSION = 8`).
+
 ## [0.7.0] - 2026-12-03
 
 ### Added

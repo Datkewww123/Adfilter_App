@@ -1,4 +1,4 @@
-export const version = '0.7.0';
+export const version = '0.8.0';
 
 export * from './types';
 export * from './domainMatcher';

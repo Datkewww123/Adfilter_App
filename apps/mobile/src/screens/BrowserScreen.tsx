@@ -16,6 +16,7 @@ import {
   getShieldPreferences,
   inspectBrowserPageProtection,
   removeCustomCosmeticRule,
+  submitFeedbackReport,
 } from '../vpn/vpnBridge';
 
 const SAMPLE_SUB_REQUESTS: Record<string, string[]> = {
@@ -46,6 +47,8 @@ export function BrowserScreen(): React.JSX.Element {
   const [pickerEnabled, setPickerEnabled] = useState(false);
   const [customSelectorInput, setCustomSelectorInput] = useState('');
   const [customRules, setCustomRules] = useState<string[]>([]);
+  const [reportConsent, setReportConsent] = useState(false);
+  const [reportStatus, setReportStatus] = useState<string | null>(null);
   const [plan, setPlan] = useState<BrowserPageProtectionPlan>(() =>
     inspectBrowserPageProtection(
       'https://m.youtube.com',
@@ -98,6 +101,21 @@ export function BrowserScreen(): React.JSX.Element {
     const nextPrefs = await removeCustomCosmeticRule(selector);
     setCustomRules(nextPrefs.customCosmeticSelectors ?? []);
     refreshPlan(urlInput, pickerEnabled);
+  };
+
+  const handleSendFeedback = (kind: 'missed_ad' | 'broken_page'): void => {
+    const res = submitFeedbackReport(kind, urlInput, reportConsent);
+    if (res.accepted && res.entry) {
+      setReportStatus(
+        `Đã gửi báo cáo (${res.entry.sanitizedUrl}) vào hàng đợi duyệt.`,
+      );
+    } else if (res.reason === 'CONSENT_REQUIRED') {
+      setReportStatus('Vui lòng bật đồng ý gửi URL ẩn danh trước khi báo cáo.');
+    } else if (res.reason === 'DUPLICATE_PENDING') {
+      setReportStatus('Trang này đã có báo cáo đang chờ duyệt.');
+    } else {
+      setReportStatus('URL chưa hợp lệ để gửi báo cáo.');
+    }
   };
 
   return (
@@ -248,6 +266,42 @@ export function BrowserScreen(): React.JSX.Element {
             </View>
           ))
         )}
+      </View>
+
+      <View style={[styles.card, { marginTop: 14 }]}>
+        <Text style={styles.sectionTitle}>Báo quảng cáo lọt / Trang lỗi</Text>
+        <View style={[styles.pickerSwitchRow, { borderTopWidth: 0, paddingTop: 4 }]}>
+          <View style={styles.pickerTextBox}>
+            <Text style={styles.pickerLabel}>Đồng ý gửi URL đã cắt query/token</Text>
+            <Text style={styles.pickerHint}>
+              Chỉ gửi khi bạn chủ động bật cho lần báo cáo này (Per-report Opt-in)
+            </Text>
+          </View>
+          <Switch
+            testID="report-consent-switch"
+            value={reportConsent}
+            onValueChange={setReportConsent}
+          />
+        </View>
+        <View style={[styles.inputRow, { marginTop: 10, marginBottom: 4 }]}>
+          <Pressable
+            testID="report-missed-ad-button"
+            onPress={() => handleSendFeedback('missed_ad')}
+            style={[styles.goButton, { flex: 1, paddingVertical: 10, alignItems: 'center' }]}>
+            <Text style={styles.goButtonText}>Báo QC lọt</Text>
+          </Pressable>
+          <Pressable
+            testID="report-broken-page-button"
+            onPress={() => handleSendFeedback('broken_page')}
+            style={[styles.addBtn, { flex: 1, paddingVertical: 10, alignItems: 'center' }]}>
+            <Text style={styles.addBtnText}>Báo trang lỗi</Text>
+          </Pressable>
+        </View>
+        {reportStatus ? (
+          <Text testID="report-feedback-status" style={styles.ruleHint}>
+            {reportStatus}
+          </Text>
+        ) : null}
       </View>
     </ScrollView>
   );

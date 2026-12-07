@@ -13,17 +13,21 @@ import {
 import { type AppLanguage, getStrings } from '../i18n';
 import {
   DEFAULT_SHIELD_PREFERENCES,
+  type ProtectionLevel,
   type ShieldPreferences,
   UPSTREAM_DNS_SERVERS,
   type UpstreamDnsProvider,
   addAppToWhitelist,
   addDomainToWhitelist,
   checkAndVerifyOtaRulePack,
+  exportUserCustomRules,
   getShieldPreferences,
+  importUserCustomRules,
   removeAppFromWhitelist,
   removeDomainFromWhitelist,
   updateAppLanguage,
   updateFilterToggles,
+  updateProtectionMode,
   updateTelemetryOptIn,
   updateUpstreamDns,
 } from '../vpn/vpnBridge';
@@ -48,6 +52,8 @@ export function SettingsScreen({
   const [prefs, setPrefs] = useState<ShieldPreferences>(DEFAULT_SHIELD_PREFERENCES);
   const [domainInput, setDomainInput] = useState('');
   const [appInput, setAppInput] = useState('');
+  const [customRulesInput, setCustomRulesInput] = useState('');
+  const [customRulesStatus, setCustomRulesStatus] = useState<string | null>(null);
   const [otaStatus, setOtaStatus] = useState<string | null>(null);
 
   useEffect(() => {
@@ -95,6 +101,28 @@ export function SettingsScreen({
     const updatedPrefs = await getShieldPreferences();
     setPrefs(updatedPrefs);
     setOtaStatus(result.applied ? t.otaUpdated : t.otaUpToDate);
+  };
+
+  const handleSelectProtectionMode = async (level: ProtectionLevel): Promise<void> => {
+    const next = await updateProtectionMode(level);
+    setPrefs(next);
+  };
+
+  const handleImportCustomRules = async (): Promise<void> => {
+    if (!customRulesInput.trim()) return;
+    const res = await importUserCustomRules(customRulesInput);
+    const updatedPrefs = await getShieldPreferences();
+    setPrefs(updatedPrefs);
+    setCustomRulesStatus(
+      `Đã nhập ${res.acceptedCount} luật hợp lệ (từ chối ${res.rejectedCount} dòng không an toàn). Tổng: ${res.rules.length} luật.`,
+    );
+    setCustomRulesInput('');
+  };
+
+  const handleExportCustomRules = (): void => {
+    const exported = exportUserCustomRules();
+    setCustomRulesInput(exported);
+    setCustomRulesStatus('Đã xuất danh sách luật tùy chỉnh ra khung bên trên để sao chép.');
   };
 
   const handleAddDomain = async (): Promise<void> => {
@@ -158,6 +186,68 @@ export function SettingsScreen({
             </Text>
           </Pressable>
         </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>Chế độ Bảo vệ (Cơ bản / Mạnh / Tùy chỉnh)</Text>
+        <View style={styles.langRow}>
+          {(['basic', 'strict', 'custom'] as const).map(level => {
+            const active = (prefs.protectionLevel ?? 'basic') === level;
+            const label =
+              level === 'basic' ? 'Cơ bản' : level === 'strict' ? 'Mạnh (All)' : 'Tùy chỉnh';
+            return (
+              <Pressable
+                key={level}
+                testID={`protection-mode-${level}`}
+                onPress={() => {
+                  void handleSelectProtectionMode(level);
+                }}
+                style={[styles.langBtn, active && styles.langBtnActive]}>
+                <Text style={[styles.langText, active && styles.langTextActive]}>
+                  {label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.sectionTitle}>
+          Luật tùy chỉnh ABP / Hosts ({(prefs.customFilterLines ?? []).length})
+        </Text>
+        <TextInput
+          testID="custom-rules-input"
+          style={styles.input}
+          multiline
+          value={customRulesInput}
+          onChangeText={setCustomRulesInput}
+          placeholder="Nhập dòng ABP (||ad.org^) hoặc Hosts (0.0.0.0 ad.org)"
+          placeholderTextColor="#64748B"
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+        <View style={[styles.langRow, { marginTop: 10 }]}>
+          <Pressable
+            testID="custom-rules-import-button"
+            onPress={() => {
+              void handleImportCustomRules();
+            }}
+            style={[styles.otaBtn, { flex: 1 }]}>
+            <Text style={styles.otaBtnText}>Nhập luật (Import)</Text>
+          </Pressable>
+          <Pressable
+            testID="custom-rules-export-button"
+            onPress={handleExportCustomRules}
+            style={[styles.secondaryBtn, { flex: 1, marginTop: 0 }]}>
+            <Text style={styles.secondaryBtnText}>Xuất luật (Export)</Text>
+          </Pressable>
+        </View>
+        {customRulesStatus ? (
+          <Text testID="custom-rules-status" style={styles.otaStatusText}>
+            {customRulesStatus}
+          </Text>
+        ) : null}
       </View>
 
       <View style={styles.card}>

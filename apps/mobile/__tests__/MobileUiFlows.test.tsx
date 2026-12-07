@@ -3,6 +3,8 @@ import ReactTestRenderer from 'react-test-renderer';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
 import {
+  evaluateDomainDecision,
+  getFeedbackQueueSnapshot,
   getShieldPreferences,
   resetFallbackVpnForTests,
 } from '../src/vpn/vpnBridge';
@@ -136,6 +138,57 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     expect((await getShieldPreferences()).customCosmeticSelectors ?? []).toContain(
       '.promo-sticky-ad',
     );
+
+    // 5. Báo QC lọt: từ chối nếu chưa bật đồng ý, thành công khi bật report-consent-switch
+    const reportBtn = tree.root.findByProps({ testID: 'report-missed-ad-button' });
+    await ReactTestRenderer.act(async () => {
+      reportBtn.props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'report-feedback-status' }).props.children,
+    ).toContain('Vui lòng bật đồng ý');
+    expect(getFeedbackQueueSnapshot()).toHaveLength(0);
+
+    const consentSwitch = tree.root.findByProps({ testID: 'report-consent-switch' });
+    await ReactTestRenderer.act(async () => {
+      consentSwitch.props.onValueChange(true);
+    });
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'report-missed-ad-button' }).props.onPress();
+    });
+    expect(getFeedbackQueueSnapshot()).toHaveLength(1);
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  }, 15000);
+
+  test('SettingsScreen switches protection mode to strict and imports custom Hosts/ABP rules', async () => {
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<SettingsScreen language="vi" />);
+    });
+
+    expect(evaluateDomainDecision('google-analytics.com').verdict).toBe('ALLOWED');
+
+    const strictBtn = tree.root.findByProps({ testID: 'protection-mode-strict' });
+    await ReactTestRenderer.act(async () => {
+      strictBtn.props.onPress();
+    });
+    expect(evaluateDomainDecision('google-analytics.com').verdict).toBe('BLOCKED_AD');
+
+    const customInput = tree.root.findByProps({ testID: 'custom-rules-input' });
+    await ReactTestRenderer.act(async () => {
+      customInput.props.onChangeText('0.0.0.0 custom-ad-host.org\n0.0.0.0 vietcombank.com.vn');
+    });
+    const importBtn = tree.root.findByProps({ testID: 'custom-rules-import-button' });
+    await ReactTestRenderer.act(async () => {
+      importBtn.props.onPress();
+    });
+
+    expect(evaluateDomainDecision('custom-ad-host.org').verdict).toBe('BLOCKED_AD');
+    expect(evaluateDomainDecision('vietcombank.com.vn').verdict).toBe('PROTECTED_SAFE');
 
     await ReactTestRenderer.act(async () => {
       tree.unmount();

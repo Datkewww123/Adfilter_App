@@ -28,3 +28,7 @@
 - **Data Not Linked to You:** Diagnostics (Crash Data — chỉ khi người dùng bật Opt-in).
 - **Data Used to Track You:** **Không có (None)**.
 - **Safari Content Blocker & Network Extension (`NEDNSSettingsManager`):** Chỉ đọc bộ luật JSON đã biên dịch từ App Group `group.com.adfilter` trên thiết bị.
+
+## 6. Báo cáo quảng cáo lọt / Trang lỗi (Per-report Opt-in)
+- Tính năng **Báo QC lọt / Trang lỗi** chỉ hoạt động khi người dùng **chủ động bật công tắc đồng ý gửi** cho từng lần báo cáo (`userConsent = true`).
+- Trước khi đưa vào hàng đợi duyệt, hệ thống tự động cắt bỏ toàn bộ tham số truy vấn (`?query`), `#hash`, thông tin xác thực và rút gọn mã định danh số dài thành `:id` để không bao giờ lưu hay gửi dữ liệu nhạy cảm.

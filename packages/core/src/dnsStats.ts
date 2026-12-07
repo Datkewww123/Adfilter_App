@@ -1,4 +1,5 @@
 import { normalizeHost } from './domainMatcher';
+import type { ProtectionLevel, ThreatCategory } from './protectionModes';
 import { INITIAL_RULES_VERSION } from './ruleUpdater';
 
 export type UpstreamDnsProvider = 'cloudflare' | 'google' | 'quad9';
@@ -36,6 +37,9 @@ export interface ShieldPreferences {
   telemetryOptIn?: boolean;
   onboardingCompleted?: boolean;
   rulesVersion?: string;
+  protectionLevel?: ProtectionLevel;
+  customThreatCategories?: ThreatCategory[];
+  customFilterLines?: string[];
 }
 
 export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
@@ -50,6 +54,9 @@ export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
   telemetryOptIn: false,
   onboardingCompleted: false,
   rulesVersion: INITIAL_RULES_VERSION,
+  protectionLevel: 'basic',
+  customThreatCategories: ['ads', 'trackers'],
+  customFilterLines: [],
 };
 
 export interface DnsLogEntry {

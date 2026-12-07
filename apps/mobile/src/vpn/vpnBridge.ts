@@ -1,20 +1,31 @@
 import {
+  type CustomRulesImportResult,
   DEFAULT_SHIELD_PREFERENCES,
   type DnsLogEntry,
   DnsStatsTracker,
   DomainSet,
+  type FeedbackReportEntry,
+  type FeedbackReportKind,
+  FeedbackReportQueue,
+  type FeedbackSubmitResult,
   INITIAL_RULES_VERSION,
   PROTECTED_DOMAINS,
+  type ProtectionLevel,
   type RulePackApplyResult,
   type RulePackManifest,
   type ShieldPreferences,
+  type ThreatCategory,
   type TopBlockedDomain,
   UPSTREAM_DNS_SERVERS,
   type UpstreamDnsProvider,
   addToWhitelist,
+  buildAndroidBlocklist,
   buildMobileInjectScript,
   checkRulePackUpdate,
   computeSha256Hex,
+  evaluateThreatHost,
+  exportCustomRulesText,
+  importCustomRulesText,
   isProtectedHost,
   isSafeCosmeticSelector,
   isUserWhitelisted,
@@ -31,8 +42,14 @@ import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 export {
   DEFAULT_SHIELD_PREFERENCES,
   UPSTREAM_DNS_SERVERS,
+  type CustomRulesImportResult,
   type DnsLogEntry,
+  type FeedbackReportEntry,
+  type FeedbackReportKind,
+  type FeedbackSubmitResult,
+  type ProtectionLevel,
   type ShieldPreferences,
+  type ThreatCategory,
   type TopBlockedDomain,
   type UpstreamDnsProvider,
 };
@@ -110,12 +127,16 @@ export const PROTECTED_DOMAINS_COUNT = PROTECTED_DOMAINS.length;
 
 const nativeAdVpn = (NativeModules as { AdVpnModule?: NativeAdVpnSpec }).AdVpnModule;
 const fallbackTracker = new DnsStatsTracker(50);
+const fallbackFeedbackQueue = new FeedbackReportQueue(100);
+let customDomainSet = new DomainSet();
 
 let fallbackPrefs: ShieldPreferences = {
   ...DEFAULT_SHIELD_PREFERENCES,
   whitelistedDomains: [],
   whitelistedApps: [],
   customCosmeticSelectors: [],
+  customThreatCategories: ['ads', 'trackers'],
+  customFilterLines: [],
 };
 
 let fallbackSnapshot: VpnSnapshot = {
@@ -188,11 +209,25 @@ export function evaluateDomainDecision(
     };
   }
 
-  if (previewBlockSet.has(host)) {
+  if (previewBlockSet.has(host) || customDomainSet.has(host)) {
     return {
       host,
       verdict: 'BLOCKED_AD',
       reason: 'Sẽ bị chặn ngay ở tầng VPN DNS cục bộ (0.0.0.0)',
+    };
+  }
+
+  const threat = evaluateThreatHost(
+    host,
+    fallbackPrefs.protectionLevel ?? 'basic',
+    fallbackPrefs.customThreatCategories ?? ['ads', 'trackers'],
+    userWhitelist,
+  );
+  if (threat.blocked) {
+    return {
+      host,
+      verdict: 'BLOCKED_AD',
+      reason: `Bị chặn bởi chế độ bảo vệ (${threat.category.toUpperCase()})`,
     };
   }
 
@@ -205,11 +240,15 @@ export function evaluateDomainDecision(
 
 export function resetFallbackVpnForTests(): void {
   fallbackTracker.clear();
+  fallbackFeedbackQueue.clear();
+  customDomainSet = new DomainSet();
   fallbackPrefs = {
     ...DEFAULT_SHIELD_PREFERENCES,
     whitelistedDomains: [],
     whitelistedApps: [],
     customCosmeticSelectors: [],
+    customThreatCategories: ['ads', 'trackers'],
+    customFilterLines: [],
   };
   fallbackSnapshot = {
     status: 'DISCONNECTED',
@@ -500,6 +539,63 @@ export async function checkAndVerifyOtaRulePack(): Promise<RulePackApplyResult> 
     fallbackPrefs = { ...fallbackPrefs, rulesVersion: result.activeVersion };
   }
   return result;
+}
+
+export async function updateProtectionMode(
+  level: ProtectionLevel,
+  customCategories: readonly ThreatCategory[] = fallbackPrefs.customThreatCategories ?? [
+    'ads',
+    'trackers',
+  ],
+): Promise<ShieldPreferences> {
+  fallbackPrefs = {
+    ...fallbackPrefs,
+    protectionLevel: level,
+    customThreatCategories: [...customCategories],
+  };
+  return getShieldPreferences();
+}
+
+export async function importUserCustomRules(
+  rawText: string,
+): Promise<CustomRulesImportResult> {
+  const result = importCustomRulesText(rawText, fallbackPrefs.customFilterLines ?? []);
+  fallbackPrefs = {
+    ...fallbackPrefs,
+    customFilterLines: result.rules,
+  };
+  const nextSet = new DomainSet();
+  for (const domain of buildAndroidBlocklist(result.parsed.network)) {
+    nextSet.add(domain);
+  }
+  customDomainSet = nextSet;
+  return result;
+}
+
+export function exportUserCustomRules(): string {
+  return exportCustomRulesText(
+    fallbackPrefs.customFilterLines ?? [],
+    fallbackPrefs.rulesVersion ?? INITIAL_RULES_VERSION,
+  );
+}
+
+export function submitFeedbackReport(
+  kind: FeedbackReportKind,
+  rawUrl: string,
+  userConsent: boolean,
+  note?: string,
+): FeedbackSubmitResult {
+  return fallbackFeedbackQueue.submit({
+    kind,
+    rawUrl,
+    userConsent,
+    protectionLevel: fallbackPrefs.protectionLevel ?? 'basic',
+    note,
+  });
+}
+
+export function getFeedbackQueueSnapshot(): FeedbackReportEntry[] {
+  return fallbackFeedbackQueue.list();
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

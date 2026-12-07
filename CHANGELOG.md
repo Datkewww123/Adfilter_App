@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.9.0] - 2026-12-07
+
+### Added
+- Xây dựng hệ thống Chế độ Bảo vệ (`protectionModes.ts`): hỗ trợ 3 mức `basic`, `strict`, `custom` (chống Tracker, Malware, Phishing) kèm bộ phân loại mối đe dọa `evaluateThreatHost()` và mở rộng `DnsFilterConfig`.
+- Xây dựng Trình quản lý Luật Tùy chỉnh (`customRulesManager.ts`): phân tích, kiểm tra hợp lệ và Import/Export danh sách luật ABP / Hosts an toàn, giữ nguyên luật cosmetic `##` và tự động bảo vệ `PROTECTED_DOMAINS`.
+- Xây dựng Widget Màn hình Chính (Home Screen Widgets) cho cả Android (`ShieldAppWidgetProvider.kt`, `shield_widget.xml`, `shield_widget_info.xml` trong `AndroidManifest.xml`) và iOS (`AdFilterWidgetExtension/ShieldWidget.swift`).
+- Xây dựng Trình báo lỗi Quảng cáo lọt / Trang hỏng chuẩn Quyền riêng tư (`feedbackReporter.ts`): `sanitizeReportedUrl()` loại bỏ query/hash/userinfo nhạy cảm, `FeedbackReportQueue` bắt buộc xác nhận đồng ý từng báo cáo (Per-report Opt-in) và cập nhật Mục 6 trong `PRIVACY.md`.
+- Tích hợp toàn bộ tính năng vào `vpnBridge.ts`, `SettingsScreen.tsx` (chọn Protection Mode & Import/Export Custom Rules), `BrowserScreen.tsx` (Per-report Opt-in Issue Reporter) và bổ sung test hồi quy UI trong `MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.9.0` trên cả Android (`versionCode 9`) và iOS (`MARKETING_VERSION = 0.9.0`, `CURRENT_PROJECT_VERSION = 9`).
+
 ## [0.8.0] - 2026-12-06
 
 ### Added

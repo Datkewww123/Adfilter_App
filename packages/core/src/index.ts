@@ -17,5 +17,6 @@ export * from './mobileFixtures';
 export * from './dnsBenchmark';
 export * from './protectionModes';
 export * from './customRulesManager';
+export * from './feedbackReporter';
 export * from './compile/android';
 export * from './compile/ios';

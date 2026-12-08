@@ -4,8 +4,10 @@ import { BrowserScreen } from '../src/screens/BrowserScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
 import {
   evaluateDomainDecision,
+  getAnonymousSelectorTelemetryPayload,
   getFeedbackQueueSnapshot,
   getShieldPreferences,
+  recordBrowserSelectorTelemetry,
   resetFallbackVpnForTests,
 } from '../src/vpn/vpnBridge';
 
@@ -189,6 +191,48 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
 
     expect(evaluateDomainDecision('custom-ad-host.org').verdict).toBe('BLOCKED_AD');
     expect(evaluateDomainDecision('vietcombank.com.vn').verdict).toBe('PROTECTED_SAFE');
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  }, 15000);
+
+  test('Opt-in selector telemetry stays disabled by default, strips URL paths/queries, and ignores PROTECTED_DOMAINS', async () => {
+    expect(
+      recordBrowserSelectorTelemetry('m.youtube.com', '.ytp-ad-overlay-container', true),
+    ).toBe(false);
+    expect(getAnonymousSelectorTelemetryPayload().metrics).toHaveLength(0);
+
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<SettingsScreen language="vi" />);
+    });
+
+    const telemetrySwitch = tree.root.findByProps({ testID: 'switch-telemetry-optin' });
+    await ReactTestRenderer.act(async () => {
+      telemetrySwitch.props.onValueChange(true);
+    });
+    expect((await getShieldPreferences()).telemetryOptIn).toBe(true);
+
+    expect(
+      recordBrowserSelectorTelemetry(
+        'https://m.youtube.com/watch?v=privateToken999',
+        '.ytp-ad-overlay-container',
+        false,
+        24,
+      ),
+    ).toBe(true);
+
+    expect(
+      recordBrowserSelectorTelemetry('vcbdigibank.vietcombank.com.vn', '.ad-banner', true),
+    ).toBe(false);
+
+    const payload = getAnonymousSelectorTelemetryPayload();
+    expect(payload.metrics).toHaveLength(1);
+    expect(payload.metrics[0]?.host).toBe('m.youtube.com');
+    const serialized = JSON.stringify(payload);
+    expect(serialized).not.toContain('privateToken999');
+    expect(serialized).not.toContain('/watch');
 
     await ReactTestRenderer.act(async () => {
       tree.unmount();

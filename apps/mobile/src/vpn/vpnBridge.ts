@@ -13,6 +13,9 @@ import {
   type ProtectionLevel,
   type RulePackApplyResult,
   type RulePackManifest,
+  SelectorTelemetryCollector,
+  type AggregatedSelectorMetric,
+  type AnonymousSelectorTelemetryPayload,
   type ShieldPreferences,
   type ThreatCategory,
   type TopBlockedDomain,
@@ -48,6 +51,8 @@ export {
   type FeedbackReportKind,
   type FeedbackSubmitResult,
   type ProtectionLevel,
+  type AggregatedSelectorMetric,
+  type AnonymousSelectorTelemetryPayload,
   type ShieldPreferences,
   type ThreatCategory,
   type TopBlockedDomain,
@@ -128,6 +133,7 @@ export const PROTECTED_DOMAINS_COUNT = PROTECTED_DOMAINS.length;
 const nativeAdVpn = (NativeModules as { AdVpnModule?: NativeAdVpnSpec }).AdVpnModule;
 const fallbackTracker = new DnsStatsTracker(50);
 const fallbackFeedbackQueue = new FeedbackReportQueue(100);
+const fallbackSelectorTelemetry = new SelectorTelemetryCollector(200);
 let customDomainSet = new DomainSet();
 
 let fallbackPrefs: ShieldPreferences = {
@@ -241,6 +247,7 @@ export function evaluateDomainDecision(
 export function resetFallbackVpnForTests(): void {
   fallbackTracker.clear();
   fallbackFeedbackQueue.clear();
+  fallbackSelectorTelemetry.clear();
   customDomainSet = new DomainSet();
   fallbackPrefs = {
     ...DEFAULT_SHIELD_PREFERENCES,
@@ -596,6 +603,39 @@ export function submitFeedbackReport(
 
 export function getFeedbackQueueSnapshot(): FeedbackReportEntry[] {
   return fallbackFeedbackQueue.list();
+}
+
+export function recordBrowserSelectorTelemetry(
+  rawHostOrUrl: string,
+  selector: string,
+  hit: boolean,
+  skipLatencyMs?: number,
+): boolean {
+  const platform = Platform.OS === 'ios' ? 'ios' : 'android';
+  return fallbackSelectorTelemetry.record(
+    {
+      rawHostOrUrl,
+      selector,
+      hit,
+      skipLatencyMs,
+      platform,
+    },
+    Boolean(fallbackPrefs.telemetryOptIn),
+  );
+}
+
+export function getAnonymousSelectorTelemetryPayload(): AnonymousSelectorTelemetryPayload {
+  return fallbackSelectorTelemetry.buildAnonymousPayload(
+    coreVersion,
+    fallbackPrefs.rulesVersion ?? INITIAL_RULES_VERSION,
+  );
+}
+
+export function getDeadSelectorsSnapshot(
+  minSamples: number = 5,
+  maxHitRate: number = 0.2,
+): AggregatedSelectorMetric[] {
+  return fallbackSelectorTelemetry.findDeadSelectors(minSamples, maxHitRate);
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

@@ -15,6 +15,7 @@ import {
   addCustomCosmeticRule,
   getShieldPreferences,
   inspectBrowserPageProtection,
+  recordBrowserSelectorTelemetry,
   removeCustomCosmeticRule,
   submitFeedbackReport,
 } from '../vpn/vpnBridge';
@@ -63,7 +64,16 @@ export function BrowserScreen(): React.JSX.Element {
       const subReqs = SAMPLE_SUB_REQUESTS[cleaned.toLowerCase()] ?? [
         'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
       ];
-      setPlan(inspectBrowserPageProtection(targetUrl, subReqs, picker));
+      const nextPlan = inspectBrowserPageProtection(targetUrl, subReqs, picker);
+      setPlan(nextPlan);
+      if (!nextPlan.isProtectedBankingOrSso && nextPlan.activeCosmeticSelectors.length > 0) {
+        recordBrowserSelectorTelemetry(
+          nextPlan.host,
+          nextPlan.activeCosmeticSelectors[0]!,
+          true,
+          12,
+        );
+      }
     },
     [],
   );

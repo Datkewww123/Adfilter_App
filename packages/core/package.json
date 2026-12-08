@@ -1,12 +1,13 @@
 {
   "name": "@adfilter/core",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "compile:mobile": "tsx scripts/compile-mobile.ts"
+    "compile:mobile": "tsx scripts/compile-mobile.ts",
+    "watcher:canary": "tsx scripts/run-canary-watchers.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

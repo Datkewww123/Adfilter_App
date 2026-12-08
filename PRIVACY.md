@@ -1,6 +1,6 @@
 # Chính sách Quyền riêng tư — AdFilter Mobile (`PRIVACY.md`)
 
-**Cập nhật lần cuối:** 2026-12-01  
+**Cập nhật lần cuối:** 2026-12-08  
 **Áp dụng cho:** AdFilter Mobile (Android, iOS & Smart TV)
 
 ## 1. Cam kết cốt lõi (Zero Data Collection)
@@ -32,3 +32,8 @@
 ## 6. Báo cáo quảng cáo lọt / Trang lỗi (Per-report Opt-in)
 - Tính năng **Báo QC lọt / Trang lỗi** chỉ hoạt động khi người dùng **chủ động bật công tắc đồng ý gửi** cho từng lần báo cáo (`userConsent = true`).
 - Trước khi đưa vào hàng đợi duyệt, hệ thống tự động cắt bỏ toàn bộ tham số truy vấn (`?query`), `#hash`, thông tin xác thực và rút gọn mã định danh số dài thành `:id` để không bao giờ lưu hay gửi dữ liệu nhạy cảm.
+
+## 7. Telemetry sức khỏe bộ lọc ẩn danh (Opt-in Selector Hit-rate)
+- Tính năng thống kê hiệu quả CSS selector (`SelectorTelemetryCollector`) **mặc định luôn TẮT (`false`)**, chỉ hoạt động khi người dùng chủ động bật **Gửi báo cáo lỗi & sức khỏe bộ lọc ẩn danh (Opt-in)**.
+- Dữ liệu tổng hợp chỉ ghi nhận **tên miền thuần (`host`)**, tên selector, nền tảng (`android`/`ios`) và bộ đếm `hits`/`misses`; **tuyệt đối không thu thập URL đầy đủ, đường dẫn `/path`, `?query`, `#hash`, thông tin tài khoản hay địa chỉ IP**.
+- Mọi tên miền thuộc danh sách bảo vệ cứng `PROTECTED_DOMAINS` (ngân hàng, ví điện tử, cổng thanh toán, SSO) luôn bị loại trừ 100% khỏi telemetry ngay cả khi người dùng đã bật Opt-in.

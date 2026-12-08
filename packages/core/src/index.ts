@@ -21,5 +21,6 @@ export * from './feedbackReporter';
 export * from './watchers/goldenPages';
 export * from './watchers/changeDetector';
 export * from './watchers/selectorTelemetry';
+export * from './watchers/watcherAlerts';
 export * from './compile/android';
 export * from './compile/ios';

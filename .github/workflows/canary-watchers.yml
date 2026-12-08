@@ -1,0 +1,66 @@
+name: Canary Watchers
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      simulate_youtube_rename:
+        description: 'Gia lap YouTube doi class/JSON de kiem thu mo Issue tu dong'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  canary-watchers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run Canary Watchers (Mobile UA + 33 Golden Pages)
+        run: |
+          if [ "${{ github.event.inputs.simulate_youtube_rename }}" = "true" ]; then
+            pnpm watcher:canary -- --simulate-youtube-rename --output watcher-report.json
+          else
+            pnpm watcher:canary -- --output watcher-report.json
+          fi
+      - name: Open GitHub Issue on Watcher Alert (if needed)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const { execFileSync } = require('node:child_process');
+            const reportPath = 'packages/core/watcher-report.json';
+            const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+            const decision = report.decision;
+            if (!decision || !decision.shouldOpenIssue) {
+              console.log('Watchers healthy - no issue required.');
+              process.exit(0);
+            }
+            const existingRaw = execFileSync(
+              'gh',
+              ['issue', 'list', '--state', 'open', '--search', decision.issueTitle, '--json', 'number,title'],
+              { encoding: 'utf8' }
+            );
+            const existing = JSON.parse(existingRaw || '[]');
+            if (existing.some((i) => i.title === decision.issueTitle)) {
+              console.log('Matching open watcher issue already exists - skipping duplicate.');
+              process.exit(0);
+            }
+            fs.writeFileSync('watcher-issue-body.md', decision.issueBodyMarkdown, 'utf8');
+            execFileSync(
+              'gh',
+              ['issue', 'create', '--title', decision.issueTitle, '--body-file', 'watcher-issue-body.md', '--label', 'bug'],
+              { stdio: 'inherit' }
+            );
+          "

@@ -7,6 +7,7 @@
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "verify": "pnpm typecheck && pnpm test",
-    "compile:mobile": "pnpm -F @adfilter/core compile:mobile"
+    "compile:mobile": "pnpm -F @adfilter/core compile:mobile",
+    "watcher:canary": "pnpm -F @adfilter/core watcher:canary"
   }
 }

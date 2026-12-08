@@ -20,5 +20,6 @@ export * from './customRulesManager';
 export * from './feedbackReporter';
 export * from './watchers/goldenPages';
 export * from './watchers/changeDetector';
+export * from './watchers/selectorTelemetry';
 export * from './compile/android';
 export * from './compile/ios';

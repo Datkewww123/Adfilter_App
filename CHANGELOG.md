@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.10.0] - 2026-12-08
+
+### Added
+- Xây dựng bộ dữ liệu **33 Golden Pages** (`watchers/goldenPages.ts`: 3 trang YouTube Mobile + 15 báo/cổng tin Việt Nam + 15 trang quốc tế) và hàm `evaluateGoldenHealth()` đánh giá tỷ lệ quảng cáo lọt, selector hit-rate, độ trễ tua và bảo vệ phần tử `#movie_player`/`video`.
+- Xây dựng trình theo dõi phát hành trình duyệt & diff cấu trúc DOM/JSON (`watchers/changeDetector.ts`): phân tích ghi chú `chrome_beta`, `chrome_canary`, `android_webview_beta`, `ios_safari_beta` qua `analyzeBrowserReleaseNote()` và so sánh biến đổi class QC / `ytInitialPlayerResponse` / `ytcfg` qua `diffDomAndJsonStructure()`.
+- Xây dựng bộ thu thập thống kê hiệu quả selector ẩn danh (`watchers/selectorTelemetry.ts`): `SelectorTelemetryCollector` mặc định **TẮT (Opt-in)**, cắt bỏ 100% URL đầy đủ (chỉ giữ `host`), tự động bỏ qua `PROTECTED_DOMAINS`, và bổ sung Mục 7 trong `PRIVACY.md`.
+- Xây dựng bộ ngưỡng cảnh báo & Canary CLI (`watchers/watcherAlerts.ts`, `scripts/run-canary-watchers.ts`, `.github/workflows/canary-watchers.yml`): quét đa Mobile UA hằng ngày, hỗ trợ cờ `--simulate-youtube-rename`, tự động tạo Issue tiếng Việt khi `shouldOpenIssue = true`, kèm test giả lập "YouTube đổi class" (`watcherAlerts.test.ts`).
+- Tích hợp Opt-in Selector Telemetry vào `vpnBridge.ts`, `BrowserScreen.tsx` và bổ sung test hồi quy bảo mật trong `MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.10.0` trên cả Android (`versionCode 10`) và iOS (`MARKETING_VERSION = 0.10.0`, `CURRENT_PROJECT_VERSION = 10`).
+
 ## [0.9.0] - 2026-12-07
 
 ### Added

@@ -1,0 +1,82 @@
+name: AI Sentinel Propose
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_domain:
+        description: 'Domain muc tieu can AI Sentinel de xuat ban va (de trong = chay dry-run 7 ngay)'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Chi chay kiem dinh dry-run (khong tao nhanh ai/... hay mo Draft PR)'
+        required: false
+        default: true
+        type: boolean
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+jobs:
+  propose-patch:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'watcher-alert'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run AI Sentinel Proposal & Rule 7 Safety Gate
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          DOMAIN_ARG="${{ github.event.inputs.target_domain }}"
+          if [ -n "$DOMAIN_ARG" ]; then
+            pnpm sentinel:dry-run -- --domain "$DOMAIN_ARG" --output sentinel-proposal.json
+          else
+            pnpm sentinel:dry-run -- --output sentinel-proposal.json
+          fi
+      - name: Create Draft PR on ai/... Branch (only when dry_run=false and Safety Gate PASSED)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const { execFileSync } = require('node:child_process');
+            const report = JSON.parse(fs.readFileSync('packages/core/sentinel-proposal.json', 'utf8'));
+            const candidate = (report.results || []).find((r) => r.actualOutcome === 'accepted' && r.prArtifact);
+            if (!candidate) {
+              console.log('No accepted AI proposal passed Rule 7 safety gate - skipping PR.');
+              process.exit(0);
+            }
+            const pr = candidate.prArtifact;
+            const existing = JSON.parse(
+              execFileSync('gh', ['pr', 'list', '--state', 'all', '--head', pr.branchName, '--json', 'number'], { encoding: 'utf8' }) || '[]'
+            );
+            if (existing.length > 0) {
+              console.log('Rate limit Quy tac 7: Draft PR already exists for ' + pr.branchName);
+              process.exit(0);
+            }
+            execFileSync('git', ['checkout', '-b', pr.branchName], { stdio: 'inherit' });
+            fs.writeFileSync('sentinel-pr-body.md', pr.bodyMarkdown, 'utf8');
+            const changed = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim();
+            if (!changed) {
+              console.log('Dry-run only produced proposal artifact for ' + pr.branchName + ' — no repository diff to push.');
+              process.exit(0);
+            }
+            execFileSync('git', ['push', '-u', 'origin', pr.branchName], { stdio: 'inherit' });
+            execFileSync(
+              'gh',
+              ['pr', 'create', '--draft', '--base', 'main', '--head', pr.branchName, '--title', pr.title, '--body-file', 'sentinel-pr-body.md'],
+              { stdio: 'inherit' }
+            );
+            console.log('Opened Draft PR for ' + pr.branchName + ' (requires human review before merge).');
+          "

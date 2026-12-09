@@ -1,5 +1,6 @@
 import {
   type CustomRulesImportResult,
+  DEFAULT_MOBILE_EVAL_DATASET,
   DEFAULT_SHIELD_PREFERENCES,
   type DnsLogEntry,
   DnsStatsTracker,
@@ -16,6 +17,8 @@ import {
   SelectorTelemetryCollector,
   type AggregatedSelectorMetric,
   type AnonymousSelectorTelemetryPayload,
+  type SentinelPatchProposal,
+  type SentinelSafetyGateResult,
   type ShieldPreferences,
   type ThreatCategory,
   type TopBlockedDomain,
@@ -26,14 +29,18 @@ import {
   buildMobileInjectScript,
   checkRulePackUpdate,
   computeSha256Hex,
+  evaluateMobileBrowserProtection,
+  evaluateSentinelSafetyGate,
   evaluateThreatHost,
   exportCustomRulesText,
   importCustomRulesText,
+  isAllowedSentinelPath,
   isProtectedHost,
   isSafeCosmeticSelector,
   isUserWhitelisted,
   isYouTubeHost,
   normalizeHost,
+  proposePatchFromDiff,
   removeFromWhitelist,
   resolveCosmeticSelectorsForHost,
   shouldInterceptWebViewRequest,
@@ -53,7 +60,11 @@ export {
   type ProtectionLevel,
   type AggregatedSelectorMetric,
   type AnonymousSelectorTelemetryPayload,
+  type SentinelPatchProposal,
+  type SentinelSafetyGateResult,
   type ShieldPreferences,
+  isAllowedSentinelPath,
+  proposePatchFromDiff,
   type ThreatCategory,
   type TopBlockedDomain,
   type UpstreamDnsProvider,
@@ -636,6 +647,21 @@ export function getDeadSelectorsSnapshot(
   maxHitRate: number = 0.2,
 ): AggregatedSelectorMetric[] {
   return fallbackSelectorTelemetry.findDeadSelectors(minSamples, maxHitRate);
+}
+
+/**
+ * Kiểm tra chẩn đoán cục bộ một đề xuất bản vá AI Sentinel qua Cổng an toàn Quy tắc 7
+ * (chỉ kiểm tra trên bộ nhớ, không ghi file và không gửi mạng).
+ */
+export function previewSentinelSafetyCheck(
+  proposal: SentinelPatchProposal,
+): SentinelSafetyGateResult {
+  const baselineEval = evaluateMobileBrowserProtection(DEFAULT_MOBILE_EVAL_DATASET, 0.9);
+  return evaluateSentinelSafetyGate({
+    proposal,
+    baselineEval,
+    candidateEval: baselineEval,
+  });
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

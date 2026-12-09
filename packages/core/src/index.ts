@@ -1,4 +1,4 @@
-export const version = '0.10.0';
+export const version = '0.11.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -22,5 +22,10 @@ export * from './watchers/goldenPages';
 export * from './watchers/changeDetector';
 export * from './watchers/selectorTelemetry';
 export * from './watchers/watcherAlerts';
+export * from './sentinel/aiSentinelCore';
+export * from './sentinel/sentinelSandbox';
+export * from './sentinel/sentinelSafetyGate';
+export * from './sentinel/sentinelSelfHealLoop';
+export * from './sentinel/sentinelPrBuilder';
 export * from './compile/android';
 export * from './compile/ios';

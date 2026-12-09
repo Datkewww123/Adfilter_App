@@ -1,13 +1,14 @@
 {
   "name": "adfilter-app",
   "private": true,
-  "version": "0.10.0",
+  "version": "0.11.0",
   "packageManager": "pnpm@12.11.2",
   "scripts": {
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "verify": "pnpm typecheck && pnpm test",
     "compile:mobile": "pnpm -F @adfilter/core compile:mobile",
-    "watcher:canary": "pnpm -F @adfilter/core watcher:canary"
+    "watcher:canary": "pnpm -F @adfilter/core watcher:canary",
+    "sentinel:dry-run": "pnpm -F @adfilter/core sentinel:dry-run"
   }
 }

@@ -7,6 +7,8 @@ import {
   getAnonymousSelectorTelemetryPayload,
   getFeedbackQueueSnapshot,
   getShieldPreferences,
+  isAllowedSentinelPath,
+  previewSentinelSafetyCheck,
   recordBrowserSelectorTelemetry,
   resetFallbackVpnForTests,
 } from '../src/vpn/vpnBridge';
@@ -238,4 +240,64 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
       tree.unmount();
     });
   }, 15000);
+
+  test('previewSentinelSafetyCheck validates safe YouTube proposals and rejects #movie_player or banking targets', () => {
+    expect(isAllowedSentinelPath('packages/core/filters/global-ads.txt')).toBe(true);
+    expect(isAllowedSentinelPath('apps/mobile/src/vpn/vpnBridge.ts')).toBe(false);
+
+    const safeCheck = previewSentinelSafetyCheck({
+      schemaVersion: 1,
+      targetDomain: 'm.youtube.com',
+      rootCauseVi: 'YouTube Mobile doi class overlay sang .ytp-promo-v2 tren trang watch.',
+      changedDomOrApi: '.ytp-ad-overlay-container -> .ytp-promo-v2',
+      cosmeticSelectors: ['m.youtube.com##.ytp-promo-v2'],
+      networkRules: [],
+      scriptletAdjustments: [],
+      defuserFieldsToAdd: [],
+      targetFiles: ['packages/core/filters/global-ads.txt'],
+      testCases: [
+        {
+          description: 'An khung .ytp-promo-v2',
+          sampleSelector: '.ytp-promo-v2',
+          expectBlocked: true,
+        },
+      ],
+      confidence: 0.92,
+    });
+    expect(safeCheck.passed).toBe(true);
+
+    const forbiddenCheck = previewSentinelSafetyCheck({
+      schemaVersion: 1,
+      targetDomain: 'm.youtube.com',
+      rootCauseVi: 'Thu nghiem cam selector #movie_player phai bi chan.',
+      changedDomOrApi: '#movie_player',
+      cosmeticSelectors: ['m.youtube.com###movie_player'],
+      networkRules: [],
+      scriptletAdjustments: [],
+      defuserFieldsToAdd: [],
+      targetFiles: ['packages/core/filters/global-ads.txt'],
+      testCases: [
+        { description: 'Cam #movie_player', sampleSelector: '#movie_player', expectBlocked: false },
+      ],
+      confidence: 0.5,
+    });
+    expect(forbiddenCheck.passed).toBe(false);
+
+    const bankCheck = previewSentinelSafetyCheck({
+      schemaVersion: 1,
+      targetDomain: 'vcbdigibank.vietcombank.com.vn',
+      rootCauseVi: 'Thu nghiem cam AI dong vao PROTECTED_DOMAINS ngan hang.',
+      changedDomOrApi: '.ad-banner',
+      cosmeticSelectors: ['vcbdigibank.vietcombank.com.vn##.ad-banner'],
+      networkRules: [],
+      scriptletAdjustments: [],
+      defuserFieldsToAdd: [],
+      targetFiles: ['packages/core/filters/vietnam-ads.txt'],
+      testCases: [
+        { description: 'Khong can thiep ngan hang', sampleSelector: '.ad-banner', expectBlocked: false },
+      ],
+      confidence: 0.5,
+    });
+    expect(bankCheck.passed).toBe(false);
+  });
 });

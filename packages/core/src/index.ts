@@ -22,5 +22,6 @@ export * from './watchers/goldenPages';
 export * from './watchers/changeDetector';
 export * from './watchers/selectorTelemetry';
 export * from './watchers/watcherAlerts';
+export * from './sentinel/aiSentinelCore';
 export * from './compile/android';
 export * from './compile/ios';

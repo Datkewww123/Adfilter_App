@@ -24,5 +24,7 @@ export * from './watchers/selectorTelemetry';
 export * from './watchers/watcherAlerts';
 export * from './sentinel/aiSentinelCore';
 export * from './sentinel/sentinelSandbox';
+export * from './sentinel/sentinelSafetyGate';
+export * from './sentinel/sentinelSelfHealLoop';
 export * from './compile/android';
 export * from './compile/ios';

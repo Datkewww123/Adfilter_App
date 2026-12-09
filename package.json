@@ -8,6 +8,7 @@
     "typecheck": "pnpm -r typecheck",
     "verify": "pnpm typecheck && pnpm test",
     "compile:mobile": "pnpm -F @adfilter/core compile:mobile",
-    "watcher:canary": "pnpm -F @adfilter/core watcher:canary"
+    "watcher:canary": "pnpm -F @adfilter/core watcher:canary",
+    "sentinel:dry-run": "pnpm -F @adfilter/core sentinel:dry-run"
   }
 }

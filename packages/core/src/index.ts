@@ -26,5 +26,6 @@ export * from './sentinel/aiSentinelCore';
 export * from './sentinel/sentinelSandbox';
 export * from './sentinel/sentinelSafetyGate';
 export * from './sentinel/sentinelSelfHealLoop';
+export * from './sentinel/sentinelPrBuilder';
 export * from './compile/android';
 export * from './compile/ios';

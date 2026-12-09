@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.11.0] - 2026-12-09
+
+### Added
+- Xây dựng lõi **AI Sentinel** (`sentinel/aiSentinelCore.ts`): hàm sinh prompt đầy đủ ngữ cảnh DOM/JSON diff, log lỗi, rule hiện tại & selector chết (`buildSentinelPrompt`), chuẩn JSON Schema `SENTINEL_PATCH_JSON_SCHEMA`, trình kiểm tra `parseAndValidateSentinelProposal()` và bộ đề xuất tất định `proposePatchFromDiff()`.
+- Xây dựng lớp khóa phạm vi & giới hạn tỷ lệ (`sentinel/sentinelSandbox.ts`): chỉ cho phép sửa trong `packages/core/filters/`, `packages/core/src/cosmetic/`, `packages/core/src/stealth/scriptlets/`, chuẩn hóa tên nhánh `ai/<domain>-<date>` và thực thi giới hạn **1 PR AI/domain/ngày**.
+- Xây dựng **Cổng an toàn Quy tắc 7** (`sentinel/sentinelSafetyGate.ts`) và **Vòng lặp tự sửa tối đa 3 lần** (`sentinel/sentinelSelfHealLoop.ts`): chặn tuyệt đối `#movie_player`, `video`, `body`, `html`, rule chung không gắn domain và `PROTECTED_DOMAINS`; biên dịch thử Android/iOS (`<= 150.000` luật); **dừng ngay lập tức** nếu điểm `eval` tụt dưới baseline.
+- Xây dựng trình tạo Draft PR tiếng Việt kèm bảng bằng chứng Trước/Sau (`sentinel/sentinelPrBuilder.ts`), bộ diễn tập 7 ngày lịch sử `HISTORICAL_DRY_RUN_INCIDENTS`, CLI `scripts/run-ai-sentinel.ts` (`pnpm sentinel:dry-run`) và workflow `.github/workflows/ai-sentinel-propose.yml`.
+- Tích hợp kiểm tra chẩn đoán cục bộ `previewSentinelSafetyCheck()` vào `apps/mobile/src/vpn/vpnBridge.ts` kèm test hồi quy Jest trong `MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.11.0` trên cả Android (`versionCode 11`) và iOS (`MARKETING_VERSION = 0.11.0`, `CURRENT_PROJECT_VERSION = 11`).
+
 ## [0.10.0] - 2026-12-08
 
 ### Added

@@ -23,5 +23,6 @@ export * from './watchers/changeDetector';
 export * from './watchers/selectorTelemetry';
 export * from './watchers/watcherAlerts';
 export * from './sentinel/aiSentinelCore';
+export * from './sentinel/sentinelSandbox';
 export * from './compile/android';
 export * from './compile/ios';

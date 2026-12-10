@@ -33,5 +33,6 @@ export * from './dnsAi/rulePackSigner';
 export * from './ota/otaTierPolicy';
 export * from './ota/stagedRollout';
 export * from './ota/domainKillSwitch';
+export * from './ota/incidentDrill';
 export * from './compile/android';
 export * from './compile/ios';

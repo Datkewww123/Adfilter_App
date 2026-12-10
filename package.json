@@ -10,6 +10,7 @@
     "compile:mobile": "pnpm -F @adfilter/core compile:mobile",
     "watcher:canary": "pnpm -F @adfilter/core watcher:canary",
     "sentinel:dry-run": "pnpm -F @adfilter/core sentinel:dry-run",
-    "rules:sign": "pnpm -F @adfilter/core rules:sign"
+    "rules:sign": "pnpm -F @adfilter/core rules:sign",
+    "ota:drill": "pnpm -F @adfilter/core ota:drill"
   }
 }

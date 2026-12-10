@@ -1,6 +1,6 @@
 {
   "name": "@adfilter/core",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "compile:mobile": "tsx scripts/compile-mobile.ts",
     "watcher:canary": "tsx scripts/run-canary-watchers.ts",
-    "sentinel:dry-run": "tsx scripts/run-ai-sentinel.ts"
+    "sentinel:dry-run": "tsx scripts/run-ai-sentinel.ts",
+    "rules:sign": "tsx scripts/sign-rule-pack.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

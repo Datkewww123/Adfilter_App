@@ -5,6 +5,7 @@ import {
   type DnsLogEntry,
   DnsStatsTracker,
   DomainSet,
+  type Ed25519VerifyFn,
   type FeedbackReportEntry,
   type FeedbackReportKind,
   FeedbackReportQueue,
@@ -14,12 +15,14 @@ import {
   type ProtectionLevel,
   type RulePackApplyResult,
   type RulePackManifest,
+  RulePackRollbackManager,
   SelectorTelemetryCollector,
   type AggregatedSelectorMetric,
   type AnonymousSelectorTelemetryPayload,
   type SentinelPatchProposal,
   type SentinelSafetyGateResult,
   type ShieldPreferences,
+  type SignedRulePackEnvelope,
   type ThreatCategory,
   type TopBlockedDomain,
   UPSTREAM_DNS_SERVERS,
@@ -60,8 +63,10 @@ export {
   type ProtectionLevel,
   type AggregatedSelectorMetric,
   type AnonymousSelectorTelemetryPayload,
+  type Ed25519VerifyFn,
   type SentinelPatchProposal,
   type SentinelSafetyGateResult,
+  type SignedRulePackEnvelope,
   type ShieldPreferences,
   isAllowedSentinelPath,
   proposePatchFromDiff,
@@ -145,6 +150,7 @@ const nativeAdVpn = (NativeModules as { AdVpnModule?: NativeAdVpnSpec }).AdVpnMo
 const fallbackTracker = new DnsStatsTracker(50);
 const fallbackFeedbackQueue = new FeedbackReportQueue(100);
 const fallbackSelectorTelemetry = new SelectorTelemetryCollector(200);
+let androidPackRollbackManager = new RulePackRollbackManager(INITIAL_RULES_VERSION);
 let customDomainSet = new DomainSet();
 
 let fallbackPrefs: ShieldPreferences = {
@@ -259,6 +265,7 @@ export function resetFallbackVpnForTests(): void {
   fallbackTracker.clear();
   fallbackFeedbackQueue.clear();
   fallbackSelectorTelemetry.clear();
+  androidPackRollbackManager = new RulePackRollbackManager(INITIAL_RULES_VERSION);
   customDomainSet = new DomainSet();
   fallbackPrefs = {
     ...DEFAULT_SHIELD_PREFERENCES,
@@ -662,6 +669,38 @@ export function previewSentinelSafetyCheck(
     baselineEval,
     candidateEval: baselineEval,
   });
+}
+
+/**
+ * Xác minh chữ ký Ed25519 + SHA-256 cho gói luật Android mới; tự động quay lui về
+ * phiên bản ổn định trước đó nếu gói luật bị sửa đổi, hết hạn hoặc sai chữ ký.
+ */
+export async function applySignedAndroidRulePack(
+  envelope: SignedRulePackEnvelope,
+  canonicalPayload: string,
+  publicKeyPem: string,
+  verifier: Ed25519VerifyFn,
+  nowMs?: number,
+): Promise<RulePackApplyResult> {
+  const result = androidPackRollbackManager.applySignedPack(
+    envelope,
+    canonicalPayload,
+    publicKeyPem,
+    verifier,
+    nowMs,
+  );
+  if (result.applied) {
+    fallbackPrefs = {
+      ...fallbackPrefs,
+      rulesVersion: result.activeVersion,
+    };
+    fallbackSnapshot = {
+      ...fallbackSnapshot,
+      loadedRulesCount: envelope.manifest.androidDomainsCount,
+    };
+    notifyFallbackListeners();
+  }
+  return result;
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

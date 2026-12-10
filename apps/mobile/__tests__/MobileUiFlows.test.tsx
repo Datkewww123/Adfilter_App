@@ -1,12 +1,27 @@
 import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
+import {
+  buildCanonicalPackPayload,
+  buildManifestSigningMessage,
+  computeSha256Hex,
+  type Ed25519VerifyFn,
+  type SignedRulePackEnvelope,
+} from '@adfilter/core';
+import {
+  applySignedIosRulePack,
+  getIosActiveRulesVersion,
+  getIosContentBlockerStates,
+  resetFallbackIosBlockerForTests,
+} from '../src/ios/iosBlockerBridge';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
 import {
+  applySignedAndroidRulePack,
   evaluateDomainDecision,
   getAnonymousSelectorTelemetryPayload,
   getFeedbackQueueSnapshot,
   getShieldPreferences,
+  getVpnSnapshot,
   isAllowedSentinelPath,
   previewSentinelSafetyCheck,
   recordBrowserSelectorTelemetry,
@@ -16,6 +31,7 @@ import {
 describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
   beforeEach(() => {
     resetFallbackVpnForTests();
+    resetFallbackIosBlockerForTests();
   });
 
   test('SettingsScreen handles Quad9 DNS, domain/app whitelists add+remove, and keeps telemetry OFF by default', async () => {
@@ -299,5 +315,99 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
       confidence: 0.5,
     });
     expect(bankCheck.passed).toBe(false);
+  });
+
+  test('applySignedAndroidRulePack & applySignedIosRulePack verify signatures and roll back cleanly on tampering', async () => {
+    const publicKeyPem = '-----BEGIN PUBLIC KEY-----\nTEST-KEY\n-----END PUBLIC KEY-----';
+    const verifier: Ed25519VerifyFn = (message, signatureBase64, pubPem) =>
+      pubPem === publicKeyPem && signatureBase64 === `sig:${computeSha256Hex(message)}`;
+
+    const makeEnvelope = (versionTag: string, androidCount: number, iosGeneral: number) => {
+      const iosPackCounts = {
+        general: iosGeneral,
+        adnetworks: 25,
+        trackers: 12,
+        vietnam: 8,
+      };
+      const androidBlocklistText = `doubleclick.net\n${versionTag}.ads.example.com`;
+      const canonicalPayload = buildCanonicalPackPayload(androidBlocklistText, iosPackCounts);
+      const sha256 = computeSha256Hex(canonicalPayload);
+      const manifest = {
+        rulesVersion: versionTag,
+        etag: `W/"${versionTag}"`,
+        publishedAt: '2026-12-10T00:00:00Z',
+        expiresAt: '2027-12-10T00:00:00Z',
+        sha256,
+        signatureEd25519: '',
+        androidDomainsCount: androidCount,
+        iosRulesCount: iosPackCounts.general + 45,
+      };
+      manifest.signatureEd25519 = `sig:${computeSha256Hex(buildManifestSigningMessage(manifest))}`;
+      const envelope: SignedRulePackEnvelope = {
+        manifest,
+        keyId: 'mobile-test-ed25519',
+        algorithm: 'Ed25519',
+        androidBlocklistText,
+        iosPackCounts,
+      };
+      return { envelope, canonicalPayload };
+    };
+
+    const goodV2 = makeEnvelope('2026.12.10-2', 42, 60);
+    const now = Date.UTC(2026, 11, 10, 8, 0, 0);
+
+    const androidOk = await applySignedAndroidRulePack(
+      goodV2.envelope,
+      goodV2.canonicalPayload,
+      publicKeyPem,
+      verifier,
+      now,
+    );
+    expect(androidOk.applied).toBe(true);
+    expect(androidOk.rolledBack).toBe(false);
+    expect((await getShieldPreferences()).rulesVersion).toBe('2026.12.10-2');
+    expect((await getVpnSnapshot()).loadedRulesCount).toBe(42);
+
+    const iosOk = await applySignedIosRulePack(
+      goodV2.envelope,
+      goodV2.canonicalPayload,
+      publicKeyPem,
+      verifier,
+      now,
+    );
+    expect(iosOk.applied).toBe(true);
+    expect(getIosActiveRulesVersion()).toBe('2026.12.10-2');
+    const iosStates = await getIosContentBlockerStates();
+    expect(iosStates.find((s) => s.category === 'general')?.ruleCount).toBe(60);
+
+    // Thử nạp bản V3 bị sửa chữ ký -> cả Android & iOS đều từ chối + giữ nguyên V2
+    const badV3 = makeEnvelope('2026.12.10-3', 999, 120);
+    badV3.envelope.manifest.signatureEd25519 = 'tampered-signature';
+
+    const androidFail = await applySignedAndroidRulePack(
+      badV3.envelope,
+      badV3.canonicalPayload,
+      publicKeyPem,
+      verifier,
+      now,
+    );
+    expect(androidFail.applied).toBe(false);
+    expect(androidFail.rolledBack).toBe(true);
+    expect((await getShieldPreferences()).rulesVersion).toBe('2026.12.10-2');
+    expect((await getVpnSnapshot()).loadedRulesCount).toBe(42);
+
+    const iosFail = await applySignedIosRulePack(
+      badV3.envelope,
+      badV3.canonicalPayload,
+      publicKeyPem,
+      verifier,
+      now,
+    );
+    expect(iosFail.applied).toBe(false);
+    expect(iosFail.rolledBack).toBe(true);
+    expect(getIosActiveRulesVersion()).toBe('2026.12.10-2');
+    expect(
+      (await getIosContentBlockerStates()).find((s) => s.category === 'general')?.ruleCount,
+    ).toBe(60);
   });
 });

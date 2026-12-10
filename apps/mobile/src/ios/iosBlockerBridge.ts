@@ -1,8 +1,13 @@
 import {
+  type Ed25519VerifyFn,
+  INITIAL_RULES_VERSION,
   IOS_APP_GROUP_ID,
   IOS_MAX_RULES_PER_BLOCKER,
   IOS_PROJECT_TARGETS,
   type IosBlockerCategory,
+  type RulePackApplyResult,
+  RulePackRollbackManager,
+  type SignedRulePackEnvelope,
 } from '@adfilter/core';
 import { NativeModules, Platform } from 'react-native';
 
@@ -49,6 +54,7 @@ const CATEGORY_META: Record<IosBlockerCategory, { label: string; defaultRules: n
 };
 
 let fallbackStates: IosContentBlockerStatus[] = createDefaultFallbackStates();
+let iosPackRollbackManager = new RulePackRollbackManager(INITIAL_RULES_VERSION);
 
 function createDefaultFallbackStates(): IosContentBlockerStatus[] {
   return IOS_PROJECT_TARGETS.filter((t) => t.kind === 'content_blocker' && t.category).map(
@@ -67,6 +73,38 @@ function createDefaultFallbackStates(): IosContentBlockerStatus[] {
 
 export function resetFallbackIosBlockerForTests(): void {
   fallbackStates = createDefaultFallbackStates();
+  iosPackRollbackManager = new RulePackRollbackManager(INITIAL_RULES_VERSION);
+}
+
+export function getIosActiveRulesVersion(): string {
+  return iosPackRollbackManager.getState().activeVersion;
+}
+
+/**
+ * Xác minh chữ ký Ed25519 + giới hạn <= 150.000 luật cho cả 4 gói Safari Content Blocker iOS.
+ * Tự động quay lui về các gói trước đó nếu phát hiện sai chữ ký, hash hoặc vượt ngưỡng Apple.
+ */
+export async function applySignedIosRulePack(
+  envelope: SignedRulePackEnvelope,
+  canonicalPayload: string,
+  publicKeyPem: string,
+  verifier: Ed25519VerifyFn,
+  nowMs?: number,
+): Promise<RulePackApplyResult> {
+  const result = iosPackRollbackManager.applySignedPack(
+    envelope,
+    canonicalPayload,
+    publicKeyPem,
+    verifier,
+    nowMs,
+  );
+  if (result.applied) {
+    fallbackStates = fallbackStates.map((item) => ({
+      ...item,
+      ruleCount: envelope.iosPackCounts[item.category] ?? item.ruleCount,
+    }));
+  }
+  return result;
 }
 
 export async function getIosContentBlockerStates(): Promise<IosContentBlockerStatus[]> {

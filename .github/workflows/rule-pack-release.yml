@@ -1,0 +1,57 @@
+name: Rule Pack Release
+
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sign-rule-pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm compile:mobile
+      - name: Curate, Audit (1000 Top-Sites) & Sign Rule Pack (Ed25519)
+        env:
+          ADFILTER_ED25519_PRIVATE_KEY_PEM: ${{ secrets.ADFILTER_ED25519_PRIVATE_KEY_PEM }}
+        run: pnpm rules:sign
+      - name: Validate Signed Rule Pack Artifact
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            const manifestPath = 'packages/core/dist/mobile/manifest.signed.json';
+            if (!fs.existsSync(manifestPath)) {
+              throw new Error('Missing manifest.signed.json');
+            }
+            const raw = fs.readFileSync(manifestPath, 'utf8');
+            if (raw.includes('PRIVATE KEY')) {
+              throw new Error('Private key leak detected in manifest.signed.json');
+            }
+            const parsed = JSON.parse(raw);
+            if (parsed.envelope?.algorithm !== 'Ed25519' || !parsed.envelope?.manifest?.signatureEd25519) {
+              throw new Error('Invalid Ed25519 envelope');
+            }
+            const counts = parsed.envelope.iosPackCounts || {};
+            for (const [cat, count] of Object.entries(counts)) {
+              if (count > 150000) {
+                throw new Error('iOS pack ' + cat + ' exceeds 150,000 rules: ' + count);
+              }
+            }
+            console.log('Validated signed Ed25519 rule pack OK:', parsed.envelope.manifest.rulesVersion);
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-mobile-rule-pack
+          path: |
+            packages/core/dist/mobile/manifest.signed.json
+            packages/core/dist/mobile/android/blocklist.txt
+            packages/core/dist/mobile/ios/blocker-*.json

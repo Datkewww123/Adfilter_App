@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.12.0] - 2026-12-10
+
+### Added
+- Xây dựng Pipeline gom & phân loại domain quảng cáo từ nguồn công khai (`dnsAi/dnsFeedCurator.ts`): hỗ trợ EasyList, AdGuard DNS, ABPVN & Hosts, tự phân loại (`ads`, `tracker`, `malware`, `phishing`, `vietnam_ads`), loại trùng subdomain dư thừa và bảo vệ hạ tầng cốt lõi (`CORE_INFRA_ALLOWLIST`), YouTube và `PROTECTED_DOMAINS`.
+- Xây dựng bộ kiểm định chặn nhầm trên **1.000 tên miền thông dụng** (`dnsAi/topSitesSafetyAudit.ts`): `buildTop1000CommonDomains()` & `auditCandidateRulesAgainstTopSites()` tự động phát hiện và loại bỏ các luật gây false positive (`0` chặn nhầm).
+- Xây dựng trình biên dịch kiểm soát giới hạn `<= 150.000` luật/blocker iOS, xác minh chữ ký **Ed25519 + SHA-256** và trình tự động quay lui (`RulePackRollbackManager` trong `dnsAi/rulePackSigner.ts`), kèm CLI ký số `scripts/sign-rule-pack.ts` (`pnpm rules:sign`) dùng `node:crypto` Ed25519 thật và test `rulePackSigner.test.ts`.
+- Bổ sung workflow phát hành gói luật ký số `.github/workflows/rule-pack-release.yml` (đọc khóa từ GitHub Secrets, không lộ private key, kiểm định artifact `manifest.signed.json`).
+- Tích hợp xác minh chữ ký & rollback tự động đồng bộ trên cả **Android** (`vpnBridge.ts`: `applySignedAndroidRulePack`) và **iOS** (`iosBlockerBridge.ts`: `applySignedIosRulePack`) cùng test hồi quy Jest trong `MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.12.0` trên cả Android (`versionCode 12`) và iOS (`MARKETING_VERSION = 0.12.0`, `CURRENT_PROJECT_VERSION = 12`).
+
 ## [0.11.0] - 2026-12-09
 
 ### Added

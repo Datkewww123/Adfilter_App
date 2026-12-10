@@ -22,10 +22,13 @@ import {
   getFeedbackQueueSnapshot,
   getShieldPreferences,
   getVpnSnapshot,
+  inspectBrowserPageProtection,
   isAllowedSentinelPath,
   previewSentinelSafetyCheck,
   recordBrowserSelectorTelemetry,
   resetFallbackVpnForTests,
+  triggerEmergencyDomainKillSwitch,
+  validateMobileOtaArtifact,
 } from '../src/vpn/vpnBridge';
 
 describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
@@ -409,5 +412,42 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     expect(
       (await getIosContentBlockerStates()).find((s) => s.category === 'general')?.ruleCount,
     ).toBe(60);
+  });
+
+  test('validateMobileOtaArtifact enforces Store 2.5.2 and triggerEmergencyDomainKillSwitch disables blocking immediately', () => {
+    const jsonOk = validateMobileOtaArtifact({
+      fileName: 'blocker-general.json',
+      mimeType: 'application/json',
+      signedEd25519: true,
+      sandboxedWebViewOnly: true,
+      targetPlatform: 'ios',
+    });
+    expect(jsonOk.allowedViaOta).toBe(true);
+
+    const dexBlocked = validateMobileOtaArtifact({
+      fileName: 'hotfix.dex',
+      mimeType: 'application/octet-stream',
+      signedEd25519: true,
+      sandboxedWebViewOnly: false,
+      targetPlatform: 'android',
+    });
+    expect(dexBlocked.allowedViaOta).toBe(false);
+    expect(dexBlocked.requiredChannel).toBe('APP_STORE_OR_PLAY_STORE');
+
+    expect(evaluateDomainDecision('doubleclick.net').verdict).toBe('BLOCKED_AD');
+    const beforePlan = inspectBrowserPageProtection('https://doubleclick.net', [
+      'https://doubleclick.net/ad.js',
+    ]);
+    expect(beforePlan.blockedSubRequestsCount).toBe(1);
+
+    const triggered = triggerEmergencyDomainKillSwitch('doubleclick.net', 'Su co gia lap');
+    expect(triggered).not.toBeNull();
+    expect(evaluateDomainDecision('doubleclick.net').verdict).toBe('ALLOWED');
+
+    const killedPlan = inspectBrowserPageProtection('https://doubleclick.net', [
+      'https://doubleclick.net/ad.js',
+    ]);
+    expect(killedPlan.activeCosmeticSelectors).toEqual([]);
+    expect(killedPlan.blockedSubRequestsCount).toBe(0);
   });
 });

@@ -4,6 +4,9 @@ import {
   DEFAULT_SHIELD_PREFERENCES,
   type DnsLogEntry,
   DnsStatsTracker,
+  type DomainKillSwitchEntry,
+  type DomainKillSwitchSnapshot,
+  DomainKillSwitchStore,
   DomainSet,
   type Ed25519VerifyFn,
   type FeedbackReportEntry,
@@ -11,6 +14,8 @@ import {
   FeedbackReportQueue,
   type FeedbackSubmitResult,
   INITIAL_RULES_VERSION,
+  type OtaArtifactDescriptor,
+  type OtaStoreComplianceResult,
   PROTECTED_DOMAINS,
   type ProtectionLevel,
   type RulePackApplyResult,
@@ -47,6 +52,7 @@ import {
   removeFromWhitelist,
   resolveCosmeticSelectorsForHost,
   shouldInterceptWebViewRequest,
+  validateOtaStoreCompliance,
   verifyAndApplyRulePack,
   version as coreVersion,
 } from '@adfilter/core';
@@ -64,6 +70,10 @@ export {
   type AggregatedSelectorMetric,
   type AnonymousSelectorTelemetryPayload,
   type Ed25519VerifyFn,
+  type DomainKillSwitchEntry,
+  type DomainKillSwitchSnapshot,
+  type OtaArtifactDescriptor,
+  type OtaStoreComplianceResult,
   type SentinelPatchProposal,
   type SentinelSafetyGateResult,
   type SignedRulePackEnvelope,
@@ -151,6 +161,7 @@ const fallbackTracker = new DnsStatsTracker(50);
 const fallbackFeedbackQueue = new FeedbackReportQueue(100);
 const fallbackSelectorTelemetry = new SelectorTelemetryCollector(200);
 let androidPackRollbackManager = new RulePackRollbackManager(INITIAL_RULES_VERSION);
+const fallbackKillSwitch = new DomainKillSwitchStore();
 let customDomainSet = new DomainSet();
 
 let fallbackPrefs: ShieldPreferences = {
@@ -216,6 +227,14 @@ export function evaluateDomainDecision(
     };
   }
 
+  if (fallbackKillSwitch.isDomainKilled(host, 'dns')) {
+    return {
+      host,
+      verdict: 'ALLOWED',
+      reason: 'Đã tạm tắt chặn khẩn cấp qua Remote Kill-Switch',
+    };
+  }
+
   if (isUserWhitelisted(host, userWhitelist)) {
     return {
       host,
@@ -265,6 +284,7 @@ export function resetFallbackVpnForTests(): void {
   fallbackTracker.clear();
   fallbackFeedbackQueue.clear();
   fallbackSelectorTelemetry.clear();
+  fallbackKillSwitch.clear();
   androidPackRollbackManager = new RulePackRollbackManager(INITIAL_RULES_VERSION);
   customDomainSet = new DomainSet();
   fallbackPrefs = {
@@ -485,25 +505,29 @@ export function inspectBrowserPageProtection(
   const customSelectors = fallbackPrefs.customCosmeticSelectors ?? [];
   const whitelist = fallbackPrefs.whitelistedDomains;
 
-  const activeCosmeticSelectors = resolveCosmeticSelectorsForHost(
-    host,
-    undefined,
-    customSelectors,
-    whitelist,
-  );
-  const injectedScript = buildMobileInjectScript({
-    host,
-    customUserSelectors: customSelectors,
-    userWhitelist: whitelist,
-    enableElementPicker,
-    enableYouTubeDefuser: true,
-  });
+  const cosmeticKilled = fallbackKillSwitch.isDomainKilled(host, 'cosmetic');
+  const webviewKilled = fallbackKillSwitch.isDomainKilled(host, 'webview');
+
+  const activeCosmeticSelectors = cosmeticKilled
+    ? []
+    : resolveCosmeticSelectorsForHost(host, undefined, customSelectors, whitelist);
+  const injectedScript = cosmeticKilled
+    ? ''
+    : buildMobileInjectScript({
+        host,
+        customUserSelectors: customSelectors,
+        userWhitelist: whitelist,
+        enableElementPicker,
+        enableYouTubeDefuser: true,
+      });
 
   let blockedSubRequestsCount = 0;
-  for (const reqUrl of sampleSubRequests) {
-    const decision = shouldInterceptWebViewRequest(reqUrl, host, whitelist);
-    if (decision.shouldBlock) {
-      blockedSubRequestsCount += 1;
+  if (!webviewKilled) {
+    for (const reqUrl of sampleSubRequests) {
+      const decision = shouldInterceptWebViewRequest(reqUrl, host, whitelist);
+      if (decision.shouldBlock) {
+        blockedSubRequestsCount += 1;
+      }
     }
   }
 
@@ -701,6 +725,32 @@ export async function applySignedAndroidRulePack(
     notifyFallbackListeners();
   }
   return result;
+}
+
+export function applyRemoteKillSwitchSnapshot(
+  snapshot: DomainKillSwitchSnapshot,
+  nowMs?: number,
+): { applied: boolean; activeCount: number; reason?: string } {
+  return fallbackKillSwitch.applySnapshot(snapshot, nowMs);
+}
+
+export function triggerEmergencyDomainKillSwitch(
+  domain: string,
+  reasonVi: string,
+  ttlMinutes?: number,
+  nowMs?: number,
+): DomainKillSwitchEntry | null {
+  return fallbackKillSwitch.activateEmergencyKill(domain, reasonVi, ttlMinutes, nowMs);
+}
+
+export function getActiveKillSwitchEntries(nowMs?: number): DomainKillSwitchEntry[] {
+  return fallbackKillSwitch.listActiveEntries(nowMs);
+}
+
+export function validateMobileOtaArtifact(
+  artifact: OtaArtifactDescriptor,
+): OtaStoreComplianceResult {
+  return validateOtaStoreCompliance(artifact);
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

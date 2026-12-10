@@ -31,5 +31,6 @@ export * from './dnsAi/dnsFeedCurator';
 export * from './dnsAi/topSitesSafetyAudit';
 export * from './dnsAi/rulePackSigner';
 export * from './ota/otaTierPolicy';
+export * from './ota/stagedRollout';
 export * from './compile/android';
 export * from './compile/ios';

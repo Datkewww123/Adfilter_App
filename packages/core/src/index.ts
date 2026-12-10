@@ -27,5 +27,6 @@ export * from './sentinel/sentinelSandbox';
 export * from './sentinel/sentinelSafetyGate';
 export * from './sentinel/sentinelSelfHealLoop';
 export * from './sentinel/sentinelPrBuilder';
+export * from './dnsAi/dnsFeedCurator';
 export * from './compile/android';
 export * from './compile/ios';

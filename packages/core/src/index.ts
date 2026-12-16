@@ -35,5 +35,6 @@ export * from './ota/stagedRollout';
 export * from './ota/domainKillSwitch';
 export * from './ota/incidentDrill';
 export * from './aiOps/youtubeAiBenchmark';
+export * from './aiOps/promptInjectionGuard';
 export * from './compile/android';
 export * from './compile/ios';

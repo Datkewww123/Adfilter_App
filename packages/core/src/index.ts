@@ -37,5 +37,6 @@ export * from './ota/incidentDrill';
 export * from './aiOps/youtubeAiBenchmark';
 export * from './aiOps/promptInjectionGuard';
 export * from './aiOps/tokenBudgetGuard';
+export * from './aiOps/opsMetrics';
 export * from './compile/android';
 export * from './compile/ios';

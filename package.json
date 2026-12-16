@@ -11,6 +11,7 @@
     "watcher:canary": "pnpm -F @adfilter/core watcher:canary",
     "sentinel:dry-run": "pnpm -F @adfilter/core sentinel:dry-run",
     "rules:sign": "pnpm -F @adfilter/core rules:sign",
-    "ota:drill": "pnpm -F @adfilter/core ota:drill"
+    "ota:drill": "pnpm -F @adfilter/core ota:drill",
+    "ai:eval-ops": "pnpm -F @adfilter/core ai:eval-ops"
   }
 }

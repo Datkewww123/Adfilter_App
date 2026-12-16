@@ -10,7 +10,8 @@
     "watcher:canary": "tsx scripts/run-canary-watchers.ts",
     "sentinel:dry-run": "tsx scripts/run-ai-sentinel.ts",
     "rules:sign": "tsx scripts/sign-rule-pack.ts",
-    "ota:drill": "tsx scripts/run-incident-drill.ts"
+    "ota:drill": "tsx scripts/run-incident-drill.ts",
+    "ai:eval-ops": "tsx scripts/run-ai-ops-eval.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

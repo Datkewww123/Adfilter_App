@@ -4,6 +4,7 @@ import {
   DEFAULT_SHIELD_PREFERENCES,
   type DnsLogEntry,
   DnsStatsTracker,
+  type DomSanitizeResult,
   type DomainKillSwitchEntry,
   type DomainKillSwitchSnapshot,
   DomainKillSwitchStore,
@@ -14,6 +15,8 @@ import {
   FeedbackReportQueue,
   type FeedbackSubmitResult,
   INITIAL_RULES_VERSION,
+  OpsMetricsRegistry,
+  type OpsMetricsSnapshot,
   type OtaArtifactDescriptor,
   type OtaStoreComplianceResult,
   PROTECTED_DOMAINS,
@@ -29,6 +32,7 @@ import {
   type ShieldPreferences,
   type SignedRulePackEnvelope,
   type ThreatCategory,
+  TokenBudgetTracker,
   type TopBlockedDomain,
   UPSTREAM_DNS_SERVERS,
   type UpstreamDnsProvider,
@@ -51,6 +55,7 @@ import {
   proposePatchFromDiff,
   removeFromWhitelist,
   resolveCosmeticSelectorsForHost,
+  sanitizeUntrustedDomForPrompt,
   shouldInterceptWebViewRequest,
   validateOtaStoreCompliance,
   verifyAndApplyRulePack,
@@ -80,6 +85,8 @@ export {
   type ShieldPreferences,
   isAllowedSentinelPath,
   proposePatchFromDiff,
+  type DomSanitizeResult,
+  type OpsMetricsSnapshot,
   type ThreatCategory,
   type TopBlockedDomain,
   type UpstreamDnsProvider,
@@ -751,6 +758,34 @@ export function validateMobileOtaArtifact(
   artifact: OtaArtifactDescriptor,
 ): OtaStoreComplianceResult {
   return validateOtaStoreCompliance(artifact);
+}
+
+const fallbackAiBudgetTracker = new TokenBudgetTracker();
+
+export function sanitizeDomTokensForDiagnostics(
+  rawTokens: readonly string[],
+): DomSanitizeResult {
+  return sanitizeUntrustedDomForPrompt(rawTokens);
+}
+
+export function getLocalAiOpsHealthSummary(): {
+  snapshot: OpsMetricsSnapshot;
+  prometheusText: string;
+} {
+  const registry = new OpsMetricsRegistry();
+  const activeKills = fallbackKillSwitch.listActiveEntries().length;
+  const deadCount = fallbackSelectorTelemetry.findDeadSelectors(5, 0.2).length;
+  const ruleHealth = Math.max(0, 1 - deadCount * 0.1 - activeKills * 0.05);
+  const todayReport = fallbackAiBudgetTracker.getDailyReport('local-session');
+
+  registry.updateRuleHealth(ruleHealth, Math.max(0, 33 - deadCount));
+  registry.updateActiveKillSwitches(activeKills);
+  registry.updateAiSpendUsd(todayReport.totalSpentUsd);
+
+  return {
+    snapshot: registry.getSnapshot(),
+    prometheusText: registry.renderPrometheusMetrics(),
+  };
 }
 
 export function subscribeVpnSnapshot(onChange: (snapshot: VpnSnapshot) => void): () => void {

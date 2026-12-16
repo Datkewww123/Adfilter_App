@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.13.0] - 2026-12-10
+
+### Added
+- Xây dựng hệ thống phân tầng cập nhật **OTA 3 lớp & Tuân thủ Store** (`ota/otaTierPolicy.ts` & `docs/STORE_OTA_POLICY.md`): đối chiếu Google Play Malicious Behavior & Apple App Store Guideline 2.5.2; cho phép Tier 1 (Rule Pack JSON) + Tier 2 (WebView/Safari script ký số Ed25519 trong sandbox) và chặn tuyệt đối Tier 3 (`.dex`, `.so`, `.dylib`, `.swift`, `.kt`) qua OTA.
+- Xây dựng bộ điều phối **Staged Rollout 10% -> 50% -> 100%** (`ota/stagedRollout.ts`): chia bucket 0..99 bằng SHA-256 không PII (`computeRolloutBucket`) và tự động quay lui (`AUTO_ROLLBACK`) khi tỷ lệ crash, chặn nhầm hoặc lỗi truy cập ngân hàng tăng vượt ngưỡng.
+- Xây dựng **Remote Kill-Switch theo Domain** (`ota/domainKillSwitch.ts`): cho phép tắt khẩn cấp chặn quảng cáo ở cả 3 tầng DNS / Cosmetic / WebView trên domain & mọi subdomain kèm TTL và kiểm tra revision.
+- Xây dựng bộ diễn tập khôi phục sự cố ngân hàng `< 15 phút` (`ota/incidentDrill.ts`, CLI `scripts/run-incident-drill.ts`, `pnpm ota:drill`): giả lập sự cố trên `login.vietcombank.com.vn` và chứng minh khôi phục hoàn chỉnh sau 300s (`< 900s` SLA).
+- Tích hợp `DomainKillSwitchStore` & `validateOtaStoreCompliance()` vào `apps/mobile/src/vpn/vpnBridge.ts` và bổ sung test hồi quy Jest trong `MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.13.0` trên cả Android (`versionCode 13`) và iOS (`MARKETING_VERSION = 0.13.0`, `CURRENT_PROJECT_VERSION = 13`).
+
 ## [0.12.0] - 2026-12-10
 
 ### Added

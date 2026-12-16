@@ -1,4 +1,4 @@
-export const version = '0.12.0';
+export const version = '0.13.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -30,5 +30,9 @@ export * from './sentinel/sentinelPrBuilder';
 export * from './dnsAi/dnsFeedCurator';
 export * from './dnsAi/topSitesSafetyAudit';
 export * from './dnsAi/rulePackSigner';
+export * from './ota/otaTierPolicy';
+export * from './ota/stagedRollout';
+export * from './ota/domainKillSwitch';
+export * from './ota/incidentDrill';
 export * from './compile/android';
 export * from './compile/ios';

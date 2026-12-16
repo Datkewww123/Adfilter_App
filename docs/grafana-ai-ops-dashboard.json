@@ -1,0 +1,55 @@
+{
+  "title": "AdFilter Mobile — AI Sentinel & Rule Pack Operations",
+  "uid": "adfilter-ai-ops-v1",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "tags": ["adfilter", "ai-sentinel", "ota", "watchers"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "gauge",
+      "title": "Rule Health Score (0-1)",
+      "targets": [{ "expr": "adfilter_rule_health_score", "refId": "A" }],
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Golden Pages Healthy (/33)",
+      "targets": [{ "expr": "adfilter_golden_pages_healthy", "refId": "A" }],
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 0 }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "AI Sentinel PRs & Approval Rate",
+      "targets": [
+        { "expr": "adfilter_ai_prs_total", "refId": "A" },
+        { "expr": "adfilter_ai_pr_approval_rate", "refId": "B" }
+      ],
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 0 }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "YouTube 20-Event AI Benchmark Accuracy",
+      "targets": [{ "expr": "adfilter_youtube_benchmark_accuracy", "refId": "A" }],
+      "gridPos": { "h": 6, "w": 8, "x": 0, "y": 6 }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Daily AI Token Spend (USD) vs $5 Budget",
+      "targets": [{ "expr": "adfilter_ai_daily_spend_usd", "refId": "A" }],
+      "gridPos": { "h": 6, "w": 8, "x": 8, "y": 6 }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Active Emergency Domain Kill-Switches",
+      "targets": [{ "expr": "adfilter_active_kill_switches", "refId": "A" }],
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 6 }
+    }
+  ]
+}

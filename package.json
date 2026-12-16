@@ -1,7 +1,7 @@
 {
   "name": "adfilter-app",
   "private": true,
-  "version": "0.13.0",
+  "version": "0.14.0",
   "packageManager": "pnpm@12.11.2",
   "scripts": {
     "test": "pnpm -r test",
@@ -11,6 +11,7 @@
     "watcher:canary": "pnpm -F @adfilter/core watcher:canary",
     "sentinel:dry-run": "pnpm -F @adfilter/core sentinel:dry-run",
     "rules:sign": "pnpm -F @adfilter/core rules:sign",
-    "ota:drill": "pnpm -F @adfilter/core ota:drill"
+    "ota:drill": "pnpm -F @adfilter/core ota:drill",
+    "ai:eval-ops": "pnpm -F @adfilter/core ai:eval-ops"
   }
 }

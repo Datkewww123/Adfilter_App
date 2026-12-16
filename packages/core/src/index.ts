@@ -1,4 +1,4 @@
-export const version = '0.13.0';
+export const version = '0.14.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -34,5 +34,9 @@ export * from './ota/otaTierPolicy';
 export * from './ota/stagedRollout';
 export * from './ota/domainKillSwitch';
 export * from './ota/incidentDrill';
+export * from './aiOps/youtubeAiBenchmark';
+export * from './aiOps/promptInjectionGuard';
+export * from './aiOps/tokenBudgetGuard';
+export * from './aiOps/opsMetrics';
 export * from './compile/android';
 export * from './compile/ios';

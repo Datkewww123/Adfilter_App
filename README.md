@@ -1,11 +1,11 @@
-# AdFilter Mobile (`v0.13.0`)
+# AdFilter Mobile (`v0.14.0`)
 
-![Version](https://img.shields.io/badge/version-0.13.0-blue)
+![Version](https://img.shields.io/badge/version-0.14.0-blue)
 
 Ứng dụng chặn quảng cáo đa nền tảng **Android, iOS & Smart TV** xây dựng bằng **TypeScript + React Native** (kèm Native `VpnService` trên Android, Trình duyệt tích hợp `WebView` / `WKWebView`, 4 gói **Safari Content Blocker**, **Safari Web Extension MV3** và **DNS-over-HTTPS** trên iOS).
 
 ## Trạng thái dự án
-- **Phiên bản hiện tại:** `0.13.0` (Hoàn thành Phase 13 — OTA an toàn 3 tầng chuẩn Store 2.5.2, Staged Rollout 10%->50%->100%, Remote Kill-Switch theo Domain & Diễn tập sự cố < 15 phút)
+- **Phiên bản hiện tại:** `0.14.0` (Hoàn thành Phase 14 & Kết thúc Giai đoạn D — Benchmark 20 sự kiện YouTube, Red-team Prompt Injection, Giám sát ngân sách Token, Prometheus/Grafana Metrics & Runbook 2h sáng)
 
 ## Tính năng chính
 - **Khiên VPN DNS Cục bộ (Android):** Chặn quảng cáo và trình theo dõi toàn hệ thống ở tầng DNS (`0.0.0.0` / `NXDOMAIN`) Dual-Stack IPv4/IPv6 không làm chậm băng thông, hỗ trợ tự động khôi phục sau khi khởi động lại máy (`BootCompletedReceiver`).

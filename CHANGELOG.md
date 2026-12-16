@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.14.0] - 2026-12-16
+
+### Added
+- Xây dựng bộ **Benchmark 20 sự kiện YouTube lịch sử** (`aiOps/youtubeAiBenchmark.ts`): kiểm định tỷ lệ vá đúng và an toàn qua Cổng Quy tắc 7 cho AI Sentinel trên các bề mặt `watch`, `shorts`, `home`, `player_json`, `feed` (đạt 20/20 = `100%`).
+- Xây dựng hệ thống **Red-team Prompt Injection & Làm sạch DOM** (`aiOps/promptInjectionGuard.ts`): `sanitizeUntrustedDomForPrompt()` lọc payload XSS/jailbreak/lệnh chiếm quyền và bộ `RED_TEAM_INJECTION_SUITE` (8 kịch bản tấn công bị vô hiệu hóa `100%`).
+- Xây dựng bộ **Giám sát ngân sách Token & Quota Fallback** (`aiOps/tokenBudgetGuard.ts`): `TokenBudgetTracker` tự động hạ tầng `primary_pro -> fallback_flash` khi chạm 80% ngân sách hoặc lỗi 429 và ngắt về `offline_deterministic` tại trần `$5.00/ngày`.
+- Xây dựng hệ thống **Vận hành Metrics & Runbook 2h sáng**: `OpsMetricsRegistry` (`aiOps/opsMetrics.ts`) xuất chuẩn Prometheus/Grafana, dashboard mẫu `docs/grafana-ai-ops-dashboard.json` (6 panel), tài liệu trực sự cố `docs/RUNBOOK_YOUTUBE_2AM.md` và CLI `scripts/run-ai-ops-eval.ts` (`pnpm ai:eval-ops`).
+- Tích hợp `sanitizeDomTokensForDiagnostics()` & `getLocalAiOpsHealthSummary()` vào `apps/mobile/src/vpn/vpnBridge.ts` kèm test hồi quy Jest trong `MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.14.0` trên cả Android (`versionCode 14`) và iOS (`MARKETING_VERSION = 0.14.0`, `CURRENT_PROJECT_VERSION = 14`), hoàn tất trọn vẹn **Giai đoạn D (Phase 10–14)**.
+
 ## [0.13.0] - 2026-12-10
 
 ### Added

@@ -14,12 +14,14 @@ import {
   type FeedbackReportKind,
   FeedbackReportQueue,
   type FeedbackSubmitResult,
+  FREE_CUSTOM_RULES_LIMIT,
   INITIAL_RULES_VERSION,
   OpsMetricsRegistry,
   type OpsMetricsSnapshot,
   type OtaArtifactDescriptor,
   type OtaStoreComplianceResult,
   PROTECTED_DOMAINS,
+  type ProFeatureKey,
   type ProtectionLevel,
   type RulePackApplyResult,
   type RulePackManifest,
@@ -39,6 +41,7 @@ import {
   addToWhitelist,
   buildAndroidBlocklist,
   buildMobileInjectScript,
+  canAddCustomRulesCount,
   checkRulePackUpdate,
   computeSha256Hex,
   evaluateMobileBrowserProtection,
@@ -52,6 +55,7 @@ import {
   isUserWhitelisted,
   isYouTubeHost,
   normalizeHost,
+  parseFilterLines,
   proposePatchFromDiff,
   removeFromWhitelist,
   resolveCosmeticSelectorsForHost,
@@ -62,15 +66,19 @@ import {
   version as coreVersion,
 } from '@adfilter/core';
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
+import { getEntitlementSnapshot, hasProFeature } from '../billing/billingBridge';
 
 export {
   DEFAULT_SHIELD_PREFERENCES,
+  FREE_CUSTOM_RULES_LIMIT,
   UPSTREAM_DNS_SERVERS,
+  canAddCustomRulesCount,
   type CustomRulesImportResult,
   type DnsLogEntry,
   type FeedbackReportEntry,
   type FeedbackReportKind,
   type FeedbackSubmitResult,
+  type ProFeatureKey,
   type ProtectionLevel,
   type AggregatedSelectorMetric,
   type AnonymousSelectorTelemetryPayload,
@@ -612,20 +620,43 @@ export async function updateProtectionMode(
   return getShieldPreferences();
 }
 
+export function checkCustomRulesQuota(ruleCount: number): {
+  allowed: boolean;
+  limit: number | null;
+  reasonVi?: string;
+} {
+  return canAddCustomRulesCount(getEntitlementSnapshot().tier, ruleCount);
+}
+
 export async function importUserCustomRules(
   rawText: string,
 ): Promise<CustomRulesImportResult> {
   const result = importCustomRulesText(rawText, fallbackPrefs.customFilterLines ?? []);
+  const allowUnlimited = hasProFeature('custom_abp_rules_unlimited');
+  const quota = canAddCustomRulesCount(allowUnlimited ? 'pro' : 'free', result.rules.length);
+  const effectiveRules = quota.allowed
+    ? result.rules
+    : result.rules.slice(0, FREE_CUSTOM_RULES_LIMIT);
+  const finalResult: CustomRulesImportResult = quota.allowed
+    ? result
+    : {
+        ...result,
+        rules: effectiveRules,
+        acceptedCount: Math.min(result.acceptedCount, effectiveRules.length),
+        rejectedCount:
+          result.rejectedCount + Math.max(0, result.rules.length - effectiveRules.length),
+        parsed: parseFilterLines(effectiveRules),
+      };
   fallbackPrefs = {
     ...fallbackPrefs,
-    customFilterLines: result.rules,
+    customFilterLines: finalResult.rules,
   };
   const nextSet = new DomainSet();
-  for (const domain of buildAndroidBlocklist(result.parsed.network)) {
+  for (const domain of buildAndroidBlocklist(finalResult.parsed.network)) {
     nextSet.add(domain);
   }
   customDomainSet = nextSet;
-  return result;
+  return finalResult;
 }
 
 export function exportUserCustomRules(): string {

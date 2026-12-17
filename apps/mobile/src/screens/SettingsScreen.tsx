@@ -31,6 +31,7 @@ import {
   updateTelemetryOptIn,
   updateUpstreamDns,
 } from '../vpn/vpnBridge';
+import { getEntitlementSnapshot } from '../billing/billingBridge';
 
 const PROVIDERS: UpstreamDnsProvider[] = ['cloudflare', 'google', 'quad9'];
 
@@ -39,6 +40,7 @@ export interface SettingsScreenProps {
   onChangeLanguage?: (lang: AppLanguage) => void;
   onReplayOnboarding?: () => void;
   onOpenIosBlocker?: () => void;
+  onOpenSubscription?: () => void;
 }
 
 export function SettingsScreen({
@@ -46,6 +48,7 @@ export function SettingsScreen({
   onChangeLanguage,
   onReplayOnboarding,
   onOpenIosBlocker,
+  onOpenSubscription,
 }: SettingsScreenProps): React.JSX.Element {
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const t = getStrings(language).settings;
@@ -387,6 +390,22 @@ export function SettingsScreen({
               {language === 'en'
                 ? 'Safari Content Blockers (iOS — 4 Extensions)'
                 : 'Quản lý Safari Content Blocker (iOS — 4 gói chặn)'}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {onOpenSubscription ? (
+          <Pressable
+            testID="open-subscription-button"
+            onPress={onOpenSubscription}
+            style={styles.secondaryBtn}>
+            <Text style={styles.secondaryBtnText}>
+              {(() => {
+                const isPro = getEntitlementSnapshot().tier === 'pro';
+                return language === 'en'
+                  ? `AdFilter Plan: ${isPro ? 'PRO' : 'FREE'} (Upgrade / Restore)`
+                  : `Gói AdFilter: ${isPro ? 'PRO' : 'FREE'} (Nâng cấp / Khôi phục)`;
+              })()}
             </Text>
           </Pressable>
         ) : null}

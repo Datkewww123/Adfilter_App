@@ -7,6 +7,7 @@ import { IosBlockerScreen } from './src/screens/IosBlockerScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
 import { StatsScreen } from './src/screens/StatsScreen';
+import { SubscriptionScreen } from './src/screens/SubscriptionScreen';
 import {
   getShieldPreferences,
   markOnboardingCompleted,
@@ -22,6 +23,7 @@ function App(): React.JSX.Element {
   const [telemetryOptIn, setTelemetryOptIn] = useState<boolean>(false);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(true);
   const [showIosBlocker, setShowIosBlocker] = useState<boolean>(false);
+  const [showSubscription, setShowSubscription] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +86,18 @@ function App(): React.JSX.Element {
     );
   }
 
+  if (showSubscription) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <SubscriptionScreen
+          language={language}
+          onBack={() => setShowSubscription(false)}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
@@ -98,6 +112,7 @@ function App(): React.JSX.Element {
             onChangeLanguage={handleLanguageChange}
             onReplayOnboarding={() => setShowOnboarding(true)}
             onOpenIosBlocker={() => setShowIosBlocker(true)}
+            onOpenSubscription={() => setShowSubscription(true)}
           />
         )}
       </View>

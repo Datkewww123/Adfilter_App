@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.15.0] - 2026-12-17
+
+### Added
+- Xây dựng **Bảng SKU & Ma trận quyền lợi Free / Pro** (`billing/subscriptionCatalog.ts`): định nghĩa 2 gói `adfilter_pro_monthly` & `adfilter_pro_yearly` (dùng thử 7 ngày), `PRO_FEATURE_MATRIX` (9 quyền lợi) và `FREE_CUSTOM_RULES_LIMIT = 20`.
+- Xây dựng **EntitlementEngine & Trình giả lập Sandbox** (`billing/entitlementEngine.ts`): kiểm định biên lai Google Play / App Store (`pending`, `purchased`, `renewed`, `grace_period`, `expired`, `revoked`), hỗ trợ khôi phục giao dịch, hủy gia hạn tự động nhưng giữ quyền Pro tới hết chu kỳ và tự động hạ cấp về Free khi hết hạn hoặc bị thu hồi.
+- Tích hợp **Bridge Thanh toán Native + JS**: `AdBillingModule.kt` (đăng ký trong `AdVpnPackage.kt`) cho Google Play Billing v7+ trên Android, `AdStoreKitManager.swift` & `AdStoreKitModule.m` cho StoreKit 2 trên iOS, cùng `apps/mobile/src/billing/billingBridge.ts` hỗ trợ Fallback Sandbox offline khi chưa kết nối Store thật.
+- Xây dựng **Màn hình Gói AdFilter Pro (`SubscriptionScreen.tsx`)** gắn vào `SettingsScreen.tsx` & `App.tsx`: hỗ trợ nâng cấp Tháng/Năm (7 ngày dùng thử), hủy gia hạn, khôi phục giao dịch, mở trang quản lý Store và xem ma trận quyền lợi 2 ngôn ngữ Việt/Anh, kèm tài liệu `docs/BILLING_SANDBOX_GUIDE.md`.
+- Áp dụng **Cổng hạn mức 20 luật tùy chỉnh Free/Pro** trong `apps/mobile/src/vpn/vpnBridge.ts` (`importUserCustomRules` & `checkCustomRulesQuota`) và bổ sung kiểm thử hồi quy UI Jest trong `apps/mobile/__tests__/MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.15.0` trên Android (`versionCode 15`) và iOS (`MARKETING_VERSION = 0.15.0`, `CURRENT_PROJECT_VERSION = 15`), mở đầu **Giai đoạn E**.
+
 ## [0.14.0] - 2026-12-16
 
 ### Added

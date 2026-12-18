@@ -1,5 +1,6 @@
 package com.adfiltermobile.vpn
 
+import com.adfiltermobile.billing.AdBillingModule
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
@@ -14,6 +15,7 @@ class AdVpnPackage : BaseReactPackage() {
   ): NativeModule? =
     when (name) {
       AdVpnModule.NAME -> AdVpnModule(reactContext)
+      AdBillingModule.NAME -> AdBillingModule(reactContext)
       else -> null
     }
 
@@ -24,6 +26,15 @@ class AdVpnPackage : BaseReactPackage() {
           ReactModuleInfo(
             name = AdVpnModule.NAME,
             className = AdVpnModule::class.java.name,
+            canOverrideExistingModule = false,
+            needsEagerInit = false,
+            isCxxModule = false,
+            isTurboModule = false,
+          ),
+        AdBillingModule.NAME to
+          ReactModuleInfo(
+            name = AdBillingModule.NAME,
+            className = AdBillingModule::class.java.name,
             canOverrideExistingModule = false,
             needsEagerInit = false,
             isCxxModule = false,

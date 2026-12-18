@@ -15,14 +15,22 @@ import {
 } from '../src/ios/iosBlockerBridge';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
+import { SubscriptionScreen } from '../src/screens/SubscriptionScreen';
+import {
+  getEntitlementSnapshot,
+  hasProFeature,
+  resetFallbackBillingForTests,
+} from '../src/billing/billingBridge';
 import {
   applySignedAndroidRulePack,
+  checkCustomRulesQuota,
   evaluateDomainDecision,
   getAnonymousSelectorTelemetryPayload,
   getFeedbackQueueSnapshot,
   getLocalAiOpsHealthSummary,
   getShieldPreferences,
   getVpnSnapshot,
+  importUserCustomRules,
   inspectBrowserPageProtection,
   isAllowedSentinelPath,
   previewSentinelSafetyCheck,
@@ -37,6 +45,7 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
   beforeEach(() => {
     resetFallbackVpnForTests();
     resetFallbackIosBlockerForTests();
+    resetFallbackBillingForTests();
   });
 
   test('SettingsScreen handles Quad9 DNS, domain/app whitelists add+remove, and keeps telemetry OFF by default', async () => {
@@ -469,5 +478,51 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     expect(opsSummary.snapshot.activeKillSwitches).toBe(1);
     expect(opsSummary.prometheusText).toContain('adfilter_active_kill_switches 1');
     expect(opsSummary.prometheusText).toContain('adfilter_rule_health_score');
+  });
+
+  test('SubscriptionScreen sandbox purchase, auto-renew cancel, restore, and Free 20-rule quota unlock flow', async () => {
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<SubscriptionScreen language="vi" />);
+    });
+
+    expect(getEntitlementSnapshot().tier).toBe('free');
+    expect(hasProFeature('smart_tv_cast_clean')).toBe(false);
+    expect(checkCustomRulesQuota(25).allowed).toBe(false);
+    expect(tree.root.findByProps({ testID: 'subscription-tier-badge' }).props.children).toBe('FREE');
+
+    const bulkFreeLines = Array.from({ length: 25 }, (_, idx) => `||free-rule-${idx}.example^`).join('\n');
+    const freeImport = await importUserCustomRules(bulkFreeLines);
+    expect(freeImport.rules).toHaveLength(20);
+
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'purchase-sku-adfilter_pro_yearly' }).props.onPress();
+    });
+
+    expect(getEntitlementSnapshot().tier).toBe('pro');
+    expect(getEntitlementSnapshot().autoRenewing).toBe(true);
+    expect(hasProFeature('smart_tv_cast_clean')).toBe(true);
+    expect(checkCustomRulesQuota(25).allowed).toBe(true);
+    expect(tree.root.findByProps({ testID: 'subscription-tier-badge' }).props.children).toBe(
+      'PRO (SANDBOX)',
+    );
+
+    const proImport = await importUserCustomRules(bulkFreeLines);
+    expect(proImport.rules).toHaveLength(25);
+
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'cancel-autorenew-button' }).props.onPress();
+    });
+
+    expect(getEntitlementSnapshot().tier).toBe('pro');
+    expect(getEntitlementSnapshot().autoRenewing).toBe(false);
+
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'restore-purchases-button' }).props.onPress();
+    });
+
+    expect(getEntitlementSnapshot().tier).toBe('pro');
+    expect(tree.root.findByProps({ testID: 'subscription-status-message' }).props.children).toBeTruthy();
   });
 });

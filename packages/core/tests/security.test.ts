@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import {
+  auditStoreCompliance,
   runApiOtaPentestSuite,
   scanFilesForSecrets,
   scanTextForSecrets,
+  type StoreComplianceInput,
 } from '../src/index';
 
 describe('Phase 16 Security: Secret Scanner & API/OTA Pentest', () => {
@@ -44,5 +46,42 @@ describe('Phase 16 Security: Secret Scanner & API/OTA Pentest', () => {
     expect(report.total).toBe(12);
     expect(report.passedCount).toBe(12);
     expect(report.passed).toBe(true);
+  });
+
+  test('auditStoreCompliance passes valid store config and flags missing/unsafe settings', () => {
+    const validInput: StoreComplianceInput = {
+      privacyMd:
+        'VpnService PROTECTED_DOMAINS Data Safety Google Play Billing StoreKit 2 PrivacyInfo.xcprivacy',
+      termsMd: 'Goi Free va AdFilter Pro, ho tro huy gia han va hoan tien qua cua hang.',
+      androidManifestXml:
+        '<manifest><uses-permission android:name="android.permission.BIND_VPN_SERVICE" /><application android:allowBackup="false" android:networkSecurityConfig="@xml/network_security_config"><service android:name=".vpn.AdVpnService" android:exported="false" /></application></manifest>',
+      androidBuildGradle:
+        'def enableProguardInReleaseBuilds = true\nshrinkResources enableProguardInReleaseBuilds',
+      networkSecurityConfigXml:
+        '<network-security-config><base-config cleartextTrafficPermitted="false"/><domain-config><pin-set><pin/></pin-set></domain-config></network-security-config>',
+      iosInfoPlist:
+        '<dict><key>NSAllowsArbitraryLoads</key><false/></dict>',
+      iosPrivacyManifestXml:
+        '<dict><key>NSPrivacyTracking</key><false/><string>NSPrivacyAccessedAPICategoryUserDefaults</string><string>CA92.1</string></dict>',
+    };
+
+    const okReport = auditStoreCompliance(validInput);
+    expect(okReport.total).toBe(12);
+    expect(okReport.passedCount).toBe(12);
+    expect(okReport.passed).toBe(true);
+
+    const brokenReport = auditStoreCompliance({
+      ...validInput,
+      androidManifestXml: validInput.androidManifestXml.replace('allowBackup="false"', 'allowBackup="true"'),
+      iosInfoPlist:
+        '<dict><key>NSAllowsArbitraryLoads</key><false/><key>NSLocationWhenInUseUsageDescription</key><string></string></dict>',
+    });
+    expect(brokenReport.passed).toBe(false);
+    expect(brokenReport.checks.find((c) => c.id === 'android-allow-backup-false')?.passed).toBe(
+      false,
+    );
+    expect(brokenReport.checks.find((c) => c.id === 'ios-no-blank-location-purpose')?.passed).toBe(
+      false,
+    );
   });
 });

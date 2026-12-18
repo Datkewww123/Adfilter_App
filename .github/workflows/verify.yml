@@ -19,6 +19,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       - run: pnpm compile:mobile
+      - run: pnpm security:audit
       - name: Validate Mobile Rule Pack Artifacts (Android & iOS)
         run: |
           node -e "

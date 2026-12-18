@@ -11,7 +11,8 @@
     "sentinel:dry-run": "tsx scripts/run-ai-sentinel.ts",
     "rules:sign": "tsx scripts/sign-rule-pack.ts",
     "ota:drill": "tsx scripts/run-incident-drill.ts",
-    "ai:eval-ops": "tsx scripts/run-ai-ops-eval.ts"
+    "ai:eval-ops": "tsx scripts/run-ai-ops-eval.ts",
+    "security:audit": "tsx scripts/run-security-audit.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

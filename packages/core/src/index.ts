@@ -42,5 +42,6 @@ export * from './billing/subscriptionCatalog';
 export * from './billing/entitlementEngine';
 export * from './security/secretScanner';
 export * from './security/apiOtaPentest';
+export * from './security/storeComplianceAudit';
 export * from './compile/android';
 export * from './compile/ios';

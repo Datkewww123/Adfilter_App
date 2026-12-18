@@ -1,4 +1,4 @@
-export const version = '0.15.0';
+export const version = '0.16.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -40,5 +40,8 @@ export * from './aiOps/tokenBudgetGuard';
 export * from './aiOps/opsMetrics';
 export * from './billing/subscriptionCatalog';
 export * from './billing/entitlementEngine';
+export * from './security/secretScanner';
+export * from './security/apiOtaPentest';
+export * from './security/storeComplianceAudit';
 export * from './compile/android';
 export * from './compile/ios';

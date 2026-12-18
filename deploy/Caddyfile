@@ -1,0 +1,41 @@
+{
+	email security@adfilter.app
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+}
+
+{$API_DOMAIN:api.adfilter.app} {
+	import security_headers
+	encode zstd gzip
+
+	request_body {
+		max_size 128KB
+	}
+
+	reverse_proxy api:8080 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+{$OTA_DOMAIN:ota.adfilter.app} {
+	import security_headers
+	encode zstd gzip
+
+	@blocked_methods not method GET HEAD
+	respond @blocked_methods 405
+
+	root * /srv/ota
+	file_server {
+		hide .env .git *.key *.pem
+	}
+}

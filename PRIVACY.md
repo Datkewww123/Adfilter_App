@@ -1,6 +1,6 @@
 # Chính sách Quyền riêng tư — AdFilter Mobile (`PRIVACY.md`)
 
-**Cập nhật lần cuối:** 2026-12-08  
+**Cập nhật lần cuối:** 2026-12-18  
 **Áp dụng cho:** AdFilter Mobile (Android, iOS & Smart TV)
 
 ## 1. Cam kết cốt lõi (Zero Data Collection)
@@ -23,11 +23,15 @@
 | Lịch sử duyệt web / Nhật ký DNS | **Không** | **Không** | Xử lý 100% trong RAM thiết bị |
 | Thông tin cá nhân / Tài khoản | **Không** | **Không** | Không yêu cầu đăng nhập |
 | Nhật ký sự cố (Crash logs) | **Tùy chọn (Opt-in)** | **Không** | Khắc phục lỗi ổn định ứng dụng (ẩn danh) |
+| Lịch sử mua hàng / Gói đăng ký Pro (`Google Play Billing`) | **Chỉ xử lý qua Google Play** | **Không** | Xác minh quyền lợi gói Free / Pro trên thiết bị; ứng dụng không lưu số thẻ tín dụng |
 
-## 5. Khai báo Apple App Privacy Labels (iOS — Chuẩn bị Phase 6 & 7)
-- **Data Not Linked to You:** Diagnostics (Crash Data — chỉ khi người dùng bật Opt-in).
-- **Data Used to Track You:** **Không có (None)**.
+## 5. Khai báo Apple App Privacy Labels (`PrivacyInfo.xcprivacy`)
+- **Data Not Linked to You:**
+  - `Diagnostics` (Crash Data — chỉ khi người dùng bật Opt-in).
+  - `Purchases` (Lịch sử giao dịch gói `AdFilter Pro` xử lý qua **Apple StoreKit 2**, chỉ đọc trạng thái entitlement trên thiết bị, không liên kết danh tính cá nhân).
+- **Data Used to Track You:** **Không có (None)** (`NSPrivacyTracking = false`).
 - **Safari Content Blocker & Network Extension (`NEDNSSettingsManager`):** Chỉ đọc bộ luật JSON đã biên dịch từ App Group `group.com.adfilter` trên thiết bị.
+- **Required Reason API:** Khai báo `NSPrivacyAccessedAPICategoryUserDefaults` (`CA92.1`) trong `apps/mobile/ios/AdFilterMobile/PrivacyInfo.xcprivacy`.
 
 ## 6. Báo cáo quảng cáo lọt / Trang lỗi (Per-report Opt-in)
 - Tính năng **Báo QC lọt / Trang lỗi** chỉ hoạt động khi người dùng **chủ động bật công tắc đồng ý gửi** cho từng lần báo cáo (`userConsent = true`).
@@ -37,3 +41,11 @@
 - Tính năng thống kê hiệu quả CSS selector (`SelectorTelemetryCollector`) **mặc định luôn TẮT (`false`)**, chỉ hoạt động khi người dùng chủ động bật **Gửi báo cáo lỗi & sức khỏe bộ lọc ẩn danh (Opt-in)**.
 - Dữ liệu tổng hợp chỉ ghi nhận **tên miền thuần (`host`)**, tên selector, nền tảng (`android`/`ios`) và bộ đếm `hits`/`misses`; **tuyệt đối không thu thập URL đầy đủ, đường dẫn `/path`, `?query`, `#hash`, thông tin tài khoản hay địa chỉ IP**.
 - Mọi tên miền thuộc danh sách bảo vệ cứng `PROTECTED_DOMAINS` (ngân hàng, ví điện tử, cổng thanh toán, SSO) luôn bị loại trừ 100% khỏi telemetry ngay cả khi người dùng đã bật Opt-in.
+
+## 8. Thanh toán & Gói đăng ký Pro (Google Play Billing / Apple StoreKit 2)
+- Các gói đăng ký `adfilter_pro_monthly` và `adfilter_pro_yearly` được xử lý trực tiếp bởi hệ thống thanh toán chính thức của **Google Play Billing** (Android) và **Apple StoreKit 2** (iOS).
+- AdFilter Mobile chỉ đọc mã gói (`productId`), trạng thái hiệu lực (`purchased`, `renewed`, `grace_period`, `expired`, `revoked`) và thời điểm hết hạn từ cửa hàng để mở khóa hoặc thu hồi quyền lợi Pro; chúng tôi **không thu thập, không xử lý và không lưu giữ** thông tin thẻ ngân hàng hay hóa đơn thanh toán.
+
+## 9. Quyền xóa dữ liệu & Liên hệ
+- Do toàn bộ lịch sử DNS, danh sách trắng (Whitelist) và luật tùy chỉnh được lưu cục bộ trên máy, người dùng có thể xóa sạch bất cứ lúc nào bằng nút **Xóa thống kê** trong ứng dụng hoặc gỡ cài đặt ứng dụng.
+- Các bản báo cáo sự cố/telemetry ẩn danh (nếu người dùng từng bật Opt-in) không gắn định danh cá nhân hay địa chỉ IP. Mọi thắc mắc về quyền riêng tư xin liên hệ qua mục **Hỗ trợ / Issues** của kho mã nguồn chính thức `Datkewww123/Adfilter_App`.

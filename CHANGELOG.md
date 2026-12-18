@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.16.0] - 2026-12-18
+
+### Added & Security
+- **Pháp lý & Quyền riêng tư:** Cập nhật `PRIVACY.md` (bổ sung Google Play Billing / StoreKit 2 & xóa dữ liệu), tạo `TERMS.md`, hồ sơ khai báo `docs/DATA_SAFETY_AND_PRIVACY_LABELS.md` và Apple Privacy Manifest `apps/mobile/ios/AdFilterMobile/PrivacyInfo.xcprivacy` (`NSPrivacyTracking = false`, `UserDefaults` `CA92.1`).
+- **Bảo mật ứng dụng & CI:** Bật **R8 + `shrinkResources`** cho Android release cùng quy tắc ProGuard, bổ sung `network_security_config.xml` (tắt cleartext, gắn `<pin-set>` OTA/API), xóa key vị trí rỗng `NSLocationWhenInUseUsageDescription` trong `Info.plist`, xây dựng `security/secretScanner.ts` và workflow `.github/workflows/security-codeql.yml` (CodeQL `javascript-typescript`, `java-kotlin`, lịch tuần `swift`).
+- **Hạ tầng Production (`deploy/` & `infra/`):** Thêm `deploy/docker-compose.prod.yml` (cô lập mạng nội bộ Postgres, container API read-only non-root), `deploy/Caddyfile` (TLS 1.3 + HSTS + body 128KB), `deploy/nginx.rate-limit.conf`, `deploy/.env.example`, script `infra/postgres-backup.sh` / `infra/postgres-restore.sh` (gzip + GPG AES-256 + SHA-256) và `infra/INFRA_RUNBOOK.md`.
+- **Pentest nhẹ & Tuân thủ Store:** Bổ sung `security/apiOtaPentest.ts` (12 vector chống HTTP downgrade, SSRF, path traversal, sai lệch hash OTA, placeholder pin, burst rate-limit, prototype pollution, payload > 128KB), `security/storeComplianceAudit.ts` (12 tiêu chí Google Play & App Store), CLI `pnpm security:audit` tích hợp vào `.github/workflows/verify.yml` và tài liệu `docs/STORE_COMPLIANCE_CHECKLIST.md`.
+- Đồng bộ nâng phiên bản lên `v0.16.0` trên Android (`versionCode 16`), iOS (`MARKETING_VERSION = 0.16.0`, `CURRENT_PROJECT_VERSION = 16`) và toàn bộ workspace.
+
 ## [0.15.0] - 2026-12-17
 
 ### Added

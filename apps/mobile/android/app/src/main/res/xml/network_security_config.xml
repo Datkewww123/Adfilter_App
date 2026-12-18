@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Strict HTTPS only for all production endpoints -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!--
+      IMPORTANT: Replace both placeholder SHA-256 SPKI pins below with real
+      primary and backup leaf/intermediate SPKI pins before Play Store release!
+    -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">ota.adfilter.app</domain>
+        <domain includeSubdomains="true">api.adfilter.app</domain>
+        <pin-set expiration="2027-12-31">
+            <pin digest="SHA-256">REPLACE_WITH_PRIMARY_SPKI_SHA256_PIN_BEFORE_RELEASE=</pin>
+            <pin digest="SHA-256">REPLACE_WITH_BACKUP_SPKI_SHA256_PIN_BEFORE_RELEASE=</pin>
+        </pin-set>
+    </domain-config>
+
+    <!-- Allow user-installed debug certificates only in debuggable builds -->
+    <debug-overrides>
+        <trust-anchors>
+            <certificates src="user" />
+        </trust-anchors>
+    </debug-overrides>
+</network-security-config>

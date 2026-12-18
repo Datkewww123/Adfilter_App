@@ -40,5 +40,6 @@ export * from './aiOps/tokenBudgetGuard';
 export * from './aiOps/opsMetrics';
 export * from './billing/subscriptionCatalog';
 export * from './billing/entitlementEngine';
+export * from './security/secretScanner';
 export * from './compile/android';
 export * from './compile/ios';

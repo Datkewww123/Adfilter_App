@@ -1,6 +1,6 @@
 {
   "name": "@adfilter/core",
-  "version": "0.16.0",
+  "version": "0.17.0",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
@@ -12,7 +12,8 @@
     "rules:sign": "tsx scripts/sign-rule-pack.ts",
     "ota:drill": "tsx scripts/run-incident-drill.ts",
     "ai:eval-ops": "tsx scripts/run-ai-ops-eval.ts",
-    "security:audit": "tsx scripts/run-security-audit.ts"
+    "security:audit": "tsx scripts/run-security-audit.ts",
+    "hardening:soak": "tsx scripts/run-hardening-suite.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

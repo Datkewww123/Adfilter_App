@@ -34,6 +34,74 @@ export interface AppStrings {
     telemetryHint: string;
     replayOnboarding: string;
   };
+  home: {
+    brandTitle: string;
+    statusProtected: string;
+    statusStarting: string;
+    statusError: string;
+    statusDisconnected: string;
+    actionTurnOff: string;
+    actionTurnOn: string;
+    subtitleActive: string;
+    subtitleInactive: string;
+    statBlocked: string;
+    statLoadedRules: string;
+    statProtectedDomains: string;
+    checkerTitle: string;
+    checkerPlaceholder: string;
+    checkerButton: string;
+    checkerEmptyWarning: string;
+    vpnToggleA11yHint: string;
+    vpnToggleA11yOn: string;
+    vpnToggleA11yOff: string;
+  };
+  stats: {
+    title: string;
+    clearButton: string;
+    privacyBanner: string;
+    summaryTotal: string;
+    summaryBlocked: string;
+    summaryRate: string;
+    topBlockedTitle: string;
+    topBlockedEmpty: string;
+    countUnit: string;
+    recentLogsTitle: string;
+    recentLogsEmpty: string;
+    badgeBlocked: string;
+    badgeAllowed: string;
+  };
+  browser: {
+    title: string;
+    subtitle: string;
+    urlPlaceholder: string;
+    goButton: string;
+    badgeProtected: string;
+    badgeYoutube: string;
+    badgeCosmetic: string;
+    metricSelectors: string;
+    metricSubRequests: string;
+    metricJsonDefuser: string;
+    stateOn: string;
+    stateOff: string;
+    pickerLabel: string;
+    pickerHint: string;
+    customSectionTitle: string;
+    customRuleHint: string;
+    customPlaceholder: string;
+    saveRuleButton: string;
+    customEmpty: string;
+    removeButton: string;
+    feedbackTitle: string;
+    feedbackConsentLabel: string;
+    feedbackConsentHint: string;
+    reportMissedAdButton: string;
+    reportBrokenPageButton: string;
+    feedbackConsentRequired: string;
+    feedbackDuplicate: string;
+    feedbackInvalidUrl: string;
+    feedbackAcceptedPrefix: string;
+    feedbackAcceptedSuffix: string;
+  };
 }
 
 const VI_STRINGS: AppStrings = {
@@ -73,6 +141,75 @@ const VI_STRINGS: AppStrings = {
     telemetryHint: 'Tắt mặc định theo PRIVACY.md. Không thu thập lịch sử duyệt web/DNS.',
     replayOnboarding: 'Xem lại hướng dẫn khởi đầu (Onboarding)',
   },
+  home: {
+    brandTitle: 'AdFilter Shield',
+    statusProtected: 'ĐANG BẢO VỆ TOÀN HỆ THỐNG',
+    statusStarting: 'ĐANG KHỞI ĐỘNG KHIÊN...',
+    statusError: 'LỖI KẾT NỐI VPN',
+    statusDisconnected: 'ĐANG TẮT KHIÊN BẢO VỆ',
+    actionTurnOff: 'CHẠM ĐỂ TẮT',
+    actionTurnOn: 'BẬT KHIÊN DNS',
+    subtitleActive: 'Đang lọc tên miền quảng cáo cục bộ trên thiết bị (0 thu thập dữ liệu)',
+    subtitleInactive: 'Bật khiên để chặn tên miền quảng cáo & theo dõi trên toàn bộ ứng dụng',
+    statBlocked: 'Đã chặn QC',
+    statLoadedRules: 'Miền chặn nạp',
+    statProtectedDomains: 'Miền bảo vệ cứng',
+    checkerTitle: 'Kiểm tra nhanh tên miền (@adfilter/core)',
+    checkerPlaceholder: 'Nhập tên miền (vd: taboola.com)',
+    checkerButton: 'Kiểm tra',
+    checkerEmptyWarning: 'Vui lòng nhập tên miền hợp lệ trước khi kiểm tra.',
+    vpnToggleA11yHint: 'Nhấn đúp để bật hoặc tắt Khiên VPN DNS cục bộ',
+    vpnToggleA11yOn: 'Tắt Khiên VPN DNS',
+    vpnToggleA11yOff: 'Bật Khiên VPN DNS',
+  },
+  stats: {
+    title: 'Nhật ký & Thống kê DNS',
+    clearButton: 'Xóa nhật ký',
+    privacyBanner:
+      '🔒 100% thống kê xử lý trong bộ nhớ cục bộ của máy (Ring Buffer), không gửi đi bất kỳ đâu.',
+    summaryTotal: 'Tổng truy vấn',
+    summaryBlocked: 'Đã chặn QC',
+    summaryRate: 'Tỷ lệ chặn',
+    topBlockedTitle: 'Top tên miền quảng cáo bị chặn',
+    topBlockedEmpty: 'Chưa có tên miền quảng cáo nào bị chặn trong phiên này.',
+    countUnit: 'lần',
+    recentLogsTitle: 'Dòng thời gian truy vấn gần nhất',
+    recentLogsEmpty: 'Chưa có bản ghi truy vấn DNS nào.',
+    badgeBlocked: 'ĐÃ CHẶN',
+    badgeAllowed: 'CHO PHÉP',
+  },
+  browser: {
+    title: 'Trình duyệt Bảo vệ (WebView Engine)',
+    subtitle: 'Tích hợp Cosmetic CSS Filtering, YouTube Ad Defuser & Element Picker cảm ứng',
+    urlPlaceholder: 'Nhập địa chỉ web (vd: m.youtube.com)',
+    goButton: 'Mở',
+    badgeProtected: 'NGÂN HÀNG / SSO (0 CAN THIỆP)',
+    badgeYoutube: 'YOUTUBE DEFUSER + COSMETIC',
+    badgeCosmetic: 'COSMETIC + INTERCEPTOR',
+    metricSelectors: 'Selector ẩn QC',
+    metricSubRequests: 'Sub-request chặn',
+    metricJsonDefuser: 'Gỡ JSON Player',
+    stateOn: 'BẬT',
+    stateOff: 'TẮT',
+    pickerLabel: 'Chế độ chạm chọn phần tử (Element Picker)',
+    pickerHint: 'Chạm trực tiếp vào khung quảng cáo trên trang để ẩn vĩnh viễn',
+    customSectionTitle: 'Luật ẩn phần tử tùy chỉnh',
+    customRuleHint: 'Khóa an toàn Quy tắc 7: Tự động từ chối #movie_player, video, body, html',
+    customPlaceholder: 'Nhập CSS selector (vd: .floating-promo-box)',
+    saveRuleButton: 'Lưu luật',
+    customEmpty: 'Chưa có selector tùy chỉnh nào do người dùng tạo.',
+    removeButton: 'Gỡ',
+    feedbackTitle: 'Báo quảng cáo lọt / Trang lỗi',
+    feedbackConsentLabel: 'Đồng ý gửi URL đã cắt query/token',
+    feedbackConsentHint: 'Chỉ gửi khi bạn chủ động bật cho lần báo cáo này (Per-report Opt-in)',
+    reportMissedAdButton: 'Báo QC lọt',
+    reportBrokenPageButton: 'Báo trang lỗi',
+    feedbackConsentRequired: 'Vui lòng bật đồng ý gửi URL ẩn danh trước khi báo cáo.',
+    feedbackDuplicate: 'Trang này đã có báo cáo đang chờ duyệt.',
+    feedbackInvalidUrl: 'URL chưa hợp lệ để gửi báo cáo.',
+    feedbackAcceptedPrefix: 'Đã gửi báo cáo',
+    feedbackAcceptedSuffix: 'vào hàng đợi duyệt.',
+  },
 };
 
 const EN_STRINGS: AppStrings = {
@@ -111,6 +248,75 @@ const EN_STRINGS: AppStrings = {
     telemetryLabel: 'Anonymous Crash Reporting (Opt-in)',
     telemetryHint: 'Disabled by default per PRIVACY.md. Never collects browsing/DNS history.',
     replayOnboarding: 'Show Onboarding Guide Again',
+  },
+  home: {
+    brandTitle: 'AdFilter Shield',
+    statusProtected: 'SHIELD ACTIVE (SYSTEM-WIDE)',
+    statusStarting: 'STARTING SHIELD...',
+    statusError: 'VPN CONNECTION ERROR',
+    statusDisconnected: 'SHIELD DISCONNECTED',
+    actionTurnOff: 'TAP TO STOP',
+    actionTurnOn: 'ENABLE DNS SHIELD',
+    subtitleActive: 'Filtering ad domains locally on-device (zero data collection)',
+    subtitleInactive: 'Turn on the shield to block ad & tracker domains system-wide',
+    statBlocked: 'Ads Blocked',
+    statLoadedRules: 'Loaded Rules',
+    statProtectedDomains: 'Protected Domains',
+    checkerTitle: 'Quick Domain Check (@adfilter/core)',
+    checkerPlaceholder: 'Enter domain (e.g. taboola.com)',
+    checkerButton: 'Check',
+    checkerEmptyWarning: 'Please enter a valid domain before checking.',
+    vpnToggleA11yHint: 'Double-tap to toggle the local DNS VPN shield',
+    vpnToggleA11yOn: 'Turn off DNS VPN shield',
+    vpnToggleA11yOff: 'Turn on DNS VPN shield',
+  },
+  stats: {
+    title: 'DNS Log & Statistics',
+    clearButton: 'Clear log',
+    privacyBanner:
+      '🔒 100% of statistics stay in on-device memory (Ring Buffer) and are never uploaded.',
+    summaryTotal: 'Total queries',
+    summaryBlocked: 'Blocked ads',
+    summaryRate: 'Block rate',
+    topBlockedTitle: 'Top blocked ad domains',
+    topBlockedEmpty: 'No ad domains have been blocked in this session yet.',
+    countUnit: 'hits',
+    recentLogsTitle: 'Recent query timeline',
+    recentLogsEmpty: 'No DNS query records yet.',
+    badgeBlocked: 'BLOCKED',
+    badgeAllowed: 'ALLOWED',
+  },
+  browser: {
+    title: 'Protected Browser (WebView Engine)',
+    subtitle: 'Cosmetic CSS Filtering, YouTube Ad Defuser & touch Element Picker',
+    urlPlaceholder: 'Enter URL (e.g. m.youtube.com)',
+    goButton: 'Open',
+    badgeProtected: 'BANKING / SSO (NO INTERVENTION)',
+    badgeYoutube: 'YOUTUBE DEFUSER + COSMETIC',
+    badgeCosmetic: 'COSMETIC + INTERCEPTOR',
+    metricSelectors: 'Cosmetic selectors',
+    metricSubRequests: 'Blocked sub-reqs',
+    metricJsonDefuser: 'JSON Player Defuser',
+    stateOn: 'ON',
+    stateOff: 'OFF',
+    pickerLabel: 'Touch Element Picker mode',
+    pickerHint: 'Tap directly on an ad frame to hide it permanently',
+    customSectionTitle: 'Custom cosmetic rules',
+    customRuleHint: 'Rule 7 Guard: Automatically rejects #movie_player, video, body, html',
+    customPlaceholder: 'Enter CSS selector (e.g. .floating-promo-box)',
+    saveRuleButton: 'Save rule',
+    customEmpty: 'No custom selectors created yet.',
+    removeButton: 'Remove',
+    feedbackTitle: 'Report Missed Ad / Broken Page',
+    feedbackConsentLabel: 'Consent to send URL with query/token stripped',
+    feedbackConsentHint: 'Sent only when you explicitly enable consent for this report',
+    reportMissedAdButton: 'Report missed ad',
+    reportBrokenPageButton: 'Report broken page',
+    feedbackConsentRequired: 'Please enable anonymous URL consent before submitting a report.',
+    feedbackDuplicate: 'This page already has a pending report.',
+    feedbackInvalidUrl: 'URL is not valid for submitting a report.',
+    feedbackAcceptedPrefix: 'Submitted report',
+    feedbackAcceptedSuffix: 'to the review queue.',
   },
 };
 

@@ -5,6 +5,7 @@ import {
   MOBILE_RESOURCE_BUDGETS,
   runDeviceMatrixRegression,
   runMemoryAndBatteryBenchmark,
+  runSoakTest72hSimulation,
 } from '../src/index';
 
 describe('Phase 17 Hardening: Device Matrix, RAM/Battery & Soak 72h', () => {
@@ -49,5 +50,17 @@ describe('Phase 17 Hardening: Device Matrix, RAM/Battery & Soak 72h', () => {
     expect(perf.estimatedBatteryDrainPer24hPercent).toBeLessThanOrEqual(
       MOBILE_RESOURCE_BUDGETS.estimatedBatteryDrainPer24hPercentMax,
     );
+  });
+
+  test('runSoakTest72hSimulation runs 72 continuous simulated hours with bounded memory and 0 banking false positives', () => {
+    const soak = runSoakTest72hSimulation({ hours: 72, queriesPerHour: 500 });
+    expect(soak.passed).toBe(true);
+    expect(soak.hoursSimulated).toBe(72);
+    expect(soak.totalQueries).toBe(36_000);
+    expect(soak.protectedDomainFalsePositives).toBe(0);
+    expect(soak.maxTrackedDomainsObserved).toBeLessThanOrEqual(500);
+    expect(soak.maxRecentLogsObserved).toBeLessThanOrEqual(100);
+    expect(soak.otaChecksPassed).toBe(12);
+    expect(soak.entitlementChecksPassed).toBe(3);
   });
 });

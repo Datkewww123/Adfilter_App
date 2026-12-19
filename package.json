@@ -13,6 +13,7 @@
     "rules:sign": "pnpm -F @adfilter/core rules:sign",
     "ota:drill": "pnpm -F @adfilter/core ota:drill",
     "ai:eval-ops": "pnpm -F @adfilter/core ai:eval-ops",
-    "security:audit": "pnpm -F @adfilter/core security:audit"
+    "security:audit": "pnpm -F @adfilter/core security:audit",
+    "hardening:soak": "pnpm -F @adfilter/core hardening:soak"
   }
 }

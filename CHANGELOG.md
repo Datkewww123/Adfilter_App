@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.17.0] - 2026-12-19
+
+### Added, Changed & Fixed
+- **Ma trận hồi quy 9 thiết bị (`hardening/deviceRegressionMatrix.ts`):** Bao phủ 5 máy Android (Samsung S24, Samsung A55, Xiaomi 14, Oppo Reno 12, Pixel 9) và 4 máy iOS (iPhone 12, 14, 15 Pro, 16 Pro), kèm tài liệu QA chống OEM giết VPN nền `docs/DEVICE_REGRESSION_QA.md`.
+- **Tối ưu Pin/RAM & Sửa rò rỉ bộ nhớ `DnsStatsTracker`:** Giới hạn `blockedCounts` (`maxTrackedDomains = 500`, đào thải mục tần suất thấp nhất) để tránh tràn RAM trước domain DGA; thêm `hardening/perfBatteryBenchmark.ts` kiểm soát `p95 < 5ms` và ước tính pin nền `<= 2.5%/24h`.
+- **Đa ngôn ngữ toàn bộ 4 tab & Accessibility (`TalkBack` / `VoiceOver`):** Mở rộng `apps/mobile/src/i18n.ts` cho `HomeScreen`, `StatsScreen`, `BrowserScreen` và bổ sung `accessibilityLabel`, `accessibilityHint`, `accessibilityState`, `accessibilityLiveRegion` xuyên suốt `App.tsx` và các màn hình chính.
+- **Sửa lỗi ưu tiên trên `BrowserScreen`:** Tách `activeUrl` khỏi `urlInput` để việc gõ từng ký tự không làm bắn `getShieldPreferences()` hay ghi telemetry sớm; bổ sung kiểm thử hồi quy i18n/a11y và lỗi gõ URL trong `MobileUiFlows.test.tsx`.
+- **Soak Test 72 giờ & CI (`hardening/soakTest72h.ts`):** Mô phỏng 72.000 truy vấn DNS liên tục trong 72 giờ kèm kiểm tra OTA hash/Kill-Switch mỗi 6h và Entitlement mỗi 24h (`0` false-positive `PROTECTED_DOMAINS`); tích hợp `pnpm hardening:soak` vào `.github/workflows/verify.yml`.
+- Đồng bộ nâng phiên bản lên `v0.17.0` trên Android (`versionCode 17`), iOS (`MARKETING_VERSION = 0.17.0`, `CURRENT_PROJECT_VERSION = 17`) và toàn bộ workspace.
+
 ## [0.16.0] - 2026-12-18
 
 ### Added & Security

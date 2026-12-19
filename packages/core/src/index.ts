@@ -44,5 +44,6 @@ export * from './security/secretScanner';
 export * from './security/apiOtaPentest';
 export * from './security/storeComplianceAudit';
 export * from './hardening/deviceRegressionMatrix';
+export * from './hardening/perfBatteryBenchmark';
 export * from './compile/android';
 export * from './compile/ios';

@@ -86,22 +86,41 @@ export interface DnsStatsSummary {
  */
 export class DnsStatsTracker {
   private readonly maxLogs: number;
+  private readonly maxTrackedDomains: number;
   private readonly logs: DnsLogEntry[] = [];
   private readonly blockedCounts = new Map<string, number>();
   private nextId = 1;
   private totalBlocked = 0;
   private totalAllowed = 0;
 
-  constructor(maxLogs: number = 100) {
+  constructor(maxLogs: number = 100, maxTrackedDomains: number = 500) {
     this.maxLogs = Math.max(1, maxLogs);
+    this.maxTrackedDomains = Math.max(10, maxTrackedDomains);
   }
 
   record(rawDomain: string, blocked: boolean, timestamp: number = Date.now()): DnsLogEntry {
     const domain = normalizeHost(rawDomain) || 'unknown';
     if (blocked) {
       this.totalBlocked += 1;
-      const prev = this.blockedCounts.get(domain) ?? 0;
-      this.blockedCounts.set(domain, prev + 1);
+      const prev = this.blockedCounts.get(domain);
+      if (prev !== undefined) {
+        this.blockedCounts.set(domain, prev + 1);
+      } else {
+        if (this.blockedCounts.size >= this.maxTrackedDomains) {
+          let evictKey: string | undefined;
+          let minCount = Infinity;
+          for (const [key, count] of this.blockedCounts.entries()) {
+            if (count < minCount) {
+              minCount = count;
+              evictKey = key;
+            }
+          }
+          if (evictKey !== undefined) {
+            this.blockedCounts.delete(evictKey);
+          }
+        }
+        this.blockedCounts.set(domain, 1);
+      }
     } else {
       this.totalAllowed += 1;
     }
@@ -129,6 +148,10 @@ export class DnsStatsTracker {
 
   getRecentLogs(): DnsLogEntry[] {
     return [...this.logs];
+  }
+
+  getTrackedDomainCount(): number {
+    return this.blockedCounts.size;
   }
 
   getSummary(topLimit: number = 5): DnsStatsSummary {

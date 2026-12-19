@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import {
+  DnsStatsTracker,
   HARDENING_DEVICE_MATRIX,
+  MOBILE_RESOURCE_BUDGETS,
   runDeviceMatrixRegression,
+  runMemoryAndBatteryBenchmark,
 } from '../src/index';
 
 describe('Phase 17 Hardening: Device Matrix, RAM/Battery & Soak 72h', () => {
@@ -14,5 +17,37 @@ describe('Phase 17 Hardening: Device Matrix, RAM/Battery & Soak 72h', () => {
     expect(report.androidCount).toBe(5);
     expect(report.iosCount).toBe(4);
     expect(report.passedDevices).toBe(9);
+  });
+
+  test('DnsStatsTracker bounds tracked domains map to prevent RAM leak while keeping top offenders', () => {
+    const tracker = new DnsStatsTracker(100, 500);
+    for (let i = 0; i < 25; i += 1) {
+      tracker.record('heavy-ad.doubleclick.net', true);
+    }
+    for (let i = 0; i < 1500; i += 1) {
+      tracker.record(`dga-${i}.tracker.invalid`, true);
+    }
+
+    expect(tracker.getTrackedDomainCount()).toBeLessThanOrEqual(500);
+    expect(tracker.getRecentLogs().length).toBeLessThanOrEqual(100);
+    expect(tracker.getTopBlocked(1)[0]).toEqual({
+      domain: 'heavy-ad.doubleclick.net',
+      count: 25,
+    });
+  });
+
+  test('runMemoryAndBatteryBenchmark passes latency, RAM cap and battery budgets', () => {
+    const perf = runMemoryAndBatteryBenchmark(15_000);
+    expect(perf.passed).toBe(true);
+    expect(perf.trackedDomainCount).toBeLessThanOrEqual(
+      MOBILE_RESOURCE_BUDGETS.trackedDomainsHardCap,
+    );
+    expect(perf.recentLogsCount).toBeLessThanOrEqual(
+      MOBILE_RESOURCE_BUDGETS.recentLogsHardCap,
+    );
+    expect(perf.p95LatencyMs).toBeLessThan(MOBILE_RESOURCE_BUDGETS.dnsLookupP95MaxMs);
+    expect(perf.estimatedBatteryDrainPer24hPercent).toBeLessThanOrEqual(
+      MOBILE_RESOURCE_BUDGETS.estimatedBatteryDrainPer24hPercentMax,
+    );
   });
 });

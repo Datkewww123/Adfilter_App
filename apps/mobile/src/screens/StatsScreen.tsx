@@ -8,6 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import { type AppLanguage, getStrings } from '../i18n';
 import {
   type VpnSnapshot,
   clearVpnStats,
@@ -26,7 +27,12 @@ const EMPTY_SNAPSHOT: VpnSnapshot = {
   topBlocked: [],
 };
 
-export function StatsScreen(): React.JSX.Element {
+export interface StatsScreenProps {
+  language?: AppLanguage;
+}
+
+export function StatsScreen({ language = 'vi' }: StatsScreenProps): React.JSX.Element {
+  const strings = getStrings(language).stats;
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const [snapshot, setSnapshot] = useState<VpnSnapshot>(EMPTY_SNAPSHOT);
 
@@ -73,50 +79,53 @@ export function StatsScreen(): React.JSX.Element {
         { paddingTop: topInset + 16, paddingBottom: 32 },
       ]}>
       <View style={styles.headerRow}>
-        <Text testID="stats-screen-title" style={styles.title}>
-          Nhật ký & Thống kê DNS
+        <Text
+          testID="stats-screen-title"
+          accessibilityRole="header"
+          style={styles.title}>
+          {strings.title}
         </Text>
         <Pressable
           testID="clear-stats-button"
+          accessibilityRole="button"
+          accessibilityLabel={strings.clearButton}
           onPress={handleClear}
           style={styles.clearButton}>
-          <Text style={styles.clearButtonText}>Xóa nhật ký</Text>
+          <Text style={styles.clearButtonText}>{strings.clearButton}</Text>
         </Pressable>
       </View>
 
-      <Text style={styles.privacyBanner}>
-        🔒 100% thống kê xử lý trong bộ nhớ cục bộ của máy (Ring Buffer), không gửi đi bất kỳ đâu.
-      </Text>
+      <Text style={styles.privacyBanner}>{strings.privacyBanner}</Text>
 
       <View style={styles.summaryGrid}>
         <View style={styles.summaryCard}>
           <Text style={styles.summaryValue}>{totalQueries}</Text>
-          <Text style={styles.summaryLabel}>Tổng truy vấn</Text>
+          <Text style={styles.summaryLabel}>{strings.summaryTotal}</Text>
         </View>
         <View style={styles.summaryCard}>
           <Text style={[styles.summaryValue, styles.blockedText]}>
             {snapshot.blockedCount}
           </Text>
-          <Text style={styles.summaryLabel}>Đã chặn QC</Text>
+          <Text style={styles.summaryLabel}>{strings.summaryBlocked}</Text>
         </View>
         <View style={styles.summaryCard}>
           <Text style={[styles.summaryValue, styles.rateText]}>{blockRate}%</Text>
-          <Text style={styles.summaryLabel}>Tỷ lệ chặn</Text>
+          <Text style={styles.summaryLabel}>{strings.summaryRate}</Text>
         </View>
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Top tên miền quảng cáo bị chặn</Text>
+        <Text style={styles.sectionTitle}>{strings.topBlockedTitle}</Text>
         {topBlocked.length === 0 ? (
-          <Text style={styles.emptyText}>
-            Chưa có tên miền quảng cáo nào bị chặn trong phiên này.
-          </Text>
+          <Text style={styles.emptyText}>{strings.topBlockedEmpty}</Text>
         ) : (
           topBlocked.map((item) => (
             <View key={item.domain} style={styles.rowItem}>
               <Text style={styles.domainText}>{item.domain}</Text>
               <View style={styles.countBadge}>
-                <Text style={styles.countBadgeText}>{item.count} lần</Text>
+                <Text style={styles.countBadgeText}>
+                  {item.count} {strings.countUnit}
+                </Text>
               </View>
             </View>
           ))
@@ -124,9 +133,9 @@ export function StatsScreen(): React.JSX.Element {
       </View>
 
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Dòng thời gian truy vấn gần nhất</Text>
+        <Text style={styles.sectionTitle}>{strings.recentLogsTitle}</Text>
         {recentLogs.length === 0 ? (
-          <Text style={styles.emptyText}>Chưa có bản ghi truy vấn DNS nào.</Text>
+          <Text style={styles.emptyText}>{strings.recentLogsEmpty}</Text>
         ) : (
           recentLogs.map((log) => (
             <View key={String(log.id)} style={styles.rowItem}>
@@ -137,7 +146,7 @@ export function StatsScreen(): React.JSX.Element {
                   log.blocked ? styles.blockedBadge : styles.allowedBadge,
                 ]}>
                 <Text style={styles.statusBadgeText}>
-                  {log.blocked ? 'ĐÃ CHẶN' : 'CHO PHÉP'}
+                  {log.blocked ? strings.badgeBlocked : strings.badgeAllowed}
                 </Text>
               </View>
             </View>

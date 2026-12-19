@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { type AppLanguage, getStrings } from '../i18n';
 import {
   type BrowserPageProtectionPlan,
   addCustomCosmeticRule,
@@ -42,7 +43,12 @@ const QUICK_BOOKMARKS = [
   { label: 'Vietcombank (Safe)', url: 'https://vcbdigibank.vietcombank.com.vn' },
 ] as const;
 
-export function BrowserScreen(): React.JSX.Element {
+export interface BrowserScreenProps {
+  language?: AppLanguage;
+}
+
+export function BrowserScreen({ language = 'vi' }: BrowserScreenProps): React.JSX.Element {
+  const strings = getStrings(language).browser;
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const [urlInput, setUrlInput] = useState('https://m.youtube.com');
   const [pickerEnabled, setPickerEnabled] = useState(false);
@@ -117,14 +123,14 @@ export function BrowserScreen(): React.JSX.Element {
     const res = submitFeedbackReport(kind, urlInput, reportConsent);
     if (res.accepted && res.entry) {
       setReportStatus(
-        `Đã gửi báo cáo (${res.entry.sanitizedUrl}) vào hàng đợi duyệt.`,
+        `${strings.feedbackAcceptedPrefix} (${res.entry.sanitizedUrl}) ${strings.feedbackAcceptedSuffix}`,
       );
     } else if (res.reason === 'CONSENT_REQUIRED') {
-      setReportStatus('Vui lòng bật đồng ý gửi URL ẩn danh trước khi báo cáo.');
+      setReportStatus(strings.feedbackConsentRequired);
     } else if (res.reason === 'DUPLICATE_PENDING') {
-      setReportStatus('Trang này đã có báo cáo đang chờ duyệt.');
+      setReportStatus(strings.feedbackDuplicate);
     } else {
-      setReportStatus('URL chưa hợp lệ để gửi báo cáo.');
+      setReportStatus(strings.feedbackInvalidUrl);
     }
   };
 
@@ -136,19 +142,18 @@ export function BrowserScreen(): React.JSX.Element {
         { paddingTop: topInset + 16, paddingBottom: 36 },
       ]}
       keyboardShouldPersistTaps="handled">
-      <Text testID="browser-screen-title" style={styles.title}>
-        Trình duyệt Bảo vệ (WebView Engine)
+      <Text testID="browser-screen-title" accessibilityRole="header" style={styles.title}>
+        {strings.title}
       </Text>
-      <Text style={styles.subtitle}>
-        Tích hợp Cosmetic CSS Filtering, YouTube Ad Defuser & Element Picker cảm ứng
-      </Text>
+      <Text style={styles.subtitle}>{strings.subtitle}</Text>
 
       <View style={styles.addressBarRow}>
         <TextInput
           testID="browser-url-input"
+          accessibilityLabel={strings.urlPlaceholder}
           value={urlInput}
           onChangeText={setUrlInput}
-          placeholder="Nhập địa chỉ web (vd: m.youtube.com)"
+          placeholder={strings.urlPlaceholder}
           placeholderTextColor="#64748B"
           autoCapitalize="none"
           autoCorrect={false}
@@ -156,9 +161,11 @@ export function BrowserScreen(): React.JSX.Element {
         />
         <Pressable
           testID="browser-go-button"
+          accessibilityRole="button"
+          accessibilityLabel={strings.goButton}
           onPress={handleNavigate}
           style={styles.goButton}>
-          <Text style={styles.goButtonText}>Mở</Text>
+          <Text style={styles.goButtonText}>{strings.goButton}</Text>
         </Pressable>
       </View>
 
@@ -167,6 +174,8 @@ export function BrowserScreen(): React.JSX.Element {
           <Pressable
             key={bm.url}
             testID={`bookmark-${bm.label}`}
+            accessibilityRole="button"
+            accessibilityLabel={bm.label}
             onPress={() => handleSelectBookmark(bm.url)}
             style={styles.bookmarkChip}>
             <Text style={styles.bookmarkText}>{bm.label}</Text>
@@ -188,10 +197,10 @@ export function BrowserScreen(): React.JSX.Element {
             ]}>
             <Text testID="browser-protection-badge" style={styles.shieldBadgeText}>
               {plan.isProtectedBankingOrSso
-                ? 'NGÂN HÀNG / SSO (0 CAN THIỆP)'
+                ? strings.badgeProtected
                 : plan.isYouTube
-                  ? 'YOUTUBE DEFUSER + COSMETIC'
-                  : 'COSMETIC + INTERCEPTOR'}
+                  ? strings.badgeYoutube
+                  : strings.badgeCosmetic}
             </Text>
           </View>
         </View>
@@ -201,27 +210,28 @@ export function BrowserScreen(): React.JSX.Element {
             <Text style={styles.metricValue}>
               {plan.activeCosmeticSelectors.length}
             </Text>
-            <Text style={styles.metricLabel}>Selector ẩn QC</Text>
+            <Text style={styles.metricLabel}>{strings.metricSelectors}</Text>
           </View>
           <View style={styles.metricBox}>
             <Text style={styles.metricValue}>{plan.blockedSubRequestsCount}</Text>
-            <Text style={styles.metricLabel}>Sub-request chặn</Text>
+            <Text style={styles.metricLabel}>{strings.metricSubRequests}</Text>
           </View>
           <View style={styles.metricBox}>
-            <Text style={styles.metricValue}>{plan.isYouTube ? 'BẬT' : 'TẮT'}</Text>
-            <Text style={styles.metricLabel}>Gỡ JSON Player</Text>
+            <Text style={styles.metricValue}>
+              {plan.isYouTube ? strings.stateOn : strings.stateOff}
+            </Text>
+            <Text style={styles.metricLabel}>{strings.metricJsonDefuser}</Text>
           </View>
         </View>
 
         <View style={styles.pickerSwitchRow}>
           <View style={styles.pickerTextBox}>
-            <Text style={styles.pickerLabel}>Chế độ chạm chọn phần tử (Element Picker)</Text>
-            <Text style={styles.pickerHint}>
-              Chạm trực tiếp vào khung quảng cáo trên trang để ẩn vĩnh viễn
-            </Text>
+            <Text style={styles.pickerLabel}>{strings.pickerLabel}</Text>
+            <Text style={styles.pickerHint}>{strings.pickerHint}</Text>
           </View>
           <Switch
             testID="browser-element-picker-switch"
+            accessibilityLabel={strings.pickerLabel}
             value={pickerEnabled}
             onValueChange={(val) => {
               setPickerEnabled(val);
@@ -233,45 +243,46 @@ export function BrowserScreen(): React.JSX.Element {
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>
-          Luật ẩn phần tử tùy chỉnh ({customRules.length})
+          {strings.customSectionTitle} ({customRules.length})
         </Text>
-        <Text style={styles.ruleHint}>
-          Khóa an toàn Quy tắc 7: Tự động từ chối #movie_player, video, body, html
-        </Text>
+        <Text style={styles.ruleHint}>{strings.customRuleHint}</Text>
         <View style={styles.inputRow}>
           <TextInput
             testID="custom-cosmetic-input"
+            accessibilityLabel={strings.customPlaceholder}
             style={styles.input}
             value={customSelectorInput}
             onChangeText={setCustomSelectorInput}
-            placeholder="Nhập CSS selector (vd: .floating-promo-box)"
+            placeholder={strings.customPlaceholder}
             placeholderTextColor="#64748B"
             autoCapitalize="none"
             autoCorrect={false}
           />
           <Pressable
             testID="custom-cosmetic-add"
+            accessibilityRole="button"
+            accessibilityLabel={strings.saveRuleButton}
             onPress={() => {
               void handleAddCustomSelector();
             }}
             style={styles.addBtn}>
-            <Text style={styles.addBtnText}>Lưu luật</Text>
+            <Text style={styles.addBtnText}>{strings.saveRuleButton}</Text>
           </Pressable>
         </View>
 
         {customRules.length === 0 ? (
-          <Text style={styles.emptyText}>
-            Chưa có selector tùy chỉnh nào do người dùng tạo.
-          </Text>
+          <Text style={styles.emptyText}>{strings.customEmpty}</Text>
         ) : (
           customRules.map((sel) => (
             <View key={sel} style={styles.itemRow}>
               <Text style={styles.itemText}>{sel}</Text>
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${strings.removeButton} ${sel}`}
                 onPress={() => {
                   void handleRemoveCustomSelector(sel);
                 }}>
-                <Text style={styles.removeText}>Gỡ</Text>
+                <Text style={styles.removeText}>{strings.removeButton}</Text>
               </Pressable>
             </View>
           ))
@@ -279,16 +290,15 @@ export function BrowserScreen(): React.JSX.Element {
       </View>
 
       <View style={[styles.card, { marginTop: 14 }]}>
-        <Text style={styles.sectionTitle}>Báo quảng cáo lọt / Trang lỗi</Text>
+        <Text style={styles.sectionTitle}>{strings.feedbackTitle}</Text>
         <View style={[styles.pickerSwitchRow, { borderTopWidth: 0, paddingTop: 4 }]}>
           <View style={styles.pickerTextBox}>
-            <Text style={styles.pickerLabel}>Đồng ý gửi URL đã cắt query/token</Text>
-            <Text style={styles.pickerHint}>
-              Chỉ gửi khi bạn chủ động bật cho lần báo cáo này (Per-report Opt-in)
-            </Text>
+            <Text style={styles.pickerLabel}>{strings.feedbackConsentLabel}</Text>
+            <Text style={styles.pickerHint}>{strings.feedbackConsentHint}</Text>
           </View>
           <Switch
             testID="report-consent-switch"
+            accessibilityLabel={strings.feedbackConsentLabel}
             value={reportConsent}
             onValueChange={setReportConsent}
           />
@@ -296,15 +306,19 @@ export function BrowserScreen(): React.JSX.Element {
         <View style={[styles.inputRow, { marginTop: 10, marginBottom: 4 }]}>
           <Pressable
             testID="report-missed-ad-button"
+            accessibilityRole="button"
+            accessibilityLabel={strings.reportMissedAdButton}
             onPress={() => handleSendFeedback('missed_ad')}
             style={[styles.goButton, { flex: 1, paddingVertical: 10, alignItems: 'center' }]}>
-            <Text style={styles.goButtonText}>Báo QC lọt</Text>
+            <Text style={styles.goButtonText}>{strings.reportMissedAdButton}</Text>
           </Pressable>
           <Pressable
             testID="report-broken-page-button"
+            accessibilityRole="button"
+            accessibilityLabel={strings.reportBrokenPageButton}
             onPress={() => handleSendFeedback('broken_page')}
             style={[styles.addBtn, { flex: 1, paddingVertical: 10, alignItems: 'center' }]}>
-            <Text style={styles.addBtnText}>Báo trang lỗi</Text>
+            <Text style={styles.addBtnText}>{strings.reportBrokenPageButton}</Text>
           </Pressable>
         </View>
         {reportStatus ? (

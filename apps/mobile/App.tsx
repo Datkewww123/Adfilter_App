@@ -103,9 +103,9 @@ function App(): React.JSX.Element {
       <StatusBar barStyle="light-content" />
 
       <View style={styles.screenArea}>
-        {activeTab === 'shield' && <HomeScreen />}
-        {activeTab === 'browser' && <BrowserScreen />}
-        {activeTab === 'stats' && <StatsScreen />}
+        {activeTab === 'shield' && <HomeScreen language={language} />}
+        {activeTab === 'browser' && <BrowserScreen language={language} />}
+        {activeTab === 'stats' && <StatsScreen language={language} />}
         {activeTab === 'settings' && (
           <SettingsScreen
             language={language}
@@ -121,6 +121,8 @@ function App(): React.JSX.Element {
         <Pressable
           testID="tab-shield"
           accessibilityRole="tab"
+          accessibilityLabel={tabStrings.shield}
+          accessibilityState={{ selected: activeTab === 'shield' }}
           onPress={() => setActiveTab('shield')}
           style={[styles.tabItem, activeTab === 'shield' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'shield' && styles.tabTextActive]}>
@@ -131,6 +133,8 @@ function App(): React.JSX.Element {
         <Pressable
           testID="tab-browser"
           accessibilityRole="tab"
+          accessibilityLabel={tabStrings.browser}
+          accessibilityState={{ selected: activeTab === 'browser' }}
           onPress={() => setActiveTab('browser')}
           style={[styles.tabItem, activeTab === 'browser' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'browser' && styles.tabTextActive]}>
@@ -141,6 +145,8 @@ function App(): React.JSX.Element {
         <Pressable
           testID="tab-stats"
           accessibilityRole="tab"
+          accessibilityLabel={tabStrings.stats}
+          accessibilityState={{ selected: activeTab === 'stats' }}
           onPress={() => setActiveTab('stats')}
           style={[styles.tabItem, activeTab === 'stats' && styles.tabItemActive]}>
           <Text style={[styles.tabText, activeTab === 'stats' && styles.tabTextActive]}>
@@ -151,6 +157,8 @@ function App(): React.JSX.Element {
         <Pressable
           testID="tab-settings"
           accessibilityRole="tab"
+          accessibilityLabel={tabStrings.settings}
+          accessibilityState={{ selected: activeTab === 'settings' }}
           onPress={() => setActiveTab('settings')}
           style={[styles.tabItem, activeTab === 'settings' && styles.tabItemActive]}>
           <Text

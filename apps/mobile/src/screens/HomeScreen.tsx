@@ -9,6 +9,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { type AppLanguage, getStrings } from '../i18n';
 import {
   CORE_ENGINE_VERSION,
   type DomainCheckResult,
@@ -30,7 +31,12 @@ const INITIAL_SNAPSHOT: VpnSnapshot = {
   errorMessage: null,
 };
 
-export function HomeScreen(): React.JSX.Element {
+export interface HomeScreenProps {
+  language?: AppLanguage;
+}
+
+export function HomeScreen({ language = 'vi' }: HomeScreenProps): React.JSX.Element {
+  const strings = getStrings(language).home;
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const [snapshot, setSnapshot] = useState<VpnSnapshot>(INITIAL_SNAPSHOT);
   const [domainInput, setDomainInput] = useState<string>('ads.taboola.com');
@@ -81,16 +87,25 @@ export function HomeScreen(): React.JSX.Element {
   }, [isBusy, isConnected]);
 
   const handleCheckDomain = useCallback(() => {
-    setCheckResult(evaluateDomainDecision(domainInput));
-  }, [domainInput]);
+    const trimmed = domainInput.trim();
+    if (!trimmed) {
+      setCheckResult({
+        host: '-',
+        verdict: 'ALLOWED',
+        reason: strings.checkerEmptyWarning,
+      });
+      return;
+    }
+    setCheckResult(evaluateDomainDecision(trimmed));
+  }, [domainInput, strings.checkerEmptyWarning]);
 
   const statusLabel = isConnected
-    ? 'ĐANG BẢO VỆ TOÀN HỆ THỐNG'
+    ? strings.statusProtected
     : snapshot.status === 'STARTING'
-      ? 'ĐANG KHỞI ĐỘNG KHIÊN...'
+      ? strings.statusStarting
       : snapshot.status === 'ERROR'
-        ? 'LỖI KẾT NỐI VPN'
-        : 'ĐANG TẮT KHIÊN BẢO VỆ';
+        ? strings.statusError
+        : strings.statusDisconnected;
 
   return (
     <ScrollView
@@ -100,7 +115,9 @@ export function HomeScreen(): React.JSX.Element {
         { paddingTop: topInset + 16, paddingBottom: 32 },
       ]}>
       <View style={styles.header}>
-        <Text style={styles.brandTitle}>AdFilter Shield</Text>
+        <Text accessibilityRole="header" style={styles.brandTitle}>
+          {strings.brandTitle}
+        </Text>
         <View style={styles.versionBadge}>
           <Text style={styles.versionText}>Core v{CORE_ENGINE_VERSION}</Text>
         </View>
@@ -110,6 +127,9 @@ export function HomeScreen(): React.JSX.Element {
         <Pressable
           testID="vpn-toggle-button"
           accessibilityRole="button"
+          accessibilityLabel={isConnected ? strings.vpnToggleA11yOn : strings.vpnToggleA11yOff}
+          accessibilityHint={strings.vpnToggleA11yHint}
+          accessibilityState={{ selected: isConnected, busy: isBusy }}
           disabled={isBusy}
           onPress={handleToggleVpn}
           style={[
@@ -118,12 +138,13 @@ export function HomeScreen(): React.JSX.Element {
           ]}>
           <Text style={styles.shieldIcon}>{isConnected ? '🛡️' : '⚡'}</Text>
           <Text style={styles.shieldActionText}>
-            {isConnected ? 'CHẠM ĐỂ TẮT' : 'BẬT KHIÊN DNS'}
+            {isConnected ? strings.actionTurnOff : strings.actionTurnOn}
           </Text>
         </Pressable>
 
         <Text
           testID="vpn-status-text"
+          accessibilityLiveRegion="polite"
           style={[
             styles.statusTitle,
             isConnected ? styles.statusActiveText : styles.statusInactiveText,
@@ -132,9 +153,7 @@ export function HomeScreen(): React.JSX.Element {
         </Text>
 
         <Text style={styles.statusSubtitle}>
-          {isConnected
-            ? 'Đang lọc tên miền quảng cáo cục bộ trên thiết bị (0 thu thập dữ liệu)'
-            : 'Bật khiên để chặn tên miền quảng cáo & theo dõi trên toàn bộ ứng dụng'}
+          {isConnected ? strings.subtitleActive : strings.subtitleInactive}
         </Text>
 
         {snapshot.errorMessage ? (
@@ -145,26 +164,27 @@ export function HomeScreen(): React.JSX.Element {
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
           <Text style={styles.statValue}>{snapshot.blockedCount}</Text>
-          <Text style={styles.statLabel}>Đã chặn QC</Text>
+          <Text style={styles.statLabel}>{strings.statBlocked}</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statValue}>{snapshot.loadedRulesCount}</Text>
-          <Text style={styles.statLabel}>Miền chặn nạp</Text>
+          <Text style={styles.statLabel}>{strings.statLoadedRules}</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statValue}>{PROTECTED_DOMAINS_COUNT}</Text>
-          <Text style={styles.statLabel}>Miền bảo vệ cứng</Text>
+          <Text style={styles.statLabel}>{strings.statProtectedDomains}</Text>
         </View>
       </View>
 
       <View style={styles.checkerCard}>
-        <Text style={styles.checkerTitle}>Kiểm tra nhanh tên miền (@adfilter/core)</Text>
+        <Text style={styles.checkerTitle}>{strings.checkerTitle}</Text>
         <View style={styles.checkerInputRow}>
           <TextInput
             testID="domain-check-input"
+            accessibilityLabel={strings.checkerPlaceholder}
             value={domainInput}
             onChangeText={setDomainInput}
-            placeholder="Nhập tên miền (vd: taboola.com)"
+            placeholder={strings.checkerPlaceholder}
             placeholderTextColor="#64748B"
             autoCapitalize="none"
             autoCorrect={false}
@@ -172,9 +192,11 @@ export function HomeScreen(): React.JSX.Element {
           />
           <Pressable
             testID="domain-check-button"
+            accessibilityRole="button"
+            accessibilityLabel={strings.checkerButton}
             onPress={handleCheckDomain}
             style={styles.checkButton}>
-            <Text style={styles.checkButtonText}>Kiểm tra</Text>
+            <Text style={styles.checkButtonText}>{strings.checkerButton}</Text>
           </Pressable>
         </View>
 

@@ -13,8 +13,11 @@ import {
   getIosContentBlockerStates,
   resetFallbackIosBlockerForTests,
 } from '../src/ios/iosBlockerBridge';
+import App from '../App';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
+import { HomeScreen } from '../src/screens/HomeScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
+import { StatsScreen } from '../src/screens/StatsScreen';
 import { SubscriptionScreen } from '../src/screens/SubscriptionScreen';
 import {
   getEntitlementSnapshot,
@@ -38,6 +41,7 @@ import {
   resetFallbackVpnForTests,
   sanitizeDomTokensForDiagnostics,
   triggerEmergencyDomainKillSwitch,
+  updateTelemetryOptIn,
   validateMobileOtaArtifact,
 } from '../src/vpn/vpnBridge';
 
@@ -524,5 +528,90 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
 
     expect(getEntitlementSnapshot().tier).toBe('pro');
     expect(tree.root.findByProps({ testID: 'subscription-status-message' }).props.children).toBeTruthy();
+  });
+
+  test('Phase 17 full English i18n and TalkBack/VoiceOver accessibility props across all 4 tabs', async () => {
+    let homeTree!: ReactTestRenderer.ReactTestRenderer;
+    let statsTree!: ReactTestRenderer.ReactTestRenderer;
+    let browserTree!: ReactTestRenderer.ReactTestRenderer;
+    let appTree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      homeTree = ReactTestRenderer.create(<HomeScreen language="en" />);
+      statsTree = ReactTestRenderer.create(<StatsScreen language="en" />);
+      browserTree = ReactTestRenderer.create(<BrowserScreen language="en" />);
+      appTree = ReactTestRenderer.create(<App />);
+    });
+
+    expect(homeTree.root.findByProps({ testID: 'vpn-status-text' }).props.children).toBe(
+      'SHIELD DISCONNECTED',
+    );
+    const vpnBtn = homeTree.root.findByProps({ testID: 'vpn-toggle-button' });
+    expect(vpnBtn.props.accessibilityRole).toBe('button');
+    expect(vpnBtn.props.accessibilityLabel).toBe('Turn on DNS VPN shield');
+    expect(vpnBtn.props.accessibilityState).toEqual({ selected: false, busy: false });
+
+    expect(statsTree.root.findByProps({ testID: 'stats-screen-title' }).props.children).toBe(
+      'DNS Log & Statistics',
+    );
+    expect(statsTree.root.findByProps({ testID: 'clear-stats-button' }).props.accessibilityRole).toBe(
+      'button',
+    );
+
+    expect(browserTree.root.findByProps({ testID: 'browser-screen-title' }).props.children).toBe(
+      'Protected Browser (WebView Engine)',
+    );
+    expect(browserTree.root.findByProps({ testID: 'browser-go-button' }).props.accessibilityLabel).toBe(
+      'Open',
+    );
+
+    await ReactTestRenderer.act(async () => {
+      appTree.root.findByProps({ testID: 'onboarding-complete-button' }).props.onPress();
+    });
+    expect(appTree.root.findByProps({ testID: 'tab-shield' }).props.accessibilityState).toEqual({
+      selected: true,
+    });
+    expect(appTree.root.findByProps({ testID: 'tab-browser' }).props.accessibilityState).toEqual({
+      selected: false,
+    });
+
+    await ReactTestRenderer.act(async () => {
+      homeTree.unmount();
+      statsTree.unmount();
+      browserTree.unmount();
+      appTree.unmount();
+    });
+  });
+
+  test('BrowserScreen does not trigger refresh or record telemetry on partial URL typing', async () => {
+    await updateTelemetryOptIn(true);
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<BrowserScreen language="vi" />);
+    });
+
+    const urlInput = tree.root.findByProps({ testID: 'browser-url-input' });
+    await ReactTestRenderer.act(async () => {
+      urlInput.props.onChangeText('https://vnexp');
+    });
+
+    const metricsAfterTyping = getAnonymousSelectorTelemetryPayload().metrics;
+    expect(metricsAfterTyping.some((m) => m.host.includes('vnexp'))).toBe(false);
+
+    await ReactTestRenderer.act(async () => {
+      urlInput.props.onChangeText('https://vnexpress.net');
+    });
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'browser-go-button' }).props.onPress();
+    });
+
+    expect(
+      tree.root.findByProps({ testID: 'browser-protection-badge' }).props.children,
+    ).toBe('COSMETIC + INTERCEPTOR');
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
   });
 });

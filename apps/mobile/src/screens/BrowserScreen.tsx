@@ -51,6 +51,7 @@ export function BrowserScreen({ language = 'vi' }: BrowserScreenProps): React.JS
   const strings = getStrings(language).browser;
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const [urlInput, setUrlInput] = useState('https://m.youtube.com');
+  const [activeUrl, setActiveUrl] = useState('https://m.youtube.com');
   const [pickerEnabled, setPickerEnabled] = useState(false);
   const [customSelectorInput, setCustomSelectorInput] = useState('');
   const [customRules, setCustomRules] = useState<string[]>([]);
@@ -89,20 +90,33 @@ export function BrowserScreen({ language = 'vi' }: BrowserScreenProps): React.JS
     void getShieldPreferences().then((prefs) => {
       if (!active) return;
       setCustomRules(prefs.customCosmeticSelectors ?? []);
-      refreshPlan(urlInput, pickerEnabled);
     });
     return () => {
       active = false;
     };
-  }, [pickerEnabled, refreshPlan, urlInput]);
+  }, []);
+
+  useEffect(() => {
+    refreshPlan(activeUrl, pickerEnabled);
+  }, [activeUrl, pickerEnabled, refreshPlan]);
 
   const handleNavigate = (): void => {
-    refreshPlan(urlInput, pickerEnabled);
+    const trimmed = urlInput.trim();
+    if (!trimmed) return;
+    if (trimmed === activeUrl) {
+      refreshPlan(trimmed, pickerEnabled);
+    } else {
+      setActiveUrl(trimmed);
+    }
   };
 
   const handleSelectBookmark = (bookmarkUrl: string): void => {
     setUrlInput(bookmarkUrl);
-    refreshPlan(bookmarkUrl, pickerEnabled);
+    if (bookmarkUrl === activeUrl) {
+      refreshPlan(bookmarkUrl, pickerEnabled);
+    } else {
+      setActiveUrl(bookmarkUrl);
+    }
   };
 
   const handleAddCustomSelector = async (): Promise<void> => {
@@ -110,17 +124,17 @@ export function BrowserScreen({ language = 'vi' }: BrowserScreenProps): React.JS
     const nextPrefs = await addCustomCosmeticRule(customSelectorInput);
     setCustomRules(nextPrefs.customCosmeticSelectors ?? []);
     setCustomSelectorInput('');
-    refreshPlan(urlInput, pickerEnabled);
+    refreshPlan(activeUrl, pickerEnabled);
   };
 
   const handleRemoveCustomSelector = async (selector: string): Promise<void> => {
     const nextPrefs = await removeCustomCosmeticRule(selector);
     setCustomRules(nextPrefs.customCosmeticSelectors ?? []);
-    refreshPlan(urlInput, pickerEnabled);
+    refreshPlan(activeUrl, pickerEnabled);
   };
 
   const handleSendFeedback = (kind: 'missed_ad' | 'broken_page'): void => {
-    const res = submitFeedbackReport(kind, urlInput, reportConsent);
+    const res = submitFeedbackReport(kind, activeUrl, reportConsent);
     if (res.accepted && res.entry) {
       setReportStatus(
         `${strings.feedbackAcceptedPrefix} (${res.entry.sanitizedUrl}) ${strings.feedbackAcceptedSuffix}`,
@@ -233,10 +247,7 @@ export function BrowserScreen({ language = 'vi' }: BrowserScreenProps): React.JS
             testID="browser-element-picker-switch"
             accessibilityLabel={strings.pickerLabel}
             value={pickerEnabled}
-            onValueChange={(val) => {
-              setPickerEnabled(val);
-              refreshPlan(urlInput, val);
-            }}
+            onValueChange={setPickerEnabled}
           />
         </View>
       </View>

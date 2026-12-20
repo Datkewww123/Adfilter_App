@@ -15,6 +15,7 @@
     "ai:eval-ops": "pnpm -F @adfilter/core ai:eval-ops",
     "security:audit": "pnpm -F @adfilter/core security:audit",
     "hardening:soak": "pnpm -F @adfilter/core hardening:soak",
-    "beta:readiness": "pnpm -F @adfilter/core beta:readiness"
+    "beta:readiness": "pnpm -F @adfilter/core beta:readiness",
+    "rc:check": "pnpm -F @adfilter/core rc:check"
   }
 }

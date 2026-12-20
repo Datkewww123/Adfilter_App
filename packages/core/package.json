@@ -14,7 +14,8 @@
     "ai:eval-ops": "tsx scripts/run-ai-ops-eval.ts",
     "security:audit": "tsx scripts/run-security-audit.ts",
     "hardening:soak": "tsx scripts/run-hardening-suite.ts",
-    "beta:readiness": "tsx scripts/run-beta-readiness.ts"
+    "beta:readiness": "tsx scripts/run-beta-readiness.ts",
+    "rc:check": "tsx scripts/run-rc-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

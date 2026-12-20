@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AdFilter Mobile — DNS Shield &amp; Privacy Browser</title>
+    <meta
+      name="description"
+      content="Khiên DNS cục bộ & Trình duyệt riêng tư cho Android và iOS. Zero HTTPS decryption, bảo vệ cứng Ngân hàng & SSO."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header class="nav">
+        <div class="brand">AdFilter <span>Mobile</span></div>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" id="btn-vi" type="button">Tiếng Việt</button>
+          <button class="lang-btn" id="btn-en" type="button">English</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="pill" data-vi="PHIÊN BẢN RC · 0 TRACKER · 100% CỤC BỘ" data-en="RELEASE CANDIDATE · ZERO TRACKERS · ON-DEVICE">
+            PHIÊN BẢN RC · 0 TRACKER · 100% CỤC BỘ
+          </div>
+          <h1
+            data-vi="Khiên DNS Riêng tư &amp; Trình duyệt Sạch trên Android và iOS"
+            data-en="Local DNS Shield &amp; Privacy Browser for Android and iOS"
+          >
+            Khiên DNS Riêng tư &amp; Trình duyệt Sạch trên Android và iOS
+          </h1>
+          <p
+            data-vi="Chặn tên miền quảng cáo và trình theo dõi ngay trên thiết bị. Không máy chủ VPN trung gian, không giải mã HTTPS và luôn bỏ qua trang Ngân hàng / SSO."
+            data-en="Block ad and tracker domains directly on your device. No remote VPN servers, zero HTTPS decryption, and Banking / SSO sites are always bypassed."
+          >
+            Chặn tên miền quảng cáo và trình theo dõi ngay trên thiết bị. Không máy chủ VPN trung gian, không giải mã HTTPS và luôn bỏ qua trang Ngân hàng / SSO.
+          </p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#plans" data-vi="Xem gói Free &amp; Pro" data-en="Compare Free &amp; Pro">Xem gói Free &amp; Pro</a>
+            <a class="btn btn-secondary" href="../docs/FAQ_AND_SUPPORT.md" data-vi="FAQ &amp; Hỗ trợ" data-en="FAQ &amp; Support">FAQ &amp; Hỗ trợ</a>
+          </div>
+        </section>
+
+        <section class="section">
+          <h2 data-vi="Vì sao chọn AdFilter Mobile?" data-en="Why AdFilter Mobile?">Vì sao chọn AdFilter Mobile?</h2>
+          <div class="grid">
+            <article class="card">
+              <h3 data-vi="Khiên VPN DNS Cục bộ" data-en="Local DNS Loopback">Khiên VPN DNS Cục bộ</h3>
+              <p
+                data-vi="Định tuyến chỉ gói truy vấn DNS trên thiết bị Android (VpnService) hoặc DoH chuẩn trên iOS."
+                data-en="Filters DNS queries locally via Android VpnService loopback or native DoH on iOS."
+              >
+                Định tuyến chỉ gói truy vấn DNS trên thiết bị Android (VpnService) hoặc DoH chuẩn trên iOS.
+              </p>
+            </article>
+            <article class="card">
+              <h3 data-vi="Không giải mã HTTPS" data-en="Zero HTTPS Decryption">Không giải mã HTTPS</h3>
+              <p
+                data-vi="Không cài chứng chỉ gốc (Root CA) và không thu thập lịch sử duyệt web ra khỏi thiết bị."
+                data-en="No root CA certificates installed and zero browsing history leaves your phone."
+              >
+                Không cài chứng chỉ gốc (Root CA) và không thu thập lịch sử duyệt web ra khỏi thiết bị.
+              </p>
+            </article>
+            <article class="card">
+              <h3 data-vi="Khóa an toàn Ngân hàng" data-en="Banking &amp; SSO Safe">Khóa an toàn Ngân hàng</h3>
+              <p
+                data-vi="Danh sách PROTECTED_DOMAINS đảm bảo ứng dụng ngân hàng, ví điện tử và SSO luôn hoạt động nguyên bản."
+                data-en="Hard PROTECTED_DOMAINS allowlist ensures banking, payments, and SSO flows remain untouched."
+              >
+                Danh sách PROTECTED_DOMAINS đảm bảo ứng dụng ngân hàng, ví điện tử và SSO luôn hoạt động nguyên bản.
+              </p>
+            </article>
+            <article class="card">
+              <h3 data-vi="4 gói Safari trên iOS" data-en="4 Safari Blockers (iOS)">4 gói Safari trên iOS</h3>
+              <p
+                data-vi="Phân tách General, AdNetworks, Trackers và Vietnam tuân thủ giới hạn 150.000 luật của Apple."
+                data-en="Modular General, AdNetworks, Trackers, and Vietnam packs staying within Apple's 150k-rule cap."
+              >
+                Phân tách General, AdNetworks, Trackers và Vietnam tuân thủ giới hạn 150.000 luật của Apple.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="plans">
+          <h2 data-vi="So sánh gói Free &amp; AdFilter Pro" data-en="Free vs AdFilter Pro">So sánh gói Free &amp; AdFilter Pro</h2>
+          <table>
+            <thead>
+              <tr>
+                <th data-vi="Tính năng" data-en="Feature">Tính năng</th>
+                <th>Free</th>
+                <th>AdFilter Pro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-vi="Khiên DNS cục bộ &amp; Trình duyệt riêng tư" data-en="Local DNS Shield &amp; Privacy Browser">Khiên DNS cục bộ &amp; Trình duyệt riêng tư</td>
+                <td data-vi="Có" data-en="Included">Có</td>
+                <td data-vi="Có" data-en="Included">Có</td>
+              </tr>
+              <tr>
+                <td data-vi="Luật tùy chỉnh (Hosts / ABP)" data-en="Custom filter rules (Hosts / ABP)">Luật tùy chỉnh (Hosts / ABP)</td>
+                <td data-vi="Tối đa 20 dòng" data-en="Up to 20 rules">Tối đa 20 dòng</td>
+                <td data-vi="Không giới hạn" data-en="Unlimited">Không giới hạn</td>
+              </tr>
+              <tr>
+                <td data-vi="Chế độ bảo vệ nâng cao &amp; cập nhật ký số ưu tiên" data-en="Strict modes &amp; priority signed rule packs">Chế độ bảo vệ nâng cao &amp; cập nhật ký số ưu tiên</td>
+                <td>—</td>
+                <td data-vi="Dùng thử 7 ngày (Google Play / StoreKit 2)" data-en="7-day trial (Play Billing / StoreKit 2)">Dùng thử 7 ngày (Google Play / StoreKit 2)</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+
+      <footer>
+        <div>
+          <a href="../PRIVACY.md" data-vi="Chính sách riêng tư" data-en="Privacy Policy">Chính sách riêng tư</a>
+          <a href="../TERMS.md" data-vi="Điều khoản dịch vụ" data-en="Terms of Service">Điều khoản dịch vụ</a>
+          <a href="../docs/FAQ_AND_SUPPORT.md">FAQ</a>
+          <a href="https://github.com/Datkewww123/Adfilter_App/issues" rel="noopener noreferrer" data-vi="Hỗ trợ &amp; Báo lỗi" data-en="Support &amp; Issues">Hỗ trợ &amp; Báo lỗi</a>
+        </div>
+        <div>© 2026 AdFilter Mobile · Zero-tracker static page</div>
+      </footer>
+    </div>
+
+    <script>
+      const setLang = (lang) => {
+        document.documentElement.lang = lang;
+        document.getElementById('btn-vi').classList.toggle('active', lang === 'vi');
+        document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+        for (const el of document.querySelectorAll('[data-vi][data-en]')) {
+          el.textContent = el.getAttribute(lang === 'en' ? 'data-en' : 'data-vi');
+        }
+      };
+      document.getElementById('btn-vi').addEventListener('click', () => setLang('vi'));
+      document.getElementById('btn-en').addEventListener('click', () => setLang('en'));
+    </script>
+  </body>
+</html>

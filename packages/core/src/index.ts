@@ -1,4 +1,4 @@
-export const version = '0.18.0';
+export const version = '1.0.0-rc.1';
 
 export * from './types';
 export * from './domainMatcher';
@@ -49,5 +49,6 @@ export * from './hardening/soakTest72h';
 export * from './beta/closedBetaGate';
 export * from './beta/betaFeedbackTriage';
 export * from './beta/betaAiMonitor';
+export * from './release/releaseCandidateGate';
 export * from './compile/android';
 export * from './compile/ios';

@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [1.0.0-rc.1] - 2026-12-20
+
+### Added & Frozen (Release Candidate)
+- **Tài sản Cửa hàng (`store-assets/`):** Metadata song ngữ `vi`/`en` đúng giới hạn ký tự & chính sách cho Google Play (`GOOGLE_PLAY_LISTING.md`), Apple App Store (`APP_STORE_LISTING.md`) và kịch bản 6 ảnh màn hình + video preview 30 giây (`SCREENSHOTS_AND_VIDEO_SCRIPT.md`).
+- **Landing Page (`website/`), FAQ & Hỗ trợ:** Xây dựng `website/index.html` + `website/styles.css` dark-mode song ngữ `VI / EN` không tracker ngoài, kèm tài liệu `docs/FAQ_AND_SUPPORT.md`.
+- **Cổng Release Candidate & Hồ sơ Review:** Bổ sung `release/releaseCandidateGate.ts` (kiểm tra giới hạn ký tự store, chặn câu quảng bá vi phạm, kiểm tra landing page 0 tracker, kiểm tra Apple numeric `MARKETING_VERSION`), `docs/APP_REVIEW_DOSSIER.md` và CLI `pnpm rc:check`.
+- **Cổng kiểm định thống nhất `pnpm verify:all`:** Gom toàn bộ 11 bước kiểm tra từ typecheck/test đến `rc:check` và tích hợp `pnpm rc:check` vào `.github/workflows/verify.yml`.
+- **Đóng băng tính năng (Feature Freeze):** Nâng phiên bản lên `1.0.0-rc.1` (Android `versionCode 19`, `versionName "1.0.0-rc.1"`; iOS `CURRENT_PROJECT_VERSION = 19`, `MARKETING_VERSION = 1.0.0` tuân thủ Xcode/App Store Connect).
+
 ## [0.18.0] - 2026-12-20
 
 ### Added & Improved

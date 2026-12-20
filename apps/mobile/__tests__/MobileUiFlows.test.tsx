@@ -614,4 +614,43 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
       tree.unmount();
     });
   });
+
+  test('Phase 18 Beta Onboarding displays beta badge, OEM battery tip, switches i18n, persists strict mode and keeps telemetry OFF', async () => {
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<App />);
+    });
+
+    expect(tree.root.findByProps({ testID: 'onboarding-beta-badge' }).props.children).toBe(
+      'BETA KÍN · 100% CỤC BỘ',
+    );
+    expect(tree.root.findByProps({ testID: 'onboarding-oem-tip-card' })).toBeDefined();
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'onboarding-lang-en' }).props.onPress();
+    });
+    expect(tree.root.findByProps({ testID: 'onboarding-beta-badge' }).props.children).toBe(
+      'CLOSED BETA · 100% ON-DEVICE',
+    );
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'onboarding-mode-strict' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'onboarding-mode-strict' }).props.accessibilityState,
+    ).toEqual({ selected: true });
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'onboarding-complete-button' }).props.onPress();
+    });
+
+    const prefs = await getShieldPreferences();
+    expect(prefs.protectionLevel).toBe('strict');
+    expect(Boolean(prefs.telemetryOptIn)).toBe(false);
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  });
 });

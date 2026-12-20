@@ -13,7 +13,8 @@
     "ota:drill": "tsx scripts/run-incident-drill.ts",
     "ai:eval-ops": "tsx scripts/run-ai-ops-eval.ts",
     "security:audit": "tsx scripts/run-security-audit.ts",
-    "hardening:soak": "tsx scripts/run-hardening-suite.ts"
+    "hardening:soak": "tsx scripts/run-hardening-suite.ts",
+    "beta:readiness": "tsx scripts/run-beta-readiness.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

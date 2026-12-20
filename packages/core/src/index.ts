@@ -48,5 +48,6 @@ export * from './hardening/perfBatteryBenchmark';
 export * from './hardening/soakTest72h';
 export * from './beta/closedBetaGate';
 export * from './beta/betaFeedbackTriage';
+export * from './beta/betaAiMonitor';
 export * from './compile/android';
 export * from './compile/ios';

@@ -4,6 +4,7 @@ import {
   CLOSED_BETA_THRESHOLDS,
   classifyBetaFeedback,
   evaluateClosedBetaReadiness,
+  runClosedBetaHealthCheck,
   summarizeBetaTriage,
 } from '../src/index';
 
@@ -111,5 +112,16 @@ describe('Phase 18 Closed Beta: Readiness Gate, Feedback Triage & AI Monitor', (
     expect(clearSummary.openP1Majors).toBe(0);
     expect(clearSummary.blockerGateClear).toBe(true);
     expect(clearSummary.resolutionRatePercent).toBe(100);
+  });
+
+  test('runClosedBetaHealthCheck verifies 14-day cohort, 0 blockers and healthy AI ops dashboard', () => {
+    const health = runClosedBetaHealthCheck();
+    expect(health.passed).toBe(true);
+    expect(health.readiness.readyForProductionAccess).toBe(true);
+    expect(health.readiness.qualifiedAndroidTesters).toBe(14);
+    expect(health.readiness.qualifiedIosTesters).toBe(6);
+    expect(health.triage.blockerGateClear).toBe(true);
+    expect(health.aiOpsSnapshot.ruleHealthScore).toBeGreaterThanOrEqual(0.9);
+    expect(health.prometheusMetricsLines).toBeGreaterThan(10);
   });
 });

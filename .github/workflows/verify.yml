@@ -21,6 +21,7 @@ jobs:
       - run: pnpm compile:mobile
       - run: pnpm security:audit
       - run: pnpm hardening:soak
+      - run: pnpm beta:readiness
       - name: Validate Mobile Rule Pack Artifacts (Android & iOS)
         run: |
           node -e "

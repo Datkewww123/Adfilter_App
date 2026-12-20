@@ -19,6 +19,13 @@ export interface AppStrings {
     telemetryLabel: string;
     telemetryHint: string;
     startButton: string;
+    betaBadge: string;
+    step4Title: string;
+    step4Desc: string;
+    quickModeHeading: string;
+    modeBasicLabel: string;
+    modeStrictLabel: string;
+    skipHint: string;
   };
   settings: {
     title: string;
@@ -126,6 +133,14 @@ const VI_STRINGS: AppStrings = {
     telemetryLabel: 'Gửi báo cáo lỗi ẩn danh (Opt-in)',
     telemetryHint: 'Mặc định TẮT. Chỉ gửi mã lỗi kỹ thuật ẩn danh, không kèm URL hay IP.',
     startButton: 'Bắt đầu bảo vệ',
+    betaBadge: 'BETA KÍN · 100% CỤC BỘ',
+    step4Title: '🔋 Mẹo giữ Khiên ổn định 24/7 (Samsung / Xiaomi / Oppo)',
+    step4Desc:
+      'Tắt tối ưu pin cho AdFilter hoặc bật Always-on VPN để hệ điều hành không tắt Khiên DNS khi chạy nền.',
+    quickModeHeading: 'Chọn mức bảo vệ khởi đầu',
+    modeBasicLabel: 'Cơ bản (Khuyên dùng)',
+    modeStrictLabel: 'Nghiêm ngặt (+Tracker)',
+    skipHint: 'Bạn có thể thay đổi toàn bộ thiết lập này bất cứ lúc nào trong tab Cài đặt.',
   },
   settings: {
     title: 'Cài đặt & Whitelist',
@@ -234,6 +249,14 @@ const EN_STRINGS: AppStrings = {
     telemetryLabel: 'Anonymous Crash Reporting (Opt-in)',
     telemetryHint: 'OFF by default. Sends anonymous crash traces only—never URLs or IPs.',
     startButton: 'Start Protecting',
+    betaBadge: 'CLOSED BETA · 100% ON-DEVICE',
+    step4Title: '🔋 Keep Shield Running 24/7 (Samsung / Xiaomi / Oppo)',
+    step4Desc:
+      'Disable battery restrictions for AdFilter or enable Always-on VPN so your OS does not kill the DNS shield in the background.',
+    quickModeHeading: 'Choose your starting protection level',
+    modeBasicLabel: 'Basic (Recommended)',
+    modeStrictLabel: 'Strict (+Trackers)',
+    skipHint: 'You can change all of these settings anytime in the Settings tab.',
   },
   settings: {
     title: 'Settings & Whitelist',

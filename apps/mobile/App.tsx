@@ -9,9 +9,11 @@ import { SettingsScreen } from './src/screens/SettingsScreen';
 import { StatsScreen } from './src/screens/StatsScreen';
 import { SubscriptionScreen } from './src/screens/SubscriptionScreen';
 import {
+  type ProtectionLevel,
   getShieldPreferences,
   markOnboardingCompleted,
   updateAppLanguage,
+  updateProtectionMode,
   updateTelemetryOptIn,
 } from './src/vpn/vpnBridge';
 
@@ -21,6 +23,7 @@ function App(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<TabKey>('shield');
   const [language, setLanguage] = useState<AppLanguage>('vi');
   const [telemetryOptIn, setTelemetryOptIn] = useState<boolean>(false);
+  const [protectionLevel, setProtectionLevel] = useState<ProtectionLevel>('basic');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(true);
   const [showIosBlocker, setShowIosBlocker] = useState<boolean>(false);
   const [showSubscription, setShowSubscription] = useState<boolean>(false);
@@ -33,6 +36,9 @@ function App(): React.JSX.Element {
         setLanguage(prefs.language);
       }
       setTelemetryOptIn(Boolean(prefs.telemetryOptIn));
+      if (prefs.protectionLevel) {
+        setProtectionLevel(prefs.protectionLevel);
+      }
       if (prefs.onboardingCompleted) {
         setShowOnboarding(false);
       }
@@ -66,8 +72,13 @@ function App(): React.JSX.Element {
         <OnboardingScreen
           language={language}
           telemetryOptIn={telemetryOptIn}
+          initialProtectionLevel={protectionLevel}
           onChangeLanguage={handleLanguageChange}
           onToggleTelemetry={handleTelemetryChange}
+          onSelectProtectionLevel={(level) => {
+            setProtectionLevel(level);
+            void updateProtectionMode(level);
+          }}
           onComplete={handleCompleteOnboarding}
         />
       </View>

@@ -1,5 +1,5 @@
 # AdFilter Android DNS Blocklist
-# rulesVersion: 2026-12-19
+# rulesVersion: 2026-12-20
 # domains: 27
 adnxs.com
 adqc.net

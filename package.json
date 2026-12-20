@@ -1,7 +1,7 @@
 {
   "name": "adfilter-app",
   "private": true,
-  "version": "0.17.0",
+  "version": "0.18.0",
   "packageManager": "pnpm@12.11.2",
   "scripts": {
     "test": "pnpm -r test",
@@ -14,6 +14,7 @@
     "ota:drill": "pnpm -F @adfilter/core ota:drill",
     "ai:eval-ops": "pnpm -F @adfilter/core ai:eval-ops",
     "security:audit": "pnpm -F @adfilter/core security:audit",
-    "hardening:soak": "pnpm -F @adfilter/core hardening:soak"
+    "hardening:soak": "pnpm -F @adfilter/core hardening:soak",
+    "beta:readiness": "pnpm -F @adfilter/core beta:readiness"
   }
 }

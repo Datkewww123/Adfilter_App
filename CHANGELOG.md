@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [0.18.0] - 2026-12-20
+
+### Added & Improved
+- **Cổng nghiệm thu Beta kín (`beta/closedBetaGate.ts`):** Kiểm tra điều kiện **Google Play Closed Testing** (`>= 12` tester Android opt-in liên tục `>= 14` ngày), **Apple TestFlight** (`>= 3` tester iOS), tỷ lệ không crash `>= 99.5%`, `0` blocker và điểm sức khỏe luật AI `>= 0.90`; kèm hướng dẫn chi tiết `docs/CLOSED_BETA_PLAYBOOK.md`.
+- **Thu phản hồi & Phân loại Blocker (`beta/betaFeedbackTriage.ts`):** Ẩn danh hóa URL qua `sanitizeReportedUrl`, tự động phân mức `p0_blocker` (ngân hàng/SSO/crash/ngắt VPN), `p1_major` (billing/restore/phát video), `p2_minor` và `p3_ux`.
+- **Theo dõi Dashboard AI & CI (`beta/betaAiMonitor.ts`):** Kết nối `OpsMetricsRegistry`, mô phỏng đoàn hệ 14 tester Android + 6 tester iOS qua 14 ngày Beta và tích hợp CLI `pnpm beta:readiness` vào `.github/workflows/verify.yml`.
+- **Tinh chỉnh Onboarding (`OnboardingScreen.tsx`, `i18n.ts`, `App.tsx`):** Bổ sung badge **Beta kín** song ngữ Việt/Anh, thẻ mẹo giữ Khiên DNS chạy nền 24/7 trên Samsung/Xiaomi/Oppo, bộ chọn nhanh mức bảo vệ khởi đầu (**Cơ bản / Nghiêm ngặt**) và test hồi quy Jest trong `MobileUiFlows.test.tsx`.
+- Đồng bộ nâng phiên bản lên `v0.18.0` trên Android (`versionCode 18`), iOS (`MARKETING_VERSION = 0.18.0`, `CURRENT_PROJECT_VERSION = 18`) và toàn bộ workspace.
+
 ## [0.17.0] - 2026-12-19
 
 ### Added, Changed & Fixed

@@ -46,5 +46,6 @@ export * from './security/storeComplianceAudit';
 export * from './hardening/deviceRegressionMatrix';
 export * from './hardening/perfBatteryBenchmark';
 export * from './hardening/soakTest72h';
+export * from './beta/closedBetaGate';
 export * from './compile/android';
 export * from './compile/ios';

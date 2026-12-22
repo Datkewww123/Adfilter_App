@@ -51,5 +51,6 @@ export * from './beta/betaFeedbackTriage';
 export * from './beta/betaAiMonitor';
 export * from './release/releaseCandidateGate';
 export * from './release/storeLaunchController';
+export * from './release/smartTvReadiness';
 export * from './compile/android';
 export * from './compile/ios';

@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import {
+  SMART_TV_ECOSYSTEM_TARGETS,
   STORE_REVIEW_RESPONSE_PLAYBOOK,
   findReviewerResponsePlaybook,
   runMobileV1LaunchSimulation,
+  verifyCoreSmartTvCompatibility,
 } from '../src/index';
 
 describe('Phase 20 v1.0.0 Launch & Smart TV Phase F Readiness', () => {
@@ -29,5 +31,14 @@ describe('Phase 20 v1.0.0 Launch & Smart TV Phase F Readiness', () => {
     expect(report.rolloutStages.map((s) => s.stagePercent)).toEqual([10, 50, 100]);
     expect(report.rolloutStages[2]?.action).toBe('COMPLETED');
     expect(report.rolloutStages[2]?.activeVersion).toBe('1.0.0');
+  });
+
+  test('SMART_TV_ECOSYSTEM_TARGETS covers Phases 21-24 and core modules are TV-compatible', () => {
+    expect(SMART_TV_ECOSYSTEM_TARGETS).toHaveLength(4);
+    expect(SMART_TV_ECOSYSTEM_TARGETS.map((t) => t.phase)).toEqual([21, 22, 23, 24]);
+
+    const compat = verifyCoreSmartTvCompatibility();
+    expect(compat.ready).toBe(true);
+    expect(compat.checksPassed).toBe(compat.totalChecks);
   });
 });

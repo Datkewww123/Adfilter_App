@@ -2,6 +2,15 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [1.0.0] - 2026-12-22
+
+### Released — Official Mobile Launch (Completes Stages A–E / Phases 1–20)
+- **Phát hành Mobile chính thức (`release/storeLaunchController.ts`):** Diễn tập Staged Rollout `10% → 50% → 100%`, xác minh `AUTO_ROLLBACK` khi crash/lỗi ngân hàng vượt ngưỡng, và xây dựng 5 mẫu phản hồi tiếng Anh cho Reviewer Google Play / Apple App Store (`VpnService`, `specialUse`, Guideline `2.5.2`, `3.1.2`, `5.1.1`/`PrivacyInfo.xcprivacy`).
+- **Tài liệu Phát hành & Đồng bộ Store (`docs/STORE_LAUNCH_AND_REVIEW_PLAYBOOK.md`, `docs/RELEASE_NOTES_v1.0.0.md`):** Playbook Staged Rollout Google Play, Phased Release 7 ngày Apple App Store, Release Notes song ngữ `vi`/`en` và nâng đồng bộ `store-assets/`, `FAQ`, `APP_REVIEW_DOSSIER.md`, `website/index.html` lên `v1.0.0` (build `20`).
+- **Sẵn sàng Giai đoạn F — Hệ sinh thái Smart TV (`release/smartTvReadiness.ts`, `docs/SMART_TV_PHASE_F_ROADMAP.md`):** Kiểm chứng tái sử dụng `@adfilter/core` (chặn `samsungads`/`lgad`, bảo vệ `PROTECTED_DOMAINS`, nhận diện YouTube TV/Cast, khóa quyền `smart_tv_cast_clean` gói Pro) cho Phase 21–24 (`v1.1.0` → `v2.0.0`).
+- **Cổng kiểm định CI `pnpm launch:check`:** Tích hợp vào `pnpm verify:all` (12 cổng kiểm định) và `.github/workflows/verify.yml`.
+- **Nâng phiên bản chính thức `v1.0.0`:** Android (`versionCode 20`, `versionName "1.0.0"`), iOS (`CURRENT_PROJECT_VERSION = 20`, `MARKETING_VERSION = 1.0.0`) và toàn bộ workspace.
+
 ## [1.0.0-rc.1] - 2026-12-20
 
 ### Added & Frozen (Release Candidate)

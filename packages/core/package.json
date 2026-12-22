@@ -15,7 +15,8 @@
     "security:audit": "tsx scripts/run-security-audit.ts",
     "hardening:soak": "tsx scripts/run-hardening-suite.ts",
     "beta:readiness": "tsx scripts/run-beta-readiness.ts",
-    "rc:check": "tsx scripts/run-rc-check.ts"
+    "rc:check": "tsx scripts/run-rc-check.ts",
+    "launch:check": "tsx scripts/run-v1-launch-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

@@ -1,4 +1,4 @@
-# Kịch bản Ảnh chụp màn hình (6 Frame) & Video Preview 30 giây (`v1.0.0-rc.1`)
+# Kịch bản Ảnh chụp màn hình (6 Frame) & Video Preview 30 giây (`v1.0.0`)
 
 Tài liệu hướng dẫn chụp **6 ảnh màn hình chuẩn cửa hàng** (`1080×1920 px` cho Google Play, `1290×2796 px` cho iPhone 6.7" App Store) và quay **video giới thiệu 30 giây** song ngữ **Tiếng Việt (`vi`)** & **English (`en`)**.
 

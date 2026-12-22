@@ -1,4 +1,4 @@
-# Câu hỏi thường gặp (FAQ) & Kênh Hỗ trợ — AdFilter Mobile (`v1.0.0-rc.1`)
+# Câu hỏi thường gặp (FAQ) & Kênh Hỗ trợ — AdFilter Mobile (`v1.0.0`)
 
 ## 1. Tiếng Việt (`vi`)
 
@@ -26,7 +26,7 @@ Mở **Cài đặt → Ứng dụng → Safari → Tiện ích mở rộng (Exte
 Mở Issue hỗ trợ tại: https://github.com/Datkewww123/Adfilter_App/issues  
 Khi báo lỗi, vui lòng **không gửi kèm mật khẩu, OTP, cookie hoặc URL chứa `?token=`**:
 - Thiết bị & OS (vd: `Galaxy S24 / Android 15` hoặc `iPhone 15 Pro / iOS 18`).
-- Phiên bản app (`1.0.0-rc.1`) & chế độ bảo vệ (`basic` / `strict`).
+- Phiên bản app (`1.0.0`) & chế độ bảo vệ (`basic` / `strict`).
 - Tên miền thuần (vd: `example.com`) và mô tả ngắn.
 
 ---

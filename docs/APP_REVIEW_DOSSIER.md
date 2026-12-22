@@ -1,4 +1,4 @@
-# Hồ sơ Review Cửa hàng — Google Play & Apple App Store (`v1.0.0-rc.1`)
+# Hồ sơ Review Cửa hàng — Google Play & Apple App Store (`v1.0.0`)
 
 Tài liệu sao chép trực tiếp khi nộp kiểm duyệt trên **Google Play Console** và **App Store Connect**.
 
@@ -29,7 +29,7 @@ Tài liệu sao chép trực tiếp khi nộp kiểm duyệt trên **Google Play
 ## 2. Apple App Store Connect — App Review Notes (English)
 
 ```text
-Thank you for reviewing AdFilter Mobile (version 1.0.0, build 19).
+Thank you for reviewing AdFilter Mobile (version 1.0.0, build 20).
 
 Architecture & Privacy:
 - AdFilter Mobile is a local DNS Shield & Privacy Browser. No user account or login is required.

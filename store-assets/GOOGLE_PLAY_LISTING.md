@@ -1,4 +1,4 @@
-# Google Play Store Listing — AdFilter Mobile (`v1.0.0-rc.1`)
+# Google Play Store Listing — AdFilter Mobile (`v1.0.0`)
 
 Tài liệu metadata song ngữ **Tiếng Việt** và **English** sẵn sàng dán vào **Google Play Console -> Grow -> Store presence -> Main store listing**.
 

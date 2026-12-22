@@ -1,7 +1,7 @@
 {
   "name": "adfilter-app",
   "private": true,
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "packageManager": "pnpm@12.11.2",
   "scripts": {
     "test": "pnpm -r test",
@@ -17,6 +17,7 @@
     "hardening:soak": "pnpm -F @adfilter/core hardening:soak",
     "beta:readiness": "pnpm -F @adfilter/core beta:readiness",
     "rc:check": "pnpm -F @adfilter/core rc:check",
-    "verify:all": "pnpm verify && pnpm compile:mobile && pnpm rules:sign && pnpm ota:drill && pnpm watcher:canary && pnpm sentinel:dry-run && pnpm ai:eval-ops && pnpm security:audit && pnpm hardening:soak && pnpm beta:readiness && pnpm rc:check"
+    "launch:check": "pnpm -F @adfilter/core launch:check",
+    "verify:all": "pnpm verify && pnpm compile:mobile && pnpm rules:sign && pnpm ota:drill && pnpm watcher:canary && pnpm sentinel:dry-run && pnpm ai:eval-ops && pnpm security:audit && pnpm hardening:soak && pnpm beta:readiness && pnpm rc:check && pnpm launch:check"
   }
 }

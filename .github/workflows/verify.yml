@@ -23,6 +23,7 @@ jobs:
       - run: pnpm hardening:soak
       - run: pnpm beta:readiness
       - run: pnpm rc:check
+      - run: pnpm launch:check
       - name: Validate Mobile Rule Pack Artifacts (Android & iOS)
         run: |
           node -e "

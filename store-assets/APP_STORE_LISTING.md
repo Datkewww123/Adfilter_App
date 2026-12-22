@@ -1,6 +1,6 @@
-# Apple App Store Listing — AdFilter Mobile (`v1.0.0-rc.1`)
+# Apple App Store Listing — AdFilter Mobile (`v1.0.0`)
 
-Tài liệu metadata song ngữ **English (`en-US`)** và **Tiếng Việt (`vi`)** sẵn sàng dán vào **App Store Connect** (phiên bản Apple numeric: `1.0.0`, build `19`).
+Tài liệu metadata song ngữ **English (`en-US`)** và **Tiếng Việt (`vi`)** sẵn sàng dán vào **App Store Connect** (phiên bản Apple numeric: `1.0.0`, build `20`).
 
 ---
 
@@ -40,7 +40,7 @@ Tài liệu metadata song ngữ **English (`en-US`)** và **Tiếng Việt (`vi`
   ```
 - **What's New (`1.0.0`):**
   ```text
-  Initial Release Candidate (build 19): Local DNS-over-HTTPS profile, 4 Safari Content Blockers, Privacy Browser, StoreKit 2 Pro subscriptions, full English/Vietnamese UI, and VoiceOver support.
+  Initial Release (build 20): Local DNS-over-HTTPS profile, 4 Safari Content Blockers, Privacy Browser, StoreKit 2 Pro subscriptions, full English/Vietnamese UI, and VoiceOver support.
   ```
 - **Support URL:** `https://adfilter.app/support`
 - **Privacy Policy URL:** `https://adfilter.app/privacy`

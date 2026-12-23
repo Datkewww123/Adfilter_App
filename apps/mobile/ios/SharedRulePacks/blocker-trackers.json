@@ -1,1 +1,72 @@
-[]
+[
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.tiktok\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.tiktok\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?adeventtracker\\.spotify\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?adeventtracker\\.spotify\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  }
+]

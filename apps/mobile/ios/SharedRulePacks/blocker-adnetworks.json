@@ -391,6 +391,111 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?googleadservices\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?googleadservices\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?adservice\\.google\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?adservice\\.google\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pagead2\\.googlesyndication\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pagead2\\.googlesyndication\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+://+([^:/]+\\.)?clickadu\\.com[/:?&=]",
       "resource-type": [
         "script",

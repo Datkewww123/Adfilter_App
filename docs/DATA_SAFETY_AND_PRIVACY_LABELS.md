@@ -1,6 +1,6 @@
 # Hồ sơ Khai báo Google Play Data Safety & Apple App Privacy Labels
 
-Tài liệu đối chiếu sẵn sàng để điền vào **Google Play Console -> App content -> Data safety** và **App Store Connect -> App Privacy** cho phiên bản **AdFilter Mobile (`v0.16.0`)**.
+Tài liệu đối chiếu sẵn sàng để điền vào **Google Play Console -> App content -> Data safety** và **App Store Connect -> App Privacy** cho phiên bản **AdFilter Mobile (`v1.0.5`)**.
 
 ---
 
@@ -18,6 +18,8 @@ Tài liệu đối chiếu sẵn sàng để điền vào **Google Play Console 
 | **Financial info -> Purchase history** | Giao dịch qua Google Play Billing | Collected: Play Store / App đọc trạng thái entitlement ẩn danh / Shared: No | **Required cho tính năng Pro** | App functionality (xác minh gói Free/Pro) |
 | **Web browsing history / DNS queries** | **Không khai báo thu thập** | Collected: No / Shared: No | N/A | 100% xử lý trong RAM thiết bị |
 | **Personal info / Location / Contacts / Messages** | **Không khai báo thu thập** | Collected: No / Shared: No | N/A | Không sử dụng các quyền này |
+| **Android `NotificationListenerService` (Audio Ad Muter, Opt-in)** | **Không khai báo thu thập** | Collected: No / Shared: No / Ephemeral: Yes (RAM only) | **User choice (Opt-in, mặc định OFF)** | Chỉ đọc `MediaSession` metadata cục bộ để tạm tắt tiếng quảng cáo Spotify/SoundCloud; không đọc hay lưu nội dung tin nhắn |
+| **Android `ACTION_SEND` / iOS `ShareExtension`** | **Không khai báo thu thập** | Collected: No / Shared: No | **User-initiated** | Nhận liên kết YouTube/Chrome do người dùng chủ động chia sẻ để mở sạch trong Trình duyệt AdFilter |
 
 ---
 
@@ -37,5 +39,5 @@ Tài liệu đối chiếu sẵn sàng để điền vào **Google Play Console 
 ### Danh sách iOS Required Reason APIs (`PrivacyInfo.xcprivacy`)
 | API Category | Reason Code | Mục đích sử dụng trong AdFilter Mobile |
 |---|---|---|
-| `NSPrivacyAccessedAPICategoryUserDefaults` | `CA92.1` | Lưu tùy chọn giao diện, trạng thái gói Free/Pro cached, và chia sẻ cấu hình bộ lọc giữa app chính với **Safari Content Blocker / Web Extension** qua App Group `group.com.adfilter` trên cùng thiết bị |
+| `NSPrivacyAccessedAPICategoryUserDefaults` | `CA92.1` | Lưu tùy chọn giao diện, trạng thái gói Free/Pro cached, và chia sẻ cấu hình bộ lọc giữa app chính với **Safari Content Blocker / Web Extension / PacketTunnelExtension (`NEPacketTunnelProvider`)** qua App Group `group.com.adfilter` trên cùng thiết bị |
 | File Privacy Manifest | `apps/mobile/ios/AdFilterMobile/PrivacyInfo.xcprivacy` | Bắt buộc phải được gắn vào **Copy Bundle Resources** của target `AdFilterMobile` trong Xcode trước khi Archive lên App Store / TestFlight |

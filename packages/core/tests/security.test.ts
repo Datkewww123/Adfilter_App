@@ -66,9 +66,31 @@ describe('Phase 16 Security: Secret Scanner & API/OTA Pentest', () => {
     };
 
     const okReport = auditStoreCompliance(validInput);
-    expect(okReport.total).toBe(12);
-    expect(okReport.passedCount).toBe(12);
+    expect(okReport.total).toBe(13);
+    expect(okReport.passedCount).toBe(13);
     expect(okReport.passed).toBe(true);
+
+    const unprotectedNotifReport = auditStoreCompliance({
+      ...validInput,
+      androidManifestXml: validInput.androidManifestXml.replace(
+        '</application>',
+        '<service android:name=".media.AdAudioMuteService" android:exported="true" /></application>',
+      ),
+    });
+    expect(unprotectedNotifReport.passed).toBe(false);
+    expect(
+      unprotectedNotifReport.checks.find((c) => c.id === 'android-notification-listener-protected')
+        ?.passed,
+    ).toBe(false);
+
+    const protectedNotifReport = auditStoreCompliance({
+      ...validInput,
+      androidManifestXml: validInput.androidManifestXml.replace(
+        '</application>',
+        '<service android:name=".media.AdAudioMuteService" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE" android:exported="true" /></application>',
+      ),
+    });
+    expect(protectedNotifReport.passed).toBe(true);
 
     const brokenReport = auditStoreCompliance({
       ...validInput,

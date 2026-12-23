@@ -76,6 +76,7 @@ object VpnStateStore {
 
   private val recentLogs = ArrayDeque<DnsLogItem>()
   private val blockedDomainCounts = ConcurrentHashMap<String, Long>()
+  private val blockedAppCounts = ConcurrentHashMap<String, Long>()
   private val listeners = CopyOnWriteArraySet<(VpnStateData) -> Unit>()
 
   @Synchronized
@@ -109,14 +110,23 @@ object VpnStateStore {
     dispatch()
   }
 
-  fun recordBlocked(domain: String) {
+  fun recordBlocked(domain: String, sourcePackage: String? = null) {
     val clean = BlocklistMatcher.normalizeHost(domain)
     blockedCount.incrementAndGet()
     lastBlockedDomain = clean
     blockedDomainCounts.compute(clean) { _, prev -> (prev ?: 0L) + 1L }
+    if (!sourcePackage.isNullOrBlank() && sourcePackage != "unknown") {
+      blockedAppCounts.compute(sourcePackage) { _, prev -> (prev ?: 0L) + 1L }
+    }
     appendLog(clean, true)
     dispatch()
   }
+
+  fun topBlockedApps(limit: Int = 5): List<Pair<String, Long>> =
+    blockedAppCounts.entries
+      .sortedWith(compareByDescending<Map.Entry<String, Long>> { it.value }.thenBy { it.key })
+      .take(limit)
+      .map { it.key to it.value }
 
   fun recordAllowed(domain: String = "") {
     allowedCount.incrementAndGet()
@@ -133,6 +143,7 @@ object VpnStateStore {
     lastBlockedDomain = null
     recentLogs.clear()
     blockedDomainCounts.clear()
+    blockedAppCounts.clear()
     dispatch()
   }
 

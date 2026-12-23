@@ -6,9 +6,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.Process
+import android.system.OsConstants
 import com.adfiltermobile.MainActivity
 import com.adfiltermobile.R
 import java.io.FileInputStream
@@ -17,6 +20,7 @@ import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
+import java.net.InetSocketAddress
 
 class AdVpnService : VpnService() {
 
@@ -33,6 +37,18 @@ class AdVpnService : VpnService() {
     private const val UPSTREAM_DNS_PORT = 53
     private const val UPSTREAM_TIMEOUT_MS = 2500
     private const val VPN_MTU = 1500
+    private val DOH_BYPASS_HOSTS =
+      setOf(
+        "dns.google",
+        "dns.google.com",
+        "cloudflare-dns.com",
+        "mozilla.cloudflare-dns.com",
+        "chrome.cloudflare-dns.com",
+        "doh.opendns.com",
+        "dns.quad9.net",
+        "dns.nextdns.io",
+        "doh.cleanbrowsing.org",
+      )
   }
 
   @Volatile private var vpnInterface: ParcelFileDescriptor? = null
@@ -161,12 +177,18 @@ class AdVpnService : VpnService() {
             val query = DnsPacketParser.parseIpv4UdpDns(inBuffer, length) ?: continue
             val currentPrefs = VpnPreferencesStore.load(this)
             val whitelistedDomains = currentPrefs.whitelistedDomains.toSet()
+            val normalizedDomain = BlocklistMatcher.normalizeHost(query.domain)
+            val isDohBypass =
+              currentPrefs.blockDohBypass &&
+                isDohBypassDomain(normalizedDomain) &&
+                !whitelistedDomains.contains(normalizedDomain)
 
-            if (blocklistMatcher.shouldBlock(query.domain, whitelistedDomains)) {
+            if (isDohBypass || blocklistMatcher.shouldBlock(query.domain, whitelistedDomains)) {
               val blockedResponse = DnsPacketParser.buildBlockedDnsResponse(inBuffer, query)
               output.write(blockedResponse)
               output.flush()
-              VpnStateStore.recordBlocked(query.domain)
+              val sourcePackage = resolvePackageForUdpPacket(query)
+              VpnStateStore.recordBlocked(query.domain, sourcePackage)
             } else {
               val upstreamIp = VpnPreferencesStore.resolveUpstreamDnsIp(this)
               val upstreamAddress = InetAddress.getByName(upstreamIp)
@@ -188,6 +210,40 @@ class AdVpnService : VpnService() {
       }
     } catch (_: IOException) {
       // Đóng luồng bình thường khi người dùng bấm Tắt VPN
+    }
+  }
+
+  private fun isDohBypassDomain(normalized: String): Boolean {
+    if (normalized.isEmpty()) return false
+    if (DOH_BYPASS_HOSTS.contains(normalized)) return true
+    var current = normalized
+    while (current.contains('.')) {
+      current = current.substringAfter('.')
+      if (DOH_BYPASS_HOSTS.contains(current)) return true
+    }
+    return false
+  }
+
+  /**
+   * Phân giải tên gói ứng dụng phát sinh truy vấn DNS UDP trên Android 10+ (API 29+).
+   * Trả về "unknown" an toàn nếu thiết bị chạy API thấp hơn hoặc hệ thống từ chối truy cập UID.
+   */
+  private fun resolvePackageForUdpPacket(query: ParsedDnsQuery): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+      return "unknown"
+    }
+    return try {
+      val cm = getSystemService(ConnectivityManager::class.java) ?: return "unknown"
+      val local = InetSocketAddress(InetAddress.getByAddress(query.clientIp), query.clientPort)
+      val remote = InetSocketAddress(InetAddress.getByAddress(query.serverIp), query.serverPort)
+      val uid = cm.getConnectionOwnerUid(OsConstants.IPPROTO_UDP, local, remote)
+      if (uid == Process.INVALID_UID || uid < 0) {
+        return "unknown"
+      }
+      val packages = packageManager.getPackagesForUid(uid)
+      packages?.firstOrNull() ?: "unknown"
+    } catch (_: Exception) {
+      "unknown"
     }
   }
 

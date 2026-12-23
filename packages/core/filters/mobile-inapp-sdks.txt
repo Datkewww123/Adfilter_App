@@ -1,0 +1,56 @@
+! AdFilter Mobile In-App Ad SDKs & Audio Ad Trackers Pack (v1.0.5)
+! Chỉ chặn SDK quảng cáo in-app & tracker bên thứ ba trên cả Android và iOS.
+! Tuyệt đối KHÔNG chặn domain cốt lõi phát nhạc/video hay PROTECTED_DOMAINS (ngân hàng, OTP, SSO, thanh toán).
+
+! Google AdMob / AdServices
+||googleadservices.com^
+||adservice.google.com^
+||pagead2.googlesyndication.com^
+||googleads.g.doubleclick.net^
+||app-measurement.com^
+
+! AppLovin
+||applovin.com^
+||applvn.com^
+||ms4.applovin.com^
+||rt.applovin.com^
+
+! Unity Ads
+||unityads.unity3d.com^
+||auction.unityads.unity3d.com^
+||config.unityads.unity3d.com^
+||adserver.unityads.unity3d.com^
+
+! IronSource / Supersonic
+||ironsrc.com^
+||supersonicads.com^
+||init.supersonicads.com^
+||outcome-ssp.supersonicads.com^
+
+! Vungle / Liftoff
+||vungle.com^
+||ads.api.vungle.com^
+||events.api.vungle.com^
+||ingest.vungle.com^
+
+! Pangle / TikTok Ads / ByteDance
+||pangleglobal.com^
+||pangle-ads.com^
+||ads-sg.tiktok.com^
+||analytics.tiktok.com^
+
+! Mintegral / Chartboost / InMobi / Meta Audience Network
+||mintegral.com^
+||rayjump.com^
+||chartboost.com^
+||inmobi.com^
+||an.facebook.com^
+||audience.facebook.com^
+
+! Spotify third-party ad & event trackers (không chặn apresolve/spclient/audio-ak)
+||adeventtracker.spotify.com^
+||ads-fa.spotify.com^
+||adclick.g.doubleclick.net^
+||pubads.g.doubleclick.net^
+||log.spotify.com^
+||audio-ads.scdn.co^

@@ -35,10 +35,10 @@ function normalizeYouTubeUrl(url: URL): { normalized: string; host: string; isYo
   }
 
   if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'music.youtube.com') {
-    const next = new URL(url.toString());
-    if (host === 'youtube.com') {
-      next.hostname = 'm.youtube.com';
-    }
+    const next =
+      host === 'youtube.com'
+        ? new URL(`https://m.youtube.com${url.pathname}${url.search}${url.hash}`)
+        : new URL(url.toString());
     // Loại bỏ tham số theo dõi chia sẻ thông dụng
     next.searchParams.delete('si');
     next.searchParams.delete('feature');

@@ -2,6 +2,17 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [1.1.0] - 2026-12-24
+
+### Added — Giai đoạn F: Android TV / Google TV & Amazon Fire TV (`Phase 21`)
+- **Lõi điều hướng D-Pad, Con trỏ ảo & RAM thấp (`packages/core/src/tv/`):** Bổ sung `tvFocusNavigation.ts` (điều hướng 4 chiều D-Pad, con trỏ ảo tự kẹp viewport, nhận diện URL video TV), `tvLowRamProfile.ts` (ngân sách TV Box `1.5GB–2GB RAM`, `maxTrackedDomains = 250`, benchmark `p95 < 5ms`), và `androidTvStoreAudit.ts` (kiểm định 6 tiêu chí Google Play Android TV & Amazon Fire TV).
+- **Android TV / Fire TV Native:** Bổ sung vector banner `tv_banner.xml` (`320×180dp`), khai báo `LEANBACK_LAUNCHER`, `android.software.leanback required="false"`, `android.hardware.touchscreen required="false"` trong `AndroidManifest.xml`, và native module `AdTvModule.kt` (`getTvEnvironmentInfo`, `setKeepAwake`, `trimWebViewCache`) đăng ký trong `AdVpnPackage.kt`.
+- **Giao diện ngang 10-Foot UI mới:** Bổ sung `tvBridge.ts`, `TvHomeScreen.tsx` (focus ring `#38BDF8` dày 3px, D-Pad 100%, Khiên DNS TV lớn, nút dọn cache WebView RAM thấp), `TvBrowserScreen.tsx` (YouTube TV sạch QC, tự bật/tắt `KeepAwake`, con trỏ ảo điều khiển bằng phím mũi tên Remote, bảo vệ `Vietcombank Safe`). Tích hợp nút mở trong `SettingsScreen.tsx` và tự kích hoạt qua `Platform.isTV` trong `App.tsx`.
+- **Cổng kiểm định CI `pnpm tv:check` (13 cổng `verify:all`):** Bổ sung `scripts/run-tv-check.ts`, cập nhật `.github/workflows/verify.yml`, tài liệu phát hành `docs/ANDROID_TV_AND_FIRE_TV_RELEASE.md` và test hồi quy Jest `TvHomeScreen` / `TvBrowserScreen`.
+- **Sửa lỗi CI `CodeQL (java-kotlin)`:** Gỡ bỏ đường dẫn JDK cứng của Windows (`org.gradle.java.home`) khỏi `apps/mobile/android/gradle.properties` để Gradle build sạch trên runner Ubuntu.
+- **Dự án mã nguồn mở GitHub đã tham khảo (Rule 12):** `truefedex/tv-bro` (BSD-3-Clause), `react-native-tvos/react-native-tvos` (MIT), `celzero/rethink-app` (Apache-2.0) — viết mới sạch theo kiến trúc dự án.
+- **Đồng bộ phiên bản `v1.1.0`:** Android (`versionCode 22`, `versionName "1.1.0"`), iOS (`CURRENT_PROJECT_VERSION = 22`, `MARKETING_VERSION = 1.1.0`) và toàn bộ workspace.
+
 ## [1.0.5] - 2026-12-23
 
 ### Added — Chặn Quảng cáo Xuyên App (Android & iOS Parity)

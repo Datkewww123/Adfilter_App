@@ -107,10 +107,9 @@ export function runTvLowRamBenchmark(): TvLowRamBenchmarkReport {
 
   const probeCount = 2000;
   const samplesMs: number[] = [];
+  const perf = (globalThis as { performance?: { now?: () => number } }).performance;
   const startNow = (): number =>
-    typeof performance !== 'undefined' && typeof performance.now === 'function'
-      ? performance.now()
-      : Date.now();
+    typeof perf?.now === 'function' ? perf.now() : Date.now();
 
   for (let i = 0; i < probeCount; i += 1) {
     const candidate =

@@ -21,6 +21,9 @@ import {
 } from '../src/media/appProtectionBridge';
 import { AppProtectionScreen } from '../src/screens/AppProtectionScreen';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
+import { TvBrowserScreen } from '../src/screens/TvBrowserScreen';
+import { TvHomeScreen } from '../src/screens/TvHomeScreen';
+import { resetFallbackTvForTests } from '../src/tv/tvBridge';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
 import { StatsScreen } from '../src/screens/StatsScreen';
@@ -57,6 +60,7 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     resetFallbackIosBlockerForTests();
     resetFallbackBillingForTests();
     resetFallbackAppProtectionForTests();
+    resetFallbackTvForTests();
   });
 
   test('SettingsScreen handles Quad9 DNS, domain/app whitelists add+remove, and keeps telemetry OFF by default', async () => {
@@ -762,6 +766,98 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
 
     await ReactTestRenderer.act(async () => {
       browserTree.unmount();
+    });
+  });
+
+  test('Phase 21 TvHomeScreen navigates via D-Pad, toggles TV DNS Shield, and trims Low-RAM WebView cache', async () => {
+    const onOpenTvBrowser = jest.fn();
+    const onOpenAppProtection = jest.fn();
+    const onExitTvMode = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(
+        <TvHomeScreen
+          language="vi"
+          onOpenTvBrowser={onOpenTvBrowser}
+          onOpenAppProtection={onOpenAppProtection}
+          onExitTvMode={onExitTvMode}
+        />,
+      );
+    });
+
+    // Bật Khiên DNS TV bằng nút OK mặc định
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-dpad-select' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-shield-status-label' }).props.children,
+    ).toBe('Nhấn OK để Tắt');
+
+    // Di chuyển D-Pad sang phải -> open-browser -> bấm OK
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-dpad-right' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-focused-node-label' }).props.children,
+    ).toContain('open-browser');
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-dpad-select' }).props.onPress();
+    });
+    expect(onOpenTvBrowser).toHaveBeenCalledTimes(1);
+
+    // Dọn cache WebView RAM thấp
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-trim-cache-tile' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-memory-status' }).props.children,
+    ).toContain('Đã giải phóng');
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  });
+
+  test('Phase 21 TvBrowserScreen enables KeepAwake for YouTube TV, moves virtual cursor, and protects banking bookmark', async () => {
+    const onBack = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<TvBrowserScreen language="vi" onBack={onBack} />);
+    });
+
+    // Mặc định YouTube TV tự bật KeepAwake
+    expect(
+      tree.root.findByProps({ testID: 'tv-keep-awake-status' }).props.children,
+    ).toBe('Giữ sáng màn hình: BẬT');
+    expect(
+      tree.root.findByProps({ testID: 'tv-browser-badge' }).props.children,
+    ).toBe('YOUTUBE TV DEFUSER');
+
+    // Di chuyển con trỏ ảo bằng phím mũi tên Remote
+    const beforeCoords = tree.root.findByProps({ testID: 'tv-cursor-coords' }).props.children;
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-cursor-right' }).props.onPress();
+      tree.root.findByProps({ testID: 'tv-cursor-down' }).props.onPress();
+    });
+    const afterCoords = tree.root.findByProps({ testID: 'tv-cursor-coords' }).props.children;
+    expect(afterCoords).not.toBe(beforeCoords);
+    expect(afterCoords).toContain('(ON)');
+
+    // Chuyển sang bookmark Vietcombank (Safe) -> tắt KeepAwake & bảo vệ 0 can thiệp
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-bookmark-vcb' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-browser-badge' }).props.children,
+    ).toBe('NGÂN HÀNG / SSO (0 CAN THIỆP)');
+    expect(
+      tree.root.findByProps({ testID: 'tv-keep-awake-status' }).props.children,
+    ).toBe('Giữ sáng màn hình: TẮT');
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
     });
   });
 });

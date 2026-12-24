@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- Nền tối 10-foot UI độ tương phản cao -->
+    <path
+        android:fillColor="#0B1220"
+        android:pathData="M0,0h320v180h-320z" />
+    <!-- Dải nhấn góc nhẹ -->
+    <path
+        android:fillColor="#111C33"
+        android:pathData="M0,0h180l-70,180h-110z" />
+    <!-- Khung viền xanh ngọc -->
+    <path
+        android:fillColor="#10B981"
+        android:fillAlpha="0.16"
+        android:pathData="M24,24h272v132h-272z" />
+    <!-- Khiên bảo vệ AdFilter ở trung tâm -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M160,34 L208,52 L208,96 C208,125 186,143 160,152 C134,143 112,125 112,96 L112,52 Z" />
+    <path
+        android:fillColor="#0B1220"
+        android:pathData="M160,46 L196,60 L196,95 C196,118 179,132 160,140 C141,132 124,118 124,95 L124,60 Z" />
+    <!-- Dấu kiểm DNS sạch màu xanh cyan -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="10"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M142,93 L155,107 L180,78" />
+</vector>

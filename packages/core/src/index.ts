@@ -55,5 +55,8 @@ export * from './beta/betaAiMonitor';
 export * from './release/releaseCandidateGate';
 export * from './release/storeLaunchController';
 export * from './release/smartTvReadiness';
+export * from './tv/tvFocusNavigation';
+export * from './tv/tvLowRamProfile';
+export * from './tv/androidTvStoreAudit';
 export * from './compile/android';
 export * from './compile/ios';

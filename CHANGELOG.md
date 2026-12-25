@@ -2,6 +2,16 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [1.2.5] - 2026-12-25
+
+### Added — YouTube 0s QC Full-Screen (`react-native-webview`), Spotify Real-Time Ad Shield & Bộ lọc DNS Thực chiến (`Phase 22.5`)
+- **Mở rộng bộ lọc DNS thực chiến (`packages/core/filters/`):** Nâng từ 49 miền mẫu lên **343 miền DNS** trên Android (`blocklist.txt`) và 4 gói iOS JSON (`general: 632`, `adnetworks: 38`, `trackers: 40`, `vietnam: 105`), bao phủ Chrome/web quốc tế, báo chí & web truyện Việt Nam, Mobile In-App Ad SDKs và tracker/banner phụ Spotify. Bảo đảm **0% chặn nhầm** `PROTECTED_DOMAINS` và miền phát nhạc lõi Spotify.
+- **Động cơ YouTube 0s QC & SponsorBlock ẩn danh (`webViewInject.ts`, `youtube/sponsorBlock.ts`):** Đệ quy vá `JSON.parse`, `window.fetch` và `ytInitialPlayerResponse` gỡ `adPlacements`/`playerAds`/`adSlots`; ẩn banner *"Mở bằng ứng dụng YouTube"*; thêm **Background Play Guard**; thêm **User-Agent sạch Chrome/Safari Mobile** (loại `; wv` tránh lỗi Google `403 disallowed_useragent`); tích hợp **SponsorBlock hash-prefix SHA-256 4 ký tự** (Opt-in).
+- **Tích hợp `react-native-webview` thật & Nút Khiên nổi 1 chạm (`BrowserScreen.tsx`, `HomeScreen.tsx`, `SettingsScreen.tsx`, `App.tsx`):** Hỗ trợ chế độ **YouTube Sạch Full-Screen** (ẩn thanh URL & tab bar), **Nút Khiên tròn nổi (`🛡️`)** bật/tắt VPN DNS tại chỗ cho Chrome đọc truyện, công tắc Opt-in *"Mở thẳng YouTube Sạch khi khởi động"*, 2 nút hành động nhanh trên `HomeScreen`, và sửa lỗi tràn `viewportHeader`.
+- **Spotify Real-Time Ad Muter (`AdAudioMuteService.kt`):** Đăng ký trực tiếp `MediaSessionManager.OnActiveSessionsChangedListener` + `MediaController.Callback` để tắt tiếng QC Spotify tức thì (miễn trừ Podcast >= 5 phút, watchdog 45s).
+- **Cổng kiểm định CI `pnpm media:check` (15 cổng `verify:all`):** Bổ sung `scripts/run-media-shield-check.ts`, cập nhật `.github/workflows/verify.yml`, `PRIVACY.md` (Mục 11), `docs/YOUTUBE_AND_SPOTIFY_SHIELD.md` và test hồi quy Vitest/Jest.
+- **Đồng bộ phiên bản `v1.2.5`:** Android (`versionCode 24`, `versionName "1.2.5"`), iOS (`CURRENT_PROJECT_VERSION = 24`, `MARKETING_VERSION = 1.2.5`) và toàn bộ workspace.
+
 ## [1.2.0] - 2026-12-25
 
 ### Added — Giai đoạn F: Truyền phát Video sạch QC lên MỌI TV (`Phase 22`)

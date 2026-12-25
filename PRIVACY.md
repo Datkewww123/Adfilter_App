@@ -1,6 +1,6 @@
 # Chính sách Quyền riêng tư — AdFilter Mobile (`PRIVACY.md`)
 
-**Cập nhật lần cuối:** 2026-12-18  
+**Cập nhật lần cuối:** 2026-12-25  
 **Áp dụng cho:** AdFilter Mobile (Android, iOS & Smart TV)
 
 ## 1. Cam kết cốt lõi (Zero Data Collection)
@@ -53,4 +53,8 @@
 ## 10. Chặn quảng cáo xuyên app (iOS `NEPacketTunnelProvider`, Share Extension & Android Audio Ad Muter)
 - **Đường hầm DNS cục bộ iOS (`NEPacketTunnelProvider`):** Tương đương `VpnService` trên Android, extension này chạy 100% cục bộ trên thiết bị, đọc cùng file `blocklist.txt` từ App Group `group.com.adfilter`, bỏ qua hoàn toàn `PROTECTED_DOMAINS` và không chuyển lưu lượng qua máy chủ VPN trung gian.
 - **Share-to-AdFilter (`ACTION_SEND` trên Android / `ShareExtension` & URL Scheme `adfilter://` trên iOS):** Chỉ trích xuất URL `http`/`https` hợp lệ trong RAM thiết bị để mở trực tiếp trong Trình duyệt AdFilter, tự động loại bỏ các scheme nguy hiểm (`javascript:`, `file:`, `data:`) và không lưu trữ hay gửi liên kết chia sẻ ra ngoài.
-- **Tự động tắt tiếng quảng cáo audio tùy chọn trên Android (`NotificationListenerService`):** Mặc định luôn **TẮT (`false`, Opt-in)**. Khi người dùng chủ động bật và cấp quyền, dịch vụ chỉ đọc siêu dữ liệu `MediaSession` tạm thời trên RAM để giảm âm lượng `STREAM_MUSIC` khi phát quảng cáo (Spotify, SoundCloud, Tidal), miễn trừ Podcast dài >= 5 phút, tự động khôi phục âm lượng sau tối đa 45 giây và **tuyệt đối không lưu trữ, không ghi log, không gửi nội dung thông báo ra khỏi thiết bị**. Tính năng này không được bật trên iOS để tuân thủ giới hạn Sandbox của Apple.
+- **Tự động tắt tiếng quảng cáo audio tùy chọn trên Android (`NotificationListenerService` + `MediaSessionManager` real-time):** Mặc định luôn **TẮT (`false`, Opt-in)**. Khi người dùng chủ động bật và cấp quyền, dịch vụ chỉ đọc siêu dữ liệu `MediaSession` tạm thời trên RAM qua `OnActiveSessionsChangedListener` và `MediaController.Callback` để giảm âm lượng `STREAM_MUSIC` ngay khi phát quảng cáo (Spotify, SoundCloud, Tidal), miễn trừ Podcast dài >= 5 phút, tự động khôi phục âm lượng sau tối đa 45 giây và **tuyệt đối không lưu trữ, không ghi log, không gửi nội dung thông báo ra khỏi thiết bị**. Tính năng này không được bật trên iOS để tuân thủ giới hạn Sandbox của Apple.
+
+## 11. Trình duyệt WebView tích hợp, Cookie đăng nhập & SponsorBlock ẩn danh (Phase 22.5)
+- **Cookie & phiên đăng nhập WebView cục bộ:** Khi người dùng tự đăng nhập tài khoản Google/YouTube trong Trình duyệt bảo vệ của AdFilter, cookie chỉ lưu cục bộ trong sandbox WebView của chính thiết bị để đồng bộ lịch sử/kênh đăng ký trực tiếp với Google. AdFilter **không bao giờ đọc, sao chép hay gửi cookie/mật khẩu** ra ngoài. Miền `accounts.google.com` luôn nằm trong `PROTECTED_DOMAINS` (0 can thiệp JS/CSS).
+- **SponsorBlock ẩn danh (Opt-in, mặc định TẮT):** Khi người dùng chủ động bật **SponsorBlock**, ứng dụng chỉ gửi **4 ký tự hex đầu tiên của mã băm `SHA-256(videoId)`** tới `sponsor.ajay.app` để lấy danh sách mốc thời gian tài trợ; nhờ giao thức hash-prefix, máy chủ không biết chính xác video người dùng đang xem.

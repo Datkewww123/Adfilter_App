@@ -21,6 +21,11 @@ import {
 } from '../src/media/appProtectionBridge';
 import { AppProtectionScreen } from '../src/screens/AppProtectionScreen';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
+import { CastRemoteScreen } from '../src/screens/CastRemoteScreen';
+import { resetFallbackCastForTests } from '../src/cast/castBridge';
+import { TvBrowserScreen } from '../src/screens/TvBrowserScreen';
+import { TvHomeScreen } from '../src/screens/TvHomeScreen';
+import { resetFallbackTvForTests } from '../src/tv/tvBridge';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
 import { StatsScreen } from '../src/screens/StatsScreen';
@@ -57,6 +62,8 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     resetFallbackIosBlockerForTests();
     resetFallbackBillingForTests();
     resetFallbackAppProtectionForTests();
+    resetFallbackTvForTests();
+    resetFallbackCastForTests();
   });
 
   test('SettingsScreen handles Quad9 DNS, domain/app whitelists add+remove, and keeps telemetry OFF by default', async () => {
@@ -759,6 +766,192 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     expect(
       browserTree.root.findByProps({ testID: 'browser-protection-badge' }).props.children,
     ).toBe('YOUTUBE DEFUSER + COSMETIC');
+
+    await ReactTestRenderer.act(async () => {
+      browserTree.unmount();
+    });
+  });
+
+  test('Phase 21 TvHomeScreen navigates via D-Pad, toggles TV DNS Shield, and trims Low-RAM WebView cache', async () => {
+    const onOpenTvBrowser = jest.fn();
+    const onOpenAppProtection = jest.fn();
+    const onExitTvMode = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(
+        <TvHomeScreen
+          language="vi"
+          onOpenTvBrowser={onOpenTvBrowser}
+          onOpenAppProtection={onOpenAppProtection}
+          onExitTvMode={onExitTvMode}
+        />,
+      );
+    });
+
+    // Bật Khiên DNS TV bằng nút OK mặc định
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-dpad-select' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-shield-status-label' }).props.children,
+    ).toBe('Nhấn OK để Tắt');
+
+    // Di chuyển D-Pad sang phải -> open-browser -> bấm OK
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-dpad-right' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-focused-node-label' }).props.children,
+    ).toContain('open-browser');
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-dpad-select' }).props.onPress();
+    });
+    expect(onOpenTvBrowser).toHaveBeenCalledTimes(1);
+
+    // Dọn cache WebView RAM thấp
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-trim-cache-tile' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-memory-status' }).props.children,
+    ).toContain('Đã giải phóng');
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  });
+
+  test('Phase 21 TvBrowserScreen enables KeepAwake for YouTube TV, moves virtual cursor, and protects banking bookmark', async () => {
+    const onBack = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<TvBrowserScreen language="vi" onBack={onBack} />);
+    });
+
+    // Mặc định YouTube TV tự bật KeepAwake
+    expect(
+      tree.root.findByProps({ testID: 'tv-keep-awake-status' }).props.children,
+    ).toBe('Giữ sáng màn hình: BẬT');
+    expect(
+      tree.root.findByProps({ testID: 'tv-browser-badge' }).props.children,
+    ).toBe('YOUTUBE TV DEFUSER');
+
+    // Di chuyển con trỏ ảo bằng phím mũi tên Remote
+    const beforeCoords = tree.root.findByProps({ testID: 'tv-cursor-coords' }).props.children;
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-cursor-right' }).props.onPress();
+      tree.root.findByProps({ testID: 'tv-cursor-down' }).props.onPress();
+    });
+    const afterCoords = tree.root.findByProps({ testID: 'tv-cursor-coords' }).props.children;
+    expect(afterCoords).not.toBe(beforeCoords);
+    expect(afterCoords).toContain('(ON)');
+
+    // Chuyển sang bookmark Vietcombank (Safe) -> tắt KeepAwake & bảo vệ 0 can thiệp
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'tv-bookmark-vcb' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'tv-browser-badge' }).props.children,
+    ).toBe('NGÂN HÀNG / SSO (0 CAN THIỆP)');
+    expect(
+      tree.root.findByProps({ testID: 'tv-keep-awake-status' }).props.children,
+    ).toBe('Giữ sáng màn hình: TẮT');
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+  });
+
+  test('Phase 22 CastRemoteScreen gates Free tier, unlocks Sandbox Pro, casts cleanly, controls playback/subtitles & auto-advances; BrowserScreen hides Cast on banking', async () => {
+    const onBack = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(
+        <CastRemoteScreen language="vi" onBack={onBack} />,
+      );
+    });
+
+    // 1. Gói Free bị chặn đúng quyền smart_tv_cast_clean
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'cast-device-chromecast' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'cast-feedback-text' }).props.children,
+    ).toContain('AdFilter Pro');
+
+    // 2. Mở khóa Sandbox Pro -> kết nối DLNA LAN (hiện cảnh báo HLS nếu TV cũ) & Chromecast
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'cast-unlock-demo-pro' }).props.onPress();
+    });
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'cast-device-dlna' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'cast-compat-warning' }).props.children,
+    ).toContain('HLS (.m3u8)');
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'cast-device-chromecast' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'cast-playback-status' }).props.children,
+    ).toContain('PLAYING');
+
+    // 3. Tua +15s, chỉnh âm lượng, bật phụ đề Tiếng Việt & mô phỏng hết tập tự chuyển tập 2
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'cast-seek-forward' }).props.onPress();
+      tree.root.findByProps({ testID: 'cast-vol-up' }).props.onPress();
+      tree.root.findByProps({ testID: 'cast-sub-vi' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'cast-position-text' }).props.children,
+    ).toContain('15s /');
+    expect(
+      tree.root.findByProps({ testID: 'cast-volume-text' }).props.children,
+    ).toContain('80%');
+    expect(
+      tree.root.findByProps({ testID: 'cast-subtitle-status' }).props.children,
+    ).toContain('vi');
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'cast-simulate-end' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'cast-current-track' }).props.children,
+    ).toContain('Tập 2');
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'cast-disconnect-button' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'cast-playback-status' }).props.children,
+    ).toContain('Chưa kết nối TV');
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
+    });
+
+    // 4. BrowserScreen hiển thị nút Cast trên YouTube và ẩn hoàn toàn trên Vietcombank (Safe)
+    const onCast = jest.fn();
+    let browserTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      browserTree = ReactTestRenderer.create(
+        <BrowserScreen onCastCurrentPage={onCast} />,
+      );
+    });
+    expect(
+      browserTree.root.findAllByProps({ testID: 'browser-cast-button' }).length,
+    ).toBeGreaterThan(0);
+
+    await ReactTestRenderer.act(async () => {
+      browserTree.root.findByProps({ testID: 'bookmark-Vietcombank (Safe)' }).props.onPress();
+    });
+    expect(
+      browserTree.root.findAllByProps({ testID: 'browser-cast-button' }),
+    ).toHaveLength(0);
 
     await ReactTestRenderer.act(async () => {
       browserTree.unmount();

@@ -13,6 +13,9 @@ export interface MockWebViewProps extends ViewProps {
   allowsInlineMediaPlayback?: boolean;
   allowsPictureInPictureMediaPlayback?: boolean;
   mediaPlaybackRequiresUserAction?: boolean;
+  androidLayerType?: 'none' | 'software' | 'hardware';
+  cacheEnabled?: boolean;
+  nestedScrollEnabled?: boolean;
   onShouldStartLoadWithRequest?: (event: { url: string }) => boolean;
   onMessage?: (event: { nativeEvent: { data: string } }) => void;
   onNavigationStateChange?: (event: { url: string; title?: string }) => void;

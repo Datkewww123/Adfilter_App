@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Dimensions,
@@ -18,7 +18,6 @@ import { type AppLanguage, getStrings } from '../i18n';
 import {
   type BrowserPageProtectionPlan,
   CLEAN_MOBILE_USER_AGENTS,
-  type VpnSnapshot,
   addCustomCosmeticRule,
   buildSponsorBlockPrivacyUrl,
   extractYouTubeVideoId,
@@ -89,6 +88,13 @@ export function BrowserScreen({
 
   const [urlInput, setUrlInput] = useState(startUrl);
   const [activeUrl, setActiveUrl] = useState(startUrl);
+  const [webViewSourceUri, setWebViewSourceUri] = useState(() =>
+    /^https?:\/\//i.test(startUrl) ? startUrl : `https://${startUrl}`,
+  );
+  const currentNavUrlRef = useRef<string>(startUrl);
+  const [sponsorVideoId, setSponsorVideoId] = useState<string | null>(() =>
+    extractYouTubeVideoId(startUrl),
+  );
   const [pickerEnabled, setPickerEnabled] = useState(false);
   const [customSelectorInput, setCustomSelectorInput] = useState('');
   const [customRules, setCustomRules] = useState<string[]>([]);
@@ -156,14 +162,7 @@ export function BrowserScreen({
       },
     }),
   ).current;
-  const [vpnSnapshot, setVpnSnapshot] = useState<VpnSnapshot>({
-    status: 'DISCONNECTED',
-    blockedCount: 0,
-    allowedCount: 0,
-    loadedRulesCount: 0,
-    lastBlockedDomain: null,
-    errorMessage: null,
-  });
+  const [isVpnConnected, setIsVpnConnected] = useState(false);
 
   const [plan, setPlan] = useState<BrowserPageProtectionPlan>(() =>
     inspectBrowserPageProtection(
@@ -180,8 +179,12 @@ export function BrowserScreen({
   useEffect(() => {
     const cleaned = initialUrl?.trim();
     if (!cleaned) return;
-    setUrlInput(cleaned);
-    setActiveUrl(cleaned);
+    const normalized = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+    currentNavUrlRef.current = normalized;
+    setUrlInput(normalized);
+    setActiveUrl(normalized);
+    setWebViewSourceUri(normalized);
+    setSponsorVideoId(extractYouTubeVideoId(normalized));
   }, [initialUrl]);
 
   const refreshPlan = useCallback(
@@ -223,11 +226,17 @@ export function BrowserScreen({
     });
     void getVpnSnapshot()
       .then((snap) => {
-        if (active) setVpnSnapshot(snap);
+        if (active) {
+          const nextConnected = snap.status === 'CONNECTED';
+          setIsVpnConnected((prev) => (prev === nextConnected ? prev : nextConnected));
+        }
       })
       .catch(() => {});
     const unsub = subscribeVpnSnapshot((snap) => {
-      if (active) setVpnSnapshot(snap);
+      if (active) {
+        const nextConnected = snap.status === 'CONNECTED';
+        setIsVpnConnected((prev) => (prev === nextConnected ? prev : nextConnected));
+      }
     });
     return () => {
       active = false;
@@ -241,17 +250,15 @@ export function BrowserScreen({
 
   // SponsorBlock ẩn danh (chỉ gửi 4 ký tự đầu SHA-256) khi người dùng bật Opt-in
   useEffect(() => {
-    if (!sponsorBlockEnabled) return;
-    const videoId = extractYouTubeVideoId(activeUrl);
-    if (!videoId) return;
+    if (!sponsorBlockEnabled || !sponsorVideoId) return;
     let cancelled = false;
 
     const loadSegments = async (): Promise<void> => {
       try {
-        const res = await fetch(buildSponsorBlockPrivacyUrl(videoId));
+        const res = await fetch(buildSponsorBlockPrivacyUrl(sponsorVideoId));
         if (!res.ok || cancelled) return;
         const payload: unknown = await res.json();
-        const segments = parseSponsorBlockResponse(videoId, payload);
+        const segments = parseSponsorBlockResponse(sponsorVideoId, payload);
         if (!cancelled && segments.length > 0) {
           webViewRef.current?.injectJavaScript(
             `window.__ADFILTER_SET_SPONSOR_SEGMENTS__ && window.__ADFILTER_SET_SPONSOR_SEGMENTS__(${JSON.stringify(segments)}); true;`,
@@ -266,15 +273,13 @@ export function BrowserScreen({
     return () => {
       cancelled = true;
     };
-  }, [activeUrl, sponsorBlockEnabled]);
+  }, [sponsorVideoId, sponsorBlockEnabled]);
 
   const handleToggleVpnInline = async (): Promise<void> => {
     try {
-      const next =
-        vpnSnapshot.status === 'CONNECTED'
-          ? await stopVpnShield()
-          : await startVpnShield();
-      setVpnSnapshot(next);
+      const next = isVpnConnected ? await stopVpnShield() : await startVpnShield();
+      const nextConnected = next.status === 'CONNECTED';
+      setIsVpnConnected((prev) => (prev === nextConnected ? prev : nextConnected));
     } catch {
       // Giữ nguyên trạng thái hiện tại nếu người dùng hủy cấp quyền VPN
     }
@@ -305,6 +310,9 @@ export function BrowserScreen({
     const trimmed = urlInput.trim();
     if (!trimmed) return;
     const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    currentNavUrlRef.current = normalized;
+    setSponsorVideoId(extractYouTubeVideoId(normalized));
+    setWebViewSourceUri(normalized);
     if (normalized === activeUrl) {
       refreshPlan(normalized, pickerEnabled);
     } else {
@@ -314,6 +322,9 @@ export function BrowserScreen({
   };
 
   const handleSelectBookmark = (bookmarkUrl: string): void => {
+    currentNavUrlRef.current = bookmarkUrl;
+    setSponsorVideoId(extractYouTubeVideoId(bookmarkUrl));
+    setWebViewSourceUri(bookmarkUrl);
     setUrlInput(bookmarkUrl);
     if (bookmarkUrl === activeUrl) {
       refreshPlan(bookmarkUrl, pickerEnabled);
@@ -353,7 +364,26 @@ export function BrowserScreen({
 
   const cleanUserAgent =
     Platform.OS === 'ios' ? CLEAN_MOBILE_USER_AGENTS.ios : CLEAN_MOBILE_USER_AGENTS.android;
-  const isVpnConnected = vpnSnapshot.status === 'CONNECTED';
+  const webViewSource = useMemo(() => ({ uri: webViewSourceUri }), [webViewSourceUri]);
+
+  const handleShouldStartRequest = useCallback(
+    (req: { url: string }) => {
+      const decision = shouldInterceptWebViewRequest(
+        req.url,
+        plan.host,
+        whitelistedDomains,
+      );
+      return !decision.shouldBlock;
+    },
+    [plan.host, whitelistedDomains],
+  );
+
+  const handleNavStateChange = useCallback((nav: { url?: string }) => {
+    if (!nav.url) return;
+    currentNavUrlRef.current = nav.url;
+    const nextVideoId = extractYouTubeVideoId(nav.url);
+    setSponsorVideoId((prev) => (prev === nextVideoId ? prev : nextVideoId));
+  }, []);
 
   if (fullScreenMode) {
     return (
@@ -361,7 +391,7 @@ export function BrowserScreen({
         <WebView
           ref={webViewRef}
           testID="youtube-fullscreen-webview"
-          source={{ uri: plan.url }}
+          source={webViewSource}
           userAgent={cleanUserAgent}
           javaScriptEnabled
           domStorageEnabled
@@ -370,22 +400,12 @@ export function BrowserScreen({
           allowsInlineMediaPlayback
           allowsPictureInPictureMediaPlayback
           mediaPlaybackRequiresUserAction={false}
+          androidLayerType="hardware"
+          cacheEnabled
           injectedJavaScriptBeforeContentLoaded={plan.injectedScript}
-          onShouldStartLoadWithRequest={(req: { url: string }) => {
-            const decision = shouldInterceptWebViewRequest(
-              req.url,
-              plan.host,
-              whitelistedDomains,
-            );
-            return !decision.shouldBlock;
-          }}
+          onShouldStartLoadWithRequest={handleShouldStartRequest}
           onMessage={handleWebViewMessage}
-          onNavigationStateChange={(nav: { url?: string }) => {
-            if (nav.url && nav.url !== activeUrl) {
-              setActiveUrl(nav.url);
-              setUrlInput(nav.url);
-            }
-          }}
+          onNavigationStateChange={handleNavStateChange}
           style={[styles.fullScreenWebView, { marginTop: topInset }]}
         />
 
@@ -496,7 +516,7 @@ export function BrowserScreen({
                 accessibilityRole="button"
                 onPress={() => {
                   setFloatingMenuOpen(false);
-                  onCastCurrentPage(activeUrl, plan.host);
+                  onCastCurrentPage(currentNavUrlRef.current || activeUrl, plan.host);
                 }}
                 style={styles.floatingSecondaryBtn}>
                 <Text style={styles.floatingSecondaryText}>
@@ -632,7 +652,7 @@ export function BrowserScreen({
           <WebView
             ref={webViewRef}
             testID="browser-live-webview"
-            source={{ uri: plan.url }}
+            source={webViewSource}
             userAgent={cleanUserAgent}
             javaScriptEnabled
             domStorageEnabled
@@ -641,15 +661,11 @@ export function BrowserScreen({
             allowsInlineMediaPlayback
             allowsPictureInPictureMediaPlayback
             mediaPlaybackRequiresUserAction={false}
+            androidLayerType="hardware"
+            cacheEnabled
+            nestedScrollEnabled
             injectedJavaScriptBeforeContentLoaded={plan.injectedScript}
-            onShouldStartLoadWithRequest={(req: { url: string }) => {
-              const decision = shouldInterceptWebViewRequest(
-                req.url,
-                plan.host,
-                whitelistedDomains,
-              );
-              return !decision.shouldBlock;
-            }}
+            onShouldStartLoadWithRequest={handleShouldStartRequest}
             onMessage={handleWebViewMessage}
             style={styles.embeddedWebView}
           />

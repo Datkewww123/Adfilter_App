@@ -129,6 +129,7 @@ class AdVpnService : VpnService() {
           .addAddress(TUN_CLIENT_IPV4, 32)
           .addDnsServer(VIRTUAL_DNS_IPV4)
           .addRoute(VIRTUAL_DNS_IPV4, 32)
+          .setBlocking(true)
 
       val excludedPackages = HashSet<String>(prefs.whitelistedApps)
       excludedPackages.add(packageName)
@@ -185,7 +186,11 @@ class AdVpnService : VpnService() {
         FileOutputStream(pfd.fileDescriptor).use { output ->
           while (running && !Thread.currentThread().isInterrupted) {
             val length = input.read(inBuffer)
-            if (length <= 0) {
+            if (length < 0) {
+              break
+            }
+            if (length == 0) {
+              Thread.sleep(10)
               continue
             }
 
@@ -201,6 +206,8 @@ class AdVpnService : VpnService() {
       }
     } catch (_: IOException) {
       // Đóng luồng bình thường khi người dùng bấm Tắt VPN
+    } catch (_: InterruptedException) {
+      Thread.currentThread().interrupt()
     }
   }
 
@@ -331,14 +338,14 @@ class AdVpnService : VpnService() {
 
   private fun stopTunnel() {
     running = false
-    dnsExecutor?.shutdownNow()
-    dnsExecutor = null
-    workerThread?.interrupt()
-    workerThread = null
     try {
       vpnInterface?.close()
     } catch (_: IOException) {}
     vpnInterface = null
+    dnsExecutor?.shutdownNow()
+    dnsExecutor = null
+    workerThread?.interrupt()
+    workerThread = null
 
     try {
       stopForeground(STOP_FOREGROUND_REMOVE)

@@ -144,6 +144,7 @@ interface NativeAdVpnSpec {
   clearStats(): Promise<VpnSnapshot>;
   getPreferences(): Promise<ShieldPreferences>;
   setUpstreamDns(provider: string): Promise<ShieldPreferences>;
+  setLaunchIntoYoutubeMode?(enabled: boolean): Promise<ShieldPreferences>;
   setFilterToggles(
     globalEnabled: boolean,
     vietnamEnabled: boolean,
@@ -599,6 +600,28 @@ export async function updateYoutubeMediaPreferences(partial: {
   sponsorBlockEnabled?: boolean;
   backgroundPlayEnabled?: boolean;
 }): Promise<ShieldPreferences> {
+  if (
+    Platform.OS === 'android' &&
+    partial.launchIntoYoutubeMode !== undefined &&
+    nativeAdVpn?.setLaunchIntoYoutubeMode
+  ) {
+    try {
+      const updated = await nativeAdVpn.setLaunchIntoYoutubeMode(partial.launchIntoYoutubeMode);
+      fallbackPrefs = {
+        ...fallbackPrefs,
+        ...updated,
+        ...(partial.sponsorBlockEnabled !== undefined
+          ? { sponsorBlockEnabled: partial.sponsorBlockEnabled }
+          : {}),
+        ...(partial.backgroundPlayEnabled !== undefined
+          ? { backgroundPlayEnabled: partial.backgroundPlayEnabled }
+          : {}),
+      };
+      return getShieldPreferences();
+    } catch {
+      // Fallback sang state cục bộ nếu bridge chưa sẵn sàng
+    }
+  }
   fallbackPrefs = {
     ...fallbackPrefs,
     ...(partial.launchIntoYoutubeMode !== undefined

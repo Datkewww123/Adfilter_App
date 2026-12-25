@@ -109,7 +109,7 @@ describe('Phase 22.5 YouTube 0s QC WebView Pro, SponsorBlock & Expanded DNS Bloc
     expect(CLEAN_MOBILE_USER_AGENTS.android).toContain('Chrome/');
     expect(CLEAN_MOBILE_USER_AGENTS.ios).toContain('Safari/');
 
-    expect(DEFAULT_SHIELD_PREFERENCES.launchIntoYoutubeMode).toBe(false);
+    expect(DEFAULT_SHIELD_PREFERENCES.launchIntoYoutubeMode).toBe(true);
     expect(DEFAULT_SHIELD_PREFERENCES.sponsorBlockEnabled).toBe(false);
     expect(DEFAULT_SHIELD_PREFERENCES.backgroundPlayEnabled).toBe(true);
 

@@ -554,7 +554,7 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
       homeTree = ReactTestRenderer.create(<HomeScreen language="en" />);
       statsTree = ReactTestRenderer.create(<StatsScreen language="en" />);
       browserTree = ReactTestRenderer.create(<BrowserScreen language="en" />);
-      appTree = ReactTestRenderer.create(<App />);
+      appTree = ReactTestRenderer.create(<App initialShowOnboarding />);
     });
 
     expect(homeTree.root.findByProps({ testID: 'vpn-status-text' }).props.children).toBe(
@@ -633,7 +633,7 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
     await ReactTestRenderer.act(async () => {
-      tree = ReactTestRenderer.create(<App />);
+      tree = ReactTestRenderer.create(<App initialShowOnboarding />);
     });
 
     expect(tree.root.findByProps({ testID: 'onboarding-beta-badge' }).props.children).toBe(
@@ -1068,13 +1068,27 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     const launchSwitch = settingsTree.root.findByProps({
       testID: 'switch-launch-youtube-mode',
     });
-    expect(launchSwitch.props.value).toBe(false);
+    expect(launchSwitch.props.value).toBe(true);
     await ReactTestRenderer.act(async () => {
-      launchSwitch.props.onValueChange(true);
+      launchSwitch.props.onValueChange(false);
     });
-    expect((await getShieldPreferences()).launchIntoYoutubeMode).toBe(true);
+    expect((await getShieldPreferences()).launchIntoYoutubeMode).toBe(false);
     await ReactTestRenderer.act(async () => {
       settingsTree.unmount();
+    });
+
+    // 4. Mở <App /> mặc định -> nhảy thẳng vào YouTube Sạch Full-Screen & tự bật Khiên DNS
+    resetFallbackVpnForTests();
+    let instantAppTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      instantAppTree = ReactTestRenderer.create(<App />);
+    });
+    expect(
+      instantAppTree.root.findByProps({ testID: 'youtube-fullscreen-webview' }),
+    ).toBeDefined();
+    expect((await getVpnSnapshot()).status).toBe('CONNECTED');
+    await ReactTestRenderer.act(async () => {
+      instantAppTree.unmount();
     });
   });
 });

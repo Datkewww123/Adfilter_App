@@ -20,7 +20,9 @@ import { isRunningOnTvHardware } from './src/tv/tvBridge';
 import {
   type ProtectionLevel,
   getShieldPreferences,
+  getVpnSnapshot,
   markOnboardingCompleted,
+  startVpnShield,
   updateAppLanguage,
   updateProtectionMode,
   updateTelemetryOptIn,
@@ -28,19 +30,25 @@ import {
 
 type TabKey = 'shield' | 'browser' | 'stats' | 'settings';
 
-function App(): React.JSX.Element {
+export interface AppProps {
+  initialShowOnboarding?: boolean;
+}
+
+function App({ initialShowOnboarding = false }: AppProps): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<TabKey>('shield');
   const [language, setLanguage] = useState<AppLanguage>('vi');
   const [telemetryOptIn, setTelemetryOptIn] = useState<boolean>(false);
   const [protectionLevel, setProtectionLevel] = useState<ProtectionLevel>('basic');
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(true);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(initialShowOnboarding);
   const [showIosBlocker, setShowIosBlocker] = useState<boolean>(false);
   const [showSubscription, setShowSubscription] = useState<boolean>(false);
   const [showAppProtection, setShowAppProtection] = useState<boolean>(false);
   const [showTvMode, setShowTvMode] = useState<boolean>(() => isRunningOnTvHardware());
   const [showTvBrowser, setShowTvBrowser] = useState<boolean>(false);
   const [showCastRemote, setShowCastRemote] = useState<boolean>(false);
-  const [showYoutubeFullScreen, setShowYoutubeFullScreen] = useState<boolean>(false);
+  const [showYoutubeFullScreen, setShowYoutubeFullScreen] = useState<boolean>(
+    !initialShowOnboarding && !isRunningOnTvHardware(),
+  );
   const [castTarget, setCastTarget] = useState<{ url: string; title: string } | null>(null);
   const [sharedBrowserUrl, setSharedBrowserUrl] = useState<string | undefined>(undefined);
 
@@ -98,15 +106,33 @@ function App(): React.JSX.Element {
       }
       if (prefs.onboardingCompleted) {
         setShowOnboarding(false);
-        if (prefs.launchIntoYoutubeMode) {
-          setShowYoutubeFullScreen(true);
-        }
+      }
+      if (prefs.launchIntoYoutubeMode === false) {
+        setShowYoutubeFullScreen(false);
       }
     });
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (initialShowOnboarding) return;
+    let active = true;
+    void getVpnSnapshot()
+      .then((snap) => {
+        if (active && snap.status === 'DISCONNECTED') {
+          return startVpnShield();
+        }
+        return undefined;
+      })
+      .catch(() => {
+        // Bỏ qua an toàn nếu người dùng chưa cấp quyền VPN hệ thống
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialShowOnboarding]);
 
   const handleLanguageChange = (nextLang: AppLanguage): void => {
     setLanguage(nextLang);

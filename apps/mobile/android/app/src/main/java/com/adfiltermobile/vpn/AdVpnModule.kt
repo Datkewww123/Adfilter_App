@@ -96,6 +96,12 @@ class AdVpnModule(reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun setLaunchIntoYoutubeMode(enabled: Boolean, promise: Promise) {
+    val prefs = VpnPreferencesStore.setLaunchIntoYoutubeMode(reactApplicationContext, enabled)
+    promise.resolve(prefs.toWritableMap())
+  }
+
+  @ReactMethod
   fun setFilterToggles(
     globalEnabled: Boolean,
     vietnamEnabled: Boolean,

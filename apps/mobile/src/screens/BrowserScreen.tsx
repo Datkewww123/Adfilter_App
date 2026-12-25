@@ -334,7 +334,6 @@ export function BrowserScreen({
           onPress={() => setFloatingMenuOpen((prev) => !prev)}
           style={[
             styles.floatingPill,
-            { top: topInset + 10 },
             isVpnConnected ? styles.floatingPillOn : styles.floatingPillOff,
           ]}>
           <Text style={styles.floatingPillText}>🛡️</Text>
@@ -343,7 +342,7 @@ export function BrowserScreen({
         {floatingMenuOpen ? (
           <View
             testID="floating-shield-menu"
-            style={[styles.floatingMenu, { top: topInset + 62 }]}>
+            style={styles.floatingMenu}>
             <Text style={styles.floatingMenuTitle}>
               {isEn ? 'AdFilter Quick Control' : 'Điều khiển nhanh AdFilter'}
             </Text>
@@ -732,6 +731,7 @@ const styles = StyleSheet.create({
   },
   floatingPill: {
     position: 'absolute',
+    bottom: 72,
     right: 12,
     width: 44,
     height: 44,
@@ -754,6 +754,7 @@ const styles = StyleSheet.create({
   },
   floatingMenu: {
     position: 'absolute',
+    bottom: 124,
     right: 12,
     width: 280,
     backgroundColor: 'rgba(15, 23, 42, 0.96)',

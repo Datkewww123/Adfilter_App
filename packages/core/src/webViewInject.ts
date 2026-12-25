@@ -20,18 +20,22 @@ export const CLEAN_MOBILE_USER_AGENTS = {
     'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
 } as const;
 
-const YOUTUBE_MOBILE_HIDE_CSS = [
-  'ytm-promoted-sparkles-web-renderer',
-  'ytm-promoted-video-renderer',
-  'ytm-companion-ad-renderer',
-  'ytm-ad-slot-renderer',
-  'ytm-statement-banner-renderer',
-  'ytm-mealbar-promo-renderer',
-  '.ad-showing .video-ads',
-  '.ytp-ad-overlay-container',
-  '.ytp-ad-module',
-  '.mobile-topbar-header-endpoint[href*="open_app"]',
-].join(', ') + ' { display: none !important; }';
+const YOUTUBE_MOBILE_HIDE_CSS =
+  [
+    'ytm-promoted-sparkles-web-renderer',
+    'ytm-promoted-video-renderer',
+    'ytm-companion-ad-renderer',
+    'ytm-ad-slot-renderer',
+    'ytm-statement-banner-renderer',
+    'ytm-mealbar-promo-renderer',
+    'ytm-app-promo-banner-renderer',
+    '.ad-showing .video-ads',
+    '.ytp-ad-overlay-container',
+    '.ytp-ad-module',
+    '.mobile-topbar-header-endpoint[href*="open_app"]',
+  ].join(', ') +
+  ' { display: none !important; }\n' +
+  'ytm-video-with-context-renderer ytm-thumbnail-cover, ytm-media-item .media-item-thumbnail-container { border-radius: 14px !important; overflow: hidden !important; }';
 
 const DEFAULT_AD_DOMAINS = [
   'doubleclick.net',

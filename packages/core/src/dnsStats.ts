@@ -60,7 +60,7 @@ export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
   protectionLevel: 'basic',
   customThreatCategories: ['ads', 'trackers'],
   customFilterLines: [],
-  launchIntoYoutubeMode: false,
+  launchIntoYoutubeMode: true,
   sponsorBlockEnabled: false,
   backgroundPlayEnabled: true,
 };

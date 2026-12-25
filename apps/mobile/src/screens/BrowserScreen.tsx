@@ -1,5 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Animated,
+  Dimensions,
+  PanResponder,
   Platform,
   Pressable,
   ScrollView,
@@ -49,6 +52,10 @@ const SAMPLE_SUB_REQUESTS: Record<string, string[]> = {
   ],
 };
 
+const PILL_SIZE = 46;
+const EDGE_MARGIN = 10;
+const BOTTOM_SAFE_OFFSET = 88;
+
 const QUICK_BOOKMARKS = [
   { label: 'YouTube Mobile', url: 'https://m.youtube.com' },
   { label: 'VnExpress', url: 'https://vnexpress.net' },
@@ -92,6 +99,63 @@ export function BrowserScreen({
   const [sponsorBlockEnabled, setSponsorBlockEnabled] = useState(false);
   const [sponsorSkippedCount, setSponsorSkippedCount] = useState(0);
   const [floatingMenuOpen, setFloatingMenuOpen] = useState(false);
+  const [pillSide, setPillSide] = useState<'left' | 'right'>('right');
+  const initialWindow = Dimensions.get('window');
+  const defaultPillX = Math.max(EDGE_MARGIN, initialWindow.width - PILL_SIZE - EDGE_MARGIN);
+  const defaultPillY = Math.max(
+    topInset + 12,
+    initialWindow.height - BOTTOM_SAFE_OFFSET - PILL_SIZE,
+  );
+  const pillCoordsRef = useRef<{ x: number; y: number }>({
+    x: defaultPillX,
+    y: defaultPillY,
+  });
+  const pillPos = useRef(new Animated.ValueXY({ x: defaultPillX, y: defaultPillY })).current;
+
+  const snapPillToEdge = useCallback(
+    (dx: number, dy: number) => {
+      pillPos.flattenOffset();
+      const win = Dimensions.get('window');
+      const rawX = pillCoordsRef.current.x + dx;
+      const rawY = pillCoordsRef.current.y + dy;
+      const minY = topInset + 12;
+      const maxY = Math.max(minY, win.height - BOTTOM_SAFE_OFFSET - PILL_SIZE);
+      const clampedY = Math.min(Math.max(rawY, minY), maxY);
+      const goLeft = rawX + PILL_SIZE / 2 < win.width / 2;
+      const snapX = goLeft ? EDGE_MARGIN : Math.max(EDGE_MARGIN, win.width - PILL_SIZE - EDGE_MARGIN);
+
+      setPillSide(goLeft ? 'left' : 'right');
+      pillCoordsRef.current = { x: snapX, y: clampedY };
+      Animated.spring(pillPos, {
+        toValue: { x: snapX, y: clampedY },
+        useNativeDriver: false,
+        bounciness: 6,
+        speed: 16,
+      }).start();
+    },
+    [pillPos, topInset],
+  );
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => false,
+      onMoveShouldSetPanResponder: (_, g) => Math.hypot(g.dx, g.dy) > 6,
+      onPanResponderGrant: () => {
+        setFloatingMenuOpen(false);
+        pillPos.setOffset({ x: pillCoordsRef.current.x, y: pillCoordsRef.current.y });
+        pillPos.setValue({ x: 0, y: 0 });
+      },
+      onPanResponderMove: (_, g) => {
+        pillPos.setValue({ x: g.dx, y: g.dy });
+      },
+      onPanResponderRelease: (_, g) => {
+        snapPillToEdge(g.dx, g.dy);
+      },
+      onPanResponderTerminate: (_, g) => {
+        snapPillToEdge(g.dx, g.dy);
+      },
+    }),
+  ).current;
   const [vpnSnapshot, setVpnSnapshot] = useState<VpnSnapshot>({
     status: 'DISCONNECTED',
     blockedCount: 0,
@@ -325,24 +389,37 @@ export function BrowserScreen({
           style={[styles.fullScreenWebView, { marginTop: topInset }]}
         />
 
-        <Pressable
-          testID="floating-shield-pill"
-          accessibilityRole="button"
-          accessibilityLabel={
-            isEn ? 'Open AdFilter quick shield menu' : 'Mở menu nhanh Khiên AdFilter'
-          }
-          onPress={() => setFloatingMenuOpen((prev) => !prev)}
+        <Animated.View
+          {...panResponder.panHandlers}
           style={[
-            styles.floatingPill,
-            isVpnConnected ? styles.floatingPillOn : styles.floatingPillOff,
+            styles.floatingPillWrap,
+            {
+              opacity: floatingMenuOpen ? 1 : 0.78,
+              transform: pillPos.getTranslateTransform(),
+            },
           ]}>
-          <Text style={styles.floatingPillText}>🛡️</Text>
-        </Pressable>
+          <Pressable
+            testID="floating-shield-pill"
+            accessibilityRole="button"
+            accessibilityLabel={
+              isEn ? 'Open AdFilter quick shield menu' : 'Mở menu nhanh Khiên AdFilter'
+            }
+            onPress={() => setFloatingMenuOpen((prev) => !prev)}
+            style={[
+              styles.floatingPill,
+              isVpnConnected ? styles.floatingPillOn : styles.floatingPillOff,
+            ]}>
+            <Text style={styles.floatingPillText}>🛡️</Text>
+          </Pressable>
+        </Animated.View>
 
         {floatingMenuOpen ? (
           <View
             testID="floating-shield-menu"
-            style={styles.floatingMenu}>
+            style={[
+              styles.floatingMenu,
+              pillSide === 'left' ? { left: 12 } : { right: 12 },
+            ]}>
             <Text style={styles.floatingMenuTitle}>
               {isEn ? 'AdFilter Quick Control' : 'Điều khiển nhanh AdFilter'}
             </Text>
@@ -729,17 +806,20 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000000',
   },
-  floatingPill: {
+  floatingPillWrap: {
     position: 'absolute',
-    bottom: 72,
-    right: 12,
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    top: 0,
+    left: 0,
+    zIndex: 20,
+    elevation: 6,
+  },
+  floatingPill: {
+    width: PILL_SIZE,
+    height: PILL_SIZE,
+    borderRadius: PILL_SIZE / 2,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    elevation: 6,
   },
   floatingPillOn: {
     backgroundColor: 'rgba(6, 78, 59, 0.92)',
@@ -754,9 +834,9 @@ const styles = StyleSheet.create({
   },
   floatingMenu: {
     position: 'absolute',
-    bottom: 124,
-    right: 12,
+    bottom: 146,
     width: 280,
+    zIndex: 25,
     backgroundColor: 'rgba(15, 23, 42, 0.96)',
     borderRadius: 16,
     padding: 14,

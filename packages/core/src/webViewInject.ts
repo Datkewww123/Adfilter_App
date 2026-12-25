@@ -234,15 +234,29 @@ export function buildMobileInjectScript(options: MobileInjectOptions): string {
     var origFetch = window.fetch.bind(window);
     window.fetch = function(input, init) {
       var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-      var isPlayerApi = urlStr.indexOf('/youtubei/v1/player') !== -1 || urlStr.indexOf('/youtubei/v1/next') !== -1;
+      var isPlayerApi = urlStr.indexOf('/youtubei/v1/player') !== -1;
+      if (!isPlayerApi) return origFetch(input, init);
       return origFetch(input, init).then(function(response) {
-        if (!isPlayerApi || !response || typeof response.clone !== 'function') return response;
-        return response.clone().json().then(function(json) {
+        if (!response || typeof response.clone !== 'function') return response;
+        return response.clone().text().then(function(rawText) {
+          if (
+            rawText.indexOf('adPlacements') === -1 &&
+            rawText.indexOf('playerAds') === -1 &&
+            rawText.indexOf('adSlots') === -1 &&
+            rawText.indexOf('adBreakHeartbeatParams') === -1
+          ) {
+            return response;
+          }
+          var json = origParse.call(JSON, rawText);
           stripYtAdsDeep(json, 0);
+          var cleanHeaders = new Headers(response.headers);
+          cleanHeaders.delete('content-encoding');
+          cleanHeaders.delete('content-length');
+          cleanHeaders.set('content-type', 'application/json; charset=UTF-8');
           return new Response(JSON.stringify(json), {
             status: response.status,
             statusText: response.statusText,
-            headers: response.headers
+            headers: cleanHeaders
           });
         }).catch(function() { return response; });
       });

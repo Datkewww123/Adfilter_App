@@ -21,6 +21,8 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 class AdVpnService : VpnService() {
 
@@ -32,10 +34,10 @@ class AdVpnService : VpnService() {
     private const val NOTIFICATION_ID = 1001
     private const val TUN_CLIENT_IPV4 = "10.0.0.2"
     private const val VIRTUAL_DNS_IPV4 = "10.0.0.3"
-    private const val TUN_CLIENT_IPV6 = "fd00::2"
-    private const val VIRTUAL_DNS_IPV6 = "fd00::3"
     private const val UPSTREAM_DNS_PORT = 53
-    private const val UPSTREAM_TIMEOUT_MS = 2500
+    private const val UPSTREAM_TIMEOUT_MS = 1500
+    private const val DNS_WORKER_THREADS = 8
+    private const val PREFS_CACHE_TTL_MS = 2000L
     private const val VPN_MTU = 1500
     private val DOH_BYPASS_HOSTS =
       setOf(
@@ -53,8 +55,12 @@ class AdVpnService : VpnService() {
 
   @Volatile private var vpnInterface: ParcelFileDescriptor? = null
   @Volatile private var workerThread: Thread? = null
+  @Volatile private var dnsExecutor: ExecutorService? = null
   @Volatile private var running: Boolean = false
   @Volatile private var blocklistMatcher: BlocklistMatcher = BlocklistMatcher.defaultFallback()
+  @Volatile private var cachedPrefs: ShieldPrefsData? = null
+  @Volatile private var cachedPrefsAtMs: Long = 0L
+  private val outputLock = Any()
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     if (intent?.action == ACTION_STOP) {
@@ -123,9 +129,6 @@ class AdVpnService : VpnService() {
           .addAddress(TUN_CLIENT_IPV4, 32)
           .addDnsServer(VIRTUAL_DNS_IPV4)
           .addRoute(VIRTUAL_DNS_IPV4, 32)
-          .addAddress(TUN_CLIENT_IPV6, 128)
-          .addDnsServer(VIRTUAL_DNS_IPV6)
-          .addRoute(VIRTUAL_DNS_IPV6, 128)
 
       val excludedPackages = HashSet<String>(prefs.whitelistedApps)
       excludedPackages.add(packageName)
@@ -145,6 +148,7 @@ class AdVpnService : VpnService() {
 
       vpnInterface = pfd
       running = true
+      dnsExecutor = Executors.newFixedThreadPool(DNS_WORKER_THREADS)
       VpnStateStore.updateStatus("CONNECTED", null)
 
       val thread =
@@ -161,9 +165,20 @@ class AdVpnService : VpnService() {
     }
   }
 
+  private fun getCachedPrefs(): ShieldPrefsData {
+    val now = System.currentTimeMillis()
+    val current = cachedPrefs
+    if (current != null && now - cachedPrefsAtMs < PREFS_CACHE_TTL_MS) {
+      return current
+    }
+    val loaded = VpnPreferencesStore.load(this)
+    cachedPrefs = loaded
+    cachedPrefsAtMs = now
+    return loaded
+  }
+
   private fun runTunnelLoop(pfd: ParcelFileDescriptor) {
     val inBuffer = ByteArray(VPN_MTU)
-    val upstreamBuffer = ByteArray(VPN_MTU)
 
     try {
       FileInputStream(pfd.fileDescriptor).use { input ->
@@ -175,41 +190,69 @@ class AdVpnService : VpnService() {
             }
 
             val query = DnsPacketParser.parseIpv4UdpDns(inBuffer, length) ?: continue
-            val currentPrefs = VpnPreferencesStore.load(this)
-            val whitelistedDomains = currentPrefs.whitelistedDomains.toSet()
-            val normalizedDomain = BlocklistMatcher.normalizeHost(query.domain)
-            val isDohBypass =
-              currentPrefs.blockDohBypass &&
-                isDohBypassDomain(normalizedDomain) &&
-                !whitelistedDomains.contains(normalizedDomain)
+            val packetCopy = inBuffer.copyOf(length)
+            val executor = dnsExecutor ?: continue
 
-            if (isDohBypass || blocklistMatcher.shouldBlock(query.domain, whitelistedDomains)) {
-              val blockedResponse = DnsPacketParser.buildBlockedDnsResponse(inBuffer, query)
-              output.write(blockedResponse)
-              output.flush()
-              val sourcePackage = resolvePackageForUdpPacket(query)
-              VpnStateStore.recordBlocked(query.domain, sourcePackage)
-            } else {
-              val upstreamIp = VpnPreferencesStore.resolveUpstreamDnsIp(this)
-              val upstreamAddress = InetAddress.getByName(upstreamIp)
-              val forwarded =
-                forwardToUpstreamDns(
-                  rawPacket = inBuffer,
-                  query = query,
-                  upstreamAddress = upstreamAddress,
-                  responseBuffer = upstreamBuffer,
-                )
-              if (forwarded != null) {
-                output.write(forwarded)
-                output.flush()
-              }
-              VpnStateStore.recordAllowed(query.domain)
+            executor.execute {
+              handleDnsPacketAsync(packetCopy, query, output)
             }
           }
         }
       }
     } catch (_: IOException) {
       // Đóng luồng bình thường khi người dùng bấm Tắt VPN
+    }
+  }
+
+  private fun handleDnsPacketAsync(
+    rawPacket: ByteArray,
+    query: ParsedDnsQuery,
+    output: FileOutputStream,
+  ) {
+    if (!running) return
+    val currentPrefs = getCachedPrefs()
+    val whitelistedDomains = currentPrefs.whitelistedDomains.toSet()
+    val normalizedDomain = BlocklistMatcher.normalizeHost(query.domain)
+    val isDohBypass =
+      currentPrefs.blockDohBypass &&
+        isDohBypassDomain(normalizedDomain) &&
+        !whitelistedDomains.contains(normalizedDomain)
+
+    if (isDohBypass || blocklistMatcher.shouldBlock(query.domain, whitelistedDomains)) {
+      val blockedResponse = DnsPacketParser.buildBlockedDnsResponse(rawPacket, query)
+      synchronized(outputLock) {
+        try {
+          output.write(blockedResponse)
+          output.flush()
+        } catch (_: IOException) {}
+      }
+      val sourcePackage = resolvePackageForUdpPacket(query)
+      VpnStateStore.recordBlocked(query.domain, sourcePackage)
+    } else {
+      val upstreamIp =
+        when (currentPrefs.upstreamDns) {
+          "google" -> "8.8.8.8"
+          "quad9" -> "9.9.9.9"
+          else -> "1.1.1.1"
+        }
+      val upstreamAddress = InetAddress.getByName(upstreamIp)
+      val responseBuffer = ByteArray(VPN_MTU)
+      val forwarded =
+        forwardToUpstreamDns(
+          rawPacket = rawPacket,
+          query = query,
+          upstreamAddress = upstreamAddress,
+          responseBuffer = responseBuffer,
+        )
+      if (forwarded != null) {
+        synchronized(outputLock) {
+          try {
+            output.write(forwarded)
+            output.flush()
+          } catch (_: IOException) {}
+        }
+      }
+      VpnStateStore.recordAllowed(query.domain)
     }
   }
 
@@ -288,6 +331,8 @@ class AdVpnService : VpnService() {
 
   private fun stopTunnel() {
     running = false
+    dnsExecutor?.shutdownNow()
+    dnsExecutor = null
     workerThread?.interrupt()
     workerThread = null
     try {

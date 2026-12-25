@@ -1,6 +1,6 @@
 {
   "name": "@adfilter/core",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
@@ -17,7 +17,8 @@
     "beta:readiness": "tsx scripts/run-beta-readiness.ts",
     "rc:check": "tsx scripts/run-rc-check.ts",
     "launch:check": "tsx scripts/run-v1-launch-check.ts",
-    "tv:check": "tsx scripts/run-tv-check.ts"
+    "tv:check": "tsx scripts/run-tv-check.ts",
+    "cast:check": "tsx scripts/run-cast-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

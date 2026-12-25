@@ -33,14 +33,17 @@ import {
   type SentinelSafetyGateResult,
   type ShieldPreferences,
   type SignedRulePackEnvelope,
+  type SponsorSegment,
   type ThreatCategory,
   TokenBudgetTracker,
   type TopBlockedDomain,
   UPSTREAM_DNS_SERVERS,
   type UpstreamDnsProvider,
+  CLEAN_MOBILE_USER_AGENTS,
   addToWhitelist,
   buildAndroidBlocklist,
   buildMobileInjectScript,
+  buildSponsorBlockPrivacyUrl,
   canAddCustomRulesCount,
   checkRulePackUpdate,
   computeSha256Hex,
@@ -48,6 +51,7 @@ import {
   evaluateSentinelSafetyGate,
   evaluateThreatHost,
   exportCustomRulesText,
+  extractYouTubeVideoId,
   importCustomRulesText,
   isAllowedSentinelPath,
   isProtectedHost,
@@ -56,6 +60,7 @@ import {
   isYouTubeHost,
   normalizeHost,
   parseFilterLines,
+  parseSponsorBlockResponse,
   proposePatchFromDiff,
   removeFromWhitelist,
   resolveCosmeticSelectorsForHost,
@@ -69,10 +74,15 @@ import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import { getEntitlementSnapshot, hasProFeature } from '../billing/billingBridge';
 
 export {
+  CLEAN_MOBILE_USER_AGENTS,
   DEFAULT_SHIELD_PREFERENCES,
   FREE_CUSTOM_RULES_LIMIT,
   UPSTREAM_DNS_SERVERS,
+  buildSponsorBlockPrivacyUrl,
   canAddCustomRulesCount,
+  extractYouTubeVideoId,
+  parseSponsorBlockResponse,
+  shouldInterceptWebViewRequest,
   type CustomRulesImportResult,
   type DnsLogEntry,
   type FeedbackReportEntry,
@@ -80,6 +90,7 @@ export {
   type FeedbackSubmitResult,
   type ProFeatureKey,
   type ProtectionLevel,
+  type SponsorSegment,
   type AggregatedSelectorMetric,
   type AnonymousSelectorTelemetryPayload,
   type Ed25519VerifyFn,
@@ -506,10 +517,16 @@ export interface BrowserPageProtectionPlan {
   blockedSubRequestsCount: number;
 }
 
+export interface BrowserProtectionExtraOptions {
+  enableBackgroundPlayGuard?: boolean;
+  enableSponsorBlockBridge?: boolean;
+}
+
 export function inspectBrowserPageProtection(
   rawUrl: string,
   sampleSubRequests: readonly string[] = [],
   enableElementPicker: boolean = false,
+  extra?: BrowserProtectionExtraOptions,
 ): BrowserPageProtectionPlan {
   const cleanedUrl = rawUrl.trim();
   const withProtocol = /^https?:\/\//i.test(cleanedUrl)
@@ -534,6 +551,11 @@ export function inspectBrowserPageProtection(
         userWhitelist: whitelist,
         enableElementPicker,
         enableYouTubeDefuser: true,
+        enableBackgroundPlayGuard:
+          extra?.enableBackgroundPlayGuard ?? fallbackPrefs.backgroundPlayEnabled ?? true,
+        enableSponsorBlockBridge:
+          extra?.enableSponsorBlockBridge ?? fallbackPrefs.sponsorBlockEnabled ?? false,
+        hideYouTubeOpenAppBanner: true,
       });
 
   let blockedSubRequestsCount = 0;
@@ -569,6 +591,26 @@ export async function updateTelemetryOptIn(enabled: boolean): Promise<ShieldPref
 
 export async function markOnboardingCompleted(completed: boolean): Promise<ShieldPreferences> {
   fallbackPrefs = { ...fallbackPrefs, onboardingCompleted: completed };
+  return getShieldPreferences();
+}
+
+export async function updateYoutubeMediaPreferences(partial: {
+  launchIntoYoutubeMode?: boolean;
+  sponsorBlockEnabled?: boolean;
+  backgroundPlayEnabled?: boolean;
+}): Promise<ShieldPreferences> {
+  fallbackPrefs = {
+    ...fallbackPrefs,
+    ...(partial.launchIntoYoutubeMode !== undefined
+      ? { launchIntoYoutubeMode: partial.launchIntoYoutubeMode }
+      : {}),
+    ...(partial.sponsorBlockEnabled !== undefined
+      ? { sponsorBlockEnabled: partial.sponsorBlockEnabled }
+      : {}),
+    ...(partial.backgroundPlayEnabled !== undefined
+      ? { backgroundPlayEnabled: partial.backgroundPlayEnabled }
+      : {}),
+  };
   return getShieldPreferences();
 }
 

@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -14,8 +15,9 @@ import android.service.notification.StatusBarNotification
 
 /**
  * Dịch vụ tắt tiếng quảng cáo âm thanh tùy chọn (Opt-in mặc định TẮT) trên Android.
- * Chỉ đọc metadata MediaSession cục bộ trên RAM để tắt tiếng STREAM_MUSIC khi phát hiện quảng cáo
- * (Spotify / SoundCloud / Tidal), miễn trừ Podcast dài >= 5 phút và có watchdog tự mở tiếng sau 45 giây.
+ * Lắng nghe REAL-TIME qua MediaSessionManager.OnActiveSessionsChangedListener + MediaController.Callback
+ * (song song với onNotificationPosted) để tắt tiếng STREAM_MUSIC ngay khi Spotify/SoundCloud/Tidal chuyển sang QC.
+ * Miễn trừ Podcast dài >= 5 phút và có watchdog tự mở tiếng sau 45 giây.
  * Không lưu trữ, không ghi log nội dung thông báo và không gửi bất kỳ dữ liệu nào ra ngoài.
  */
 class AdAudioMuteService : NotificationListenerService() {
@@ -104,6 +106,19 @@ class AdAudioMuteService : NotificationListenerService() {
   private var isMutedByAdFilter = false
   private var previousVolume: Int? = null
   private val watchdogRunnable = Runnable { restoreVolume() }
+  private val activeCallbacks = mutableMapOf<MediaController, MediaController.Callback>()
+  private var sessionsChangedListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
+
+  override fun onListenerConnected() {
+    super.onListenerConnected()
+    registerRealtimeSessionListener()
+  }
+
+  override fun onListenerDisconnected() {
+    unregisterRealtimeSessionListener()
+    restoreVolume()
+    super.onListenerDisconnected()
+  }
 
   override fun onNotificationPosted(sbn: StatusBarNotification?) {
     super.onNotificationPosted(sbn)
@@ -120,9 +135,93 @@ class AdAudioMuteService : NotificationListenerService() {
   }
 
   override fun onDestroy() {
+    unregisterRealtimeSessionListener()
     restoreVolume()
     handler.removeCallbacks(watchdogRunnable)
     super.onDestroy()
+  }
+
+  private fun registerRealtimeSessionListener() {
+    val manager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager ?: return
+    val component = ComponentName(this, AdAudioMuteService::class.java)
+    unregisterRealtimeSessionListener()
+
+    val listener =
+      MediaSessionManager.OnActiveSessionsChangedListener { controllers ->
+        syncControllerCallbacks(controllers.orEmpty())
+      }
+    sessionsChangedListener = listener
+    try {
+      manager.addOnActiveSessionsChangedListener(listener, component, handler)
+      syncControllerCallbacks(manager.getActiveSessions(component))
+    } catch (_: SecurityException) {
+      sessionsChangedListener = null
+    }
+  }
+
+  private fun unregisterRealtimeSessionListener() {
+    val manager = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
+    sessionsChangedListener?.let { listener ->
+      try {
+        manager?.removeOnActiveSessionsChangedListener(listener)
+      } catch (_: Exception) {
+        // Bỏ qua lỗi khi hệ thống thu hồi quyền
+      }
+    }
+    sessionsChangedListener = null
+    for ((controller, callback) in activeCallbacks) {
+      try {
+        controller.unregisterCallback(callback)
+      } catch (_: Exception) {
+        // Bỏ qua lỗi controller đã hủy
+      }
+    }
+    activeCallbacks.clear()
+  }
+
+  private fun syncControllerCallbacks(controllers: List<MediaController>) {
+    val monitored = getMonitoredPackages(this)
+    val relevant = controllers.filter { monitored.contains(it.packageName) }
+    val stale = activeCallbacks.keys.filter { existing -> relevant.none { it == existing } }
+    for (controller in stale) {
+      activeCallbacks.remove(controller)?.let { cb ->
+        try {
+          controller.unregisterCallback(cb)
+        } catch (_: Exception) {}
+      }
+    }
+
+    for (controller in relevant) {
+      if (!activeCallbacks.containsKey(controller)) {
+        val cb =
+          object : MediaController.Callback() {
+            override fun onMetadataChanged(metadata: MediaMetadata?) {
+              if (!isEnabled(this@AdAudioMuteService)) {
+                restoreVolume()
+                return
+              }
+              evaluateControllerMetadata(controller, metadata)
+            }
+
+            override fun onPlaybackStateChanged(state: PlaybackState?) {
+              if (!isEnabled(this@AdAudioMuteService)) {
+                restoreVolume()
+                return
+              }
+              if (state?.state == PlaybackState.STATE_PAUSED || state?.state == PlaybackState.STATE_STOPPED) {
+                restoreVolume()
+                return
+              }
+              evaluateControllerMetadata(controller, controller.metadata)
+            }
+          }
+        controller.registerCallback(cb, handler)
+        activeCallbacks[controller] = cb
+      }
+      if (isEnabled(this)) {
+        evaluateControllerMetadata(controller, controller.metadata)
+      }
+    }
   }
 
   private fun inspectActiveMediaSessions(monitored: Set<String>) {
@@ -135,8 +234,14 @@ class AdAudioMuteService : NotificationListenerService() {
         return
       }
 
+    syncControllerCallbacks(controllers)
     val controller = controllers.firstOrNull { monitored.contains(it.packageName) } ?: return
-    val metadata = controller.metadata ?: return
+    evaluateControllerMetadata(controller, controller.metadata)
+  }
+
+  private fun evaluateControllerMetadata(controller: MediaController, metadata: MediaMetadata?) {
+    if (metadata == null) return
+    if (!getMonitoredPackages(this).contains(controller.packageName)) return
 
     val title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE)?.trim()?.lowercase().orEmpty()
     val artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST)?.trim()?.lowercase().orEmpty()

@@ -45,13 +45,18 @@ const QUICK_BOOKMARKS = [
 
 export interface BrowserScreenProps {
   language?: AppLanguage;
+  initialUrl?: string;
 }
 
-export function BrowserScreen({ language = 'vi' }: BrowserScreenProps): React.JSX.Element {
+export function BrowserScreen({
+  language = 'vi',
+  initialUrl,
+}: BrowserScreenProps): React.JSX.Element {
   const strings = getStrings(language).browser;
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
-  const [urlInput, setUrlInput] = useState('https://m.youtube.com');
-  const [activeUrl, setActiveUrl] = useState('https://m.youtube.com');
+  const startUrl = initialUrl?.trim() ? initialUrl.trim() : 'https://m.youtube.com';
+  const [urlInput, setUrlInput] = useState(startUrl);
+  const [activeUrl, setActiveUrl] = useState(startUrl);
   const [pickerEnabled, setPickerEnabled] = useState(false);
   const [customSelectorInput, setCustomSelectorInput] = useState('');
   const [customRules, setCustomRules] = useState<string[]>([]);
@@ -59,11 +64,18 @@ export function BrowserScreen({ language = 'vi' }: BrowserScreenProps): React.JS
   const [reportStatus, setReportStatus] = useState<string | null>(null);
   const [plan, setPlan] = useState<BrowserPageProtectionPlan>(() =>
     inspectBrowserPageProtection(
-      'https://m.youtube.com',
+      startUrl,
       SAMPLE_SUB_REQUESTS['m.youtube.com'],
       false,
     ),
   );
+
+  useEffect(() => {
+    const cleaned = initialUrl?.trim();
+    if (!cleaned) return;
+    setUrlInput(cleaned);
+    setActiveUrl(cleaned);
+  }, [initialUrl]);
 
   const refreshPlan = useCallback(
     (targetUrl: string, picker: boolean) => {

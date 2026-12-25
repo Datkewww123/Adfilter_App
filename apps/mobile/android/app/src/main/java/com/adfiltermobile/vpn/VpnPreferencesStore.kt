@@ -12,12 +12,14 @@ data class ShieldPrefsData(
   val whitelistedDomains: List<String>,
   val whitelistedApps: List<String>,
   val customCosmeticSelectors: List<String>,
+  val blockDohBypass: Boolean = true,
 ) {
   fun toWritableMap(): WritableMap {
     val map = Arguments.createMap()
     map.putBoolean("globalFilterEnabled", globalFilterEnabled)
     map.putBoolean("vietnamFilterEnabled", vietnamFilterEnabled)
     map.putBoolean("autoStartOnBoot", autoStartOnBoot)
+    map.putBoolean("blockDohBypass", blockDohBypass)
     map.putString("upstreamDns", upstreamDns)
 
     val domainsArray = Arguments.createArray()
@@ -51,6 +53,7 @@ object VpnPreferencesStore {
   private const val KEY_WHITELIST_APPS = "whitelisted_apps"
   private const val KEY_CUSTOM_COSMETIC = "custom_cosmetic_selectors"
   private const val KEY_WAS_VPN_ACTIVE = "was_vpn_active"
+  private const val KEY_BLOCK_DOH_BYPASS = "block_doh_bypass"
 
   private val FORBIDDEN_SELECTORS =
     setOf("#movie_player", "video", "body", "html", "head", "main", "#app", "#root")
@@ -84,6 +87,7 @@ object VpnPreferencesStore {
       whitelistedDomains = domains,
       whitelistedApps = apps,
       customCosmeticSelectors = cosmetic,
+      blockDohBypass = p.getBoolean(KEY_BLOCK_DOH_BYPASS, true),
     )
   }
 
@@ -184,6 +188,11 @@ object VpnPreferencesStore {
     val current = HashSet(load(context).customCosmeticSelectors)
     current.remove(sel)
     prefs(context).edit().putStringSet(KEY_CUSTOM_COSMETIC, current).apply()
+    return load(context)
+  }
+
+  fun setBlockDohBypass(context: Context, enabled: Boolean): ShieldPrefsData {
+    prefs(context).edit().putBoolean(KEY_BLOCK_DOH_BYPASS, enabled).apply()
     return load(context)
   }
 

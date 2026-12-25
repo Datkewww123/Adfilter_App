@@ -41,6 +41,7 @@ export interface SettingsScreenProps {
   onReplayOnboarding?: () => void;
   onOpenIosBlocker?: () => void;
   onOpenSubscription?: () => void;
+  onOpenAppProtection?: () => void;
 }
 
 export function SettingsScreen({
@@ -49,6 +50,7 @@ export function SettingsScreen({
   onReplayOnboarding,
   onOpenIosBlocker,
   onOpenSubscription,
+  onOpenAppProtection,
 }: SettingsScreenProps): React.JSX.Element {
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const t = getStrings(language).settings;
@@ -406,6 +408,19 @@ export function SettingsScreen({
                   ? `AdFilter Plan: ${isPro ? 'PRO' : 'FREE'} (Upgrade / Restore)`
                   : `Gói AdFilter: ${isPro ? 'PRO' : 'FREE'} (Nâng cấp / Khôi phục)`;
               })()}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {onOpenAppProtection ? (
+          <Pressable
+            testID="open-app-protection-button"
+            onPress={onOpenAppProtection}
+            style={styles.secondaryBtn}>
+            <Text style={styles.secondaryBtnText}>
+              {language === 'en'
+                ? 'Cross-App Protection (Chrome DoH, YouTube Share, Audio Muter)'
+                : 'Bảo vệ Xuyên App (Chrome DoH, YouTube Share, Spotify Muter)'}
             </Text>
           </Pressable>
         ) : null}

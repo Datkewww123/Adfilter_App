@@ -2,6 +2,19 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [1.0.5] - 2026-12-23
+
+### Added — Chặn Quảng cáo Xuyên App (Android & iOS Parity)
+- **Gói lọc Mobile In-App Ad SDKs (`packages/core/filters/mobile-inapp-sdks.txt`):** Chặn AdMob, AppLovin, Unity Ads, IronSource, Vungle/Liftoff, Pangle, Mintegral, Chartboost, InMobi, Meta Audience Network và Spotify ad trackers mà không đụng tới domain phát nhạc cốt lõi hay `PROTECTED_DOMAINS`.
+- **Đồng bộ Android & iOS Local DNS Tunnel (`PacketTunnelProvider.swift`, `compile-mobile.ts`):** Bổ sung `apps/mobile/ios/PacketTunnelExtension/PacketTunnelProvider.swift` (`NEPacketTunnelProvider` local loopback DNS đọc chung `apps/mobile/ios/SharedRulePacks/blocklist.txt` qua App Group `group.com.adfilter`), đồng bộ 1-1 với Android `AdVpnService.kt`.
+- **Chrome Secure DNS (DoH) Bypass Guard (`dohBypassGuard.ts`, `AdVpnService.kt`):** Ngăn trình duyệt/SDK lách DNS VPN qua `dns.google`, `cloudflare-dns.com`, `chrome.cloudflare-dns.com`, ... (giữ whitelist & `PROTECTED_DOMAINS`); bổ sung helper phân giải gói app gọi Ad SDK bằng `ConnectivityManager.getConnectionOwnerUid()` trên Android 10+ (API 29+).
+- **YouTube / Chrome Share-to-AdFilter (Android & iOS):** Bổ sung `sharedUrlParser.ts`, Android `ACTION_SEND` + `adfilter://open` (`MainActivity.kt`, `SharedUrlHolder.kt`, `AndroidManifest.xml`), iOS `ShareExtension/ShareViewController.swift` + URL Scheme `adfilter` (`Info.plist`), và `BrowserScreen` hỗ trợ `initialUrl` tự mở bản sạch YouTube Mobile.
+- **Opt-in Smart Audio Ad Muter (Android-only — Spotify / SoundCloud / Tidal):** Bổ sung `audioAdDetector.ts` (`AudioMuteStateMachine`, miễn trừ Podcast >= 5 phút, watchdog 45s, tôn trọng khi user tự tăng âm lượng), `AdAudioMuteService.kt` (`NotificationListenerService` mặc định TẮT, bảo vệ bằng `BIND_NOTIFICATION_LISTENER_SERVICE`) và `AdMediaModule.kt`. Ẩn hoàn toàn trên iOS đúng quy định Apple Sandbox / Rule 8.
+- **Giao diện mới `AppProtectionScreen.tsx`:** Truy cập từ **Cài đặt -> Bảo vệ Xuyên App**, song ngữ `vi`/`en`, hỗ trợ bật/tắt DoH guard, thử nhanh Share-to-AdFilter mở YouTube sạch và mô phỏng Spotify Ad Muter (QC 25s / Bài nhạc tiếp / Podcast 25 phút).
+- **Bảo mật & Tuân thủ:** Mở rộng `storeComplianceAudit.ts` lên **13/13** tiêu chí (kiểm tra `BIND_NOTIFICATION_LISTENER_SERVICE` cho `AdAudioMuteService`), cập nhật `PRIVACY.md`, `DATA_SAFETY_AND_PRIVACY_LABELS.md`, `APP_REVIEW_DOSSIER.md`.
+- **Dự án mã nguồn mở GitHub đã tham khảo (Rule 12):** `AdguardTeam/AdguardForiOS`, `celzero/rethink-app`, `AdAway/AdAway`, `TeamNewPipe/NewPipe`, `aghontpi/ad-silence`, `adamff-dev/hushify` (viết mới sạch, không sao chép mã GPL).
+- **Đồng bộ phiên bản `v1.0.5`:** Android (`versionCode 21`, `versionName "1.0.5"`), iOS (`CURRENT_PROJECT_VERSION = 21`, `MARKETING_VERSION = 1.0.5`) và toàn bộ workspace.
+
 ## [1.0.0] - 2026-12-22
 
 ### Released — Official Mobile Launch (Completes Stages A–E / Phases 1–20)

@@ -1,6 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Linking, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { type AppLanguage, getStrings } from './src/i18n';
+import {
+  consumePendingSharedUrl,
+  extractSharedTargetUrl,
+} from './src/media/appProtectionBridge';
+import { AppProtectionScreen } from './src/screens/AppProtectionScreen';
 import { BrowserScreen } from './src/screens/BrowserScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { IosBlockerScreen } from './src/screens/IosBlockerScreen';
@@ -27,6 +32,49 @@ function App(): React.JSX.Element {
   const [showOnboarding, setShowOnboarding] = useState<boolean>(true);
   const [showIosBlocker, setShowIosBlocker] = useState<boolean>(false);
   const [showSubscription, setShowSubscription] = useState<boolean>(false);
+  const [showAppProtection, setShowAppProtection] = useState<boolean>(false);
+  const [sharedBrowserUrl, setSharedBrowserUrl] = useState<string | undefined>(undefined);
+
+  const openSharedUrlInBrowser = useCallback((rawUrl: string): void => {
+    const parsed = extractSharedTargetUrl(rawUrl);
+    if (!parsed.isSupported || !parsed.targetUrl) return;
+    setSharedBrowserUrl(parsed.targetUrl);
+    setShowAppProtection(false);
+    setShowIosBlocker(false);
+    setShowSubscription(false);
+    setShowOnboarding(false);
+    setActiveTab('browser');
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void consumePendingSharedUrl().then((url) => {
+      if (active && url) {
+        openSharedUrlInBrowser(url);
+      }
+    });
+    if (typeof Linking?.getInitialURL === 'function') {
+      void Linking.getInitialURL()
+        .then((initialUrl) => {
+          if (active && initialUrl) {
+            openSharedUrlInBrowser(initialUrl);
+          }
+        })
+        .catch(() => {});
+    }
+    const sub =
+      typeof Linking?.addEventListener === 'function'
+        ? Linking.addEventListener('url', (event: { url?: string }) => {
+            if (event?.url) {
+              openSharedUrlInBrowser(event.url);
+            }
+          })
+        : null;
+    return () => {
+      active = false;
+      sub?.remove?.();
+    };
+  }, [openSharedUrlInBrowser]);
 
   useEffect(() => {
     let active = true;
@@ -109,13 +157,28 @@ function App(): React.JSX.Element {
     );
   }
 
+  if (showAppProtection) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <AppProtectionScreen
+          language={language}
+          onBack={() => setShowAppProtection(false)}
+          onOpenSharedUrl={openSharedUrlInBrowser}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
 
       <View style={styles.screenArea}>
         {activeTab === 'shield' && <HomeScreen language={language} />}
-        {activeTab === 'browser' && <BrowserScreen language={language} />}
+        {activeTab === 'browser' && (
+          <BrowserScreen language={language} initialUrl={sharedBrowserUrl} />
+        )}
         {activeTab === 'stats' && <StatsScreen language={language} />}
         {activeTab === 'settings' && (
           <SettingsScreen
@@ -124,6 +187,7 @@ function App(): React.JSX.Element {
             onReplayOnboarding={() => setShowOnboarding(true)}
             onOpenIosBlocker={() => setShowIosBlocker(true)}
             onOpenSubscription={() => setShowSubscription(true)}
+            onOpenAppProtection={() => setShowAppProtection(true)}
           />
         )}
       </View>

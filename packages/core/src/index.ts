@@ -1,4 +1,4 @@
-export const version = '1.0.0';
+export const version = '1.0.5';
 
 export * from './types';
 export * from './domainMatcher';
@@ -43,6 +43,9 @@ export * from './billing/entitlementEngine';
 export * from './security/secretScanner';
 export * from './security/apiOtaPentest';
 export * from './security/storeComplianceAudit';
+export * from './security/dohBypassGuard';
+export * from './media/sharedUrlParser';
+export * from './media/audioAdDetector';
 export * from './hardening/deviceRegressionMatrix';
 export * from './hardening/perfBatteryBenchmark';
 export * from './hardening/soakTest72h';

@@ -26,7 +26,7 @@ export interface StoreComplianceReport {
 }
 
 /**
- * Kiểm định tự động 12 yêu cầu tuân thủ Google Play Policy & Apple App Store Guidelines
+ * Kiểm định tự động 13 yêu cầu tuân thủ Google Play Policy & Apple App Store Guidelines
  * dựa trên PRIVACY.md, TERMS.md, AndroidManifest, build.gradle, network_security_config, Info.plist và PrivacyInfo.xcprivacy.
  */
 export function auditStoreCompliance(
@@ -152,6 +152,17 @@ export function auditStoreCompliance(
           'NSPrivacyAccessedAPICategoryUserDefaults',
         ) && input.iosPrivacyManifestXml.includes('CA92.1'),
       detail: 'Bat buoc khi nop build iOS len App Store Connect / TestFlight',
+    },
+    {
+      id: 'android-notification-listener-protected',
+      store: 'google_play',
+      title: 'AdAudioMuteService (neu co) bat buoc gan BIND_NOTIFICATION_LISTENER_SERVICE',
+      passed:
+        !input.androidManifestXml.includes('AdAudioMuteService') ||
+        /AdAudioMuteService[\s\S]*?android:permission\s*=\s*"android\.permission\.BIND_NOTIFICATION_LISTENER_SERVICE"/.test(
+          input.androidManifestXml,
+        ),
+      detail: 'Bao ve dich vu NotificationListenerService tuy chon khoi bi ung dung khac truy cap trai phep',
     },
   ];
 

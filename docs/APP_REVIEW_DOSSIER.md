@@ -1,4 +1,4 @@
-# Hồ sơ Review Cửa hàng — Google Play & Apple App Store (`v1.0.0`)
+# Hồ sơ Review Cửa hàng — Google Play & Apple App Store (`v1.0.5`)
 
 Tài liệu sao chép trực tiếp khi nộp kiểm duyệt trên **Google Play Console** và **App Store Connect**.
 
@@ -16,6 +16,12 @@ Tài liệu sao chép trực tiếp khi nộp kiểm duyệt trên **Google Play
 - **Subtype:** `local_dns_ad_filter`
 - **Justification:** Keeps the user-initiated local DNS shield active while the user browses other apps, displaying a persistent foreground notification with immediate stop control.
 
+### Optional `NotificationListenerService` (`AdAudioMuteService`, Opt-in OFF by default)
+- **Justification:** Strictly opt-in helper for users who want to temporarily mute `STREAM_MUSIC` during detected audio ads (e.g., Spotify/SoundCloud/Tidal). Reads only active `MediaSession` metadata in volatile RAM, never reads message bodies, never stores or uploads notification data, exempts podcasts >= 5 minutes, and enforces a 45-second watchdog restore. Protected by `android.permission.BIND_NOTIFICATION_LISTENER_SERVICE`.
+
+### Share-to-AdFilter (`ACTION_SEND`)
+- **Justification:** Allows users to share a YouTube or Chrome HTTP/HTTPS link directly into AdFilter's built-in privacy browser. Rejects unsafe schemes (`javascript:`, `file:`, `data:`).
+
 ### App Access & Billing Test Instructions (Play Reviewers)
 - **Login required:** No (zero account registration required).
 - **Demo Video Checklist (<= 60s):**
@@ -29,7 +35,7 @@ Tài liệu sao chép trực tiếp khi nộp kiểm duyệt trên **Google Play
 ## 2. Apple App Store Connect — App Review Notes (English)
 
 ```text
-Thank you for reviewing AdFilter Mobile (version 1.0.0, build 20).
+Thank you for reviewing AdFilter Mobile (version 1.0.5, build 21).
 
 Architecture & Privacy:
 - AdFilter Mobile is a local DNS Shield & Privacy Browser. No user account or login is required.
@@ -43,8 +49,11 @@ Guideline 3.1.1 & 3.1.2 (StoreKit 2 Subscriptions):
 - Subscriptions (adfilter_pro_monthly, adfilter_pro_yearly with 7-day free trial when eligible) use Apple StoreKit 2 exclusively.
 - To test Sandbox / entitlement flow: go to Settings -> AdFilter Plan (Upgrade / Restore). Auto-renewal cancellation and restore instructions are shown transparently inside SubscriptionScreen and TERMS.md.
 
-Safari Extensions:
+Safari Extensions & Cross-App Protection:
 - 4 modular Safari Content Blockers (General, AdNetworks, Trackers, Vietnam) each stay strictly under Apple's 150,000-rule limit.
+- Optional local DNS `NEPacketTunnelProvider` (`PacketTunnelExtension`) reads the identical compiled `blocklist.txt` from App Group `group.com.adfilter` and bypasses `PROTECTED_DOMAINS` with zero remote VPN traffic.
+- `ShareExtension` hands off user-shared HTTP/HTTPS links via `adfilter://open?url=...` into the built-in browser.
+- Android-only Audio Ad Muter is completely excluded on iOS to respect Apple Sandbox policies.
 ```
 
 ---
@@ -54,4 +63,5 @@ Safari Extensions:
 - [ ] Thay thế 2 SPKI SHA-256 placeholder trong `apps/mobile/android/app/src/main/res/xml/network_security_config.xml` bằng chứng chỉ production thật.
 - [ ] Thiết lập biến môi trường / Gradle property `ADFILTER_UPLOAD_STORE_FILE` để ký `.aab` bằng upload keystore thật (không commit keystore).
 - [ ] Mở Xcode trên máy Mac, gắn `apps/mobile/ios/AdFilterMobile/PrivacyInfo.xcprivacy` vào **Build Phases -> Copy Bundle Resources** của target `AdFilterMobile`.
+- [ ] Thêm 2 extension target trên Xcode trên máy Mac trước khi archive iOS: `PacketTunnelExtension` (gắn `apps/mobile/ios/PacketTunnelExtension/PacketTunnelProvider.swift`, bật capability **Network Extensions -> Packet Tunnel** & **App Groups `group.com.adfilter`**) và `ShareExtension` (gắn `apps/mobile/ios/ShareExtension/ShareViewController.swift`, cấu hình `NSExtensionActivationRule` cho `URL` & `WebURL`).
 - [ ] Tải lên đủ 6 ảnh màn hình (`vi`/`en`) theo `store-assets/SCREENSHOTS_AND_VIDEO_SCRIPT.md` và liên kết URL công khai cho `PRIVACY.md` / `TERMS.md` / `website/index.html`.

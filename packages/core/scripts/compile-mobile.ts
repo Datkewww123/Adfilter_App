@@ -49,6 +49,7 @@ const categories: IosPackCategory[] = ['general', 'adnetworks', 'trackers', 'vie
 const iosSharedPacksDir = join(iosAppDir, 'SharedRulePacks');
 if (existsSync(iosAppDir)) {
   mkdirSync(iosSharedPacksDir, { recursive: true });
+  writeFileSync(join(iosSharedPacksDir, 'blocklist.txt'), androidTxt);
 }
 
 for (const category of categories) {

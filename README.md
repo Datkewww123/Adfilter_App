@@ -1,11 +1,11 @@
-# AdFilter Mobile (`v1.0.0`)
+# AdFilter Mobile (`v1.0.5`)
 
-![Version](https://img.shields.io/badge/version-1.0.0-emerald)
+![Version](https://img.shields.io/badge/version-1.0.5-emerald)
 
 Ứng dụng chặn quảng cáo đa nền tảng **Android, iOS & Smart TV** xây dựng bằng **TypeScript + React Native** (kèm Native `VpnService` trên Android, Trình duyệt tích hợp `WebView` / `WKWebView`, 4 gói **Safari Content Blocker**, **Safari Web Extension MV3** và **DNS-over-HTTPS** trên iOS).
 
 ## Trạng thái dự án
-- **Phiên bản hiện tại:** `1.0.0` (**Phát hành chính thức Mobile — Hoàn thành trọn vẹn Giai đoạn A–E / Phase 1–20**, sẵn sàng bước sang **Giai đoạn F — Hệ sinh thái Smart TV Phase 21–24**)
+- **Phiên bản hiện tại:** `1.0.5` (**Phase 20.5 — Bảo vệ Xuyên Ứng dụng Android & iOS**, ngay sau cột mốc phát hành chính thức `v1.0.0` và trước **Giai đoạn F — Hệ sinh thái Smart TV Phase 21–24**)
 
 ## Tính năng chính
 - **Khiên VPN DNS Cục bộ (Android):** Chặn quảng cáo và trình theo dõi toàn hệ thống ở tầng DNS (`0.0.0.0` / `NXDOMAIN`) Dual-Stack IPv4/IPv6 không làm chậm băng thông, hỗ trợ tự động khôi phục sau khi khởi động lại máy (`BootCompletedReceiver`).
@@ -14,6 +14,11 @@
   - **Safari Web Extension (MV3)** tiêm Cosmetic CSS & YouTube Mobile Ad Defuser ở `document_start`, tự động bỏ qua Ngân hàng/Thanh toán/SSO.
   - **DNS-over-HTTPS (`NEDNSSettingsManager` & `.mobileconfig`)** chặn tên miền quảng cáo cho mọi ứng dụng ngoài Safari mà không cần VPN MITM.
   - **In-App Browser `WKWebView`** nạp `WKUserScript` + `WKContentRuleList`.
+- **Bảo vệ Xuyên Ứng dụng — Android & iOS Parity (Phase 20.5):**
+  - Chặn **Mobile In-App Ad SDKs** (AdMob, AppLovin, Unity Ads, IronSource, Vungle, Pangle, Mintegral, Chartboost, InMobi, Meta AN, Spotify ad trackers) qua `Android VpnService` & `iOS NEPacketTunnelProvider` dùng chung `blocklist.txt`.
+  - **Chrome Secure DNS (DoH) Bypass Guard** + hướng dẫn 1 bước tắt Secure DNS trên Chrome.
+  - **Share-to-AdFilter** cho YouTube/Chrome trên cả Android (`ACTION_SEND`) và iOS (`ShareExtension` + URL Scheme `adfilter://open`).
+  - **Opt-in Smart Audio Ad Muter (Android-only)** cho Spotify/SoundCloud/Tidal (mặc định TẮT, miễn trừ Podcast >= 5 phút, watchdog 45s, ẩn trên iOS theo Apple Sandbox).
 - **Trình duyệt Bảo vệ Tích hợp (Android & iOS):** Tiêm `mobile-inject.js` ở `document-start`, gỡ `adPlacements`/`playerAds`/`adSlots` khỏi YouTube Mobile và hỗ trợ Element Picker cảm ứng.
 - **Cập nhật Luật từ xa OTA An toàn (`ruleUpdater.ts`):** Xác minh mã băm toàn vẹn `SHA-256`, chữ ký `Ed25519` và tự động quay lui (`rollback`) nếu gói luật gặp lỗi.
 - **Đa ngôn ngữ (`vi`/`en`), Onboarding & Quyền riêng tư (`PRIVACY.md`):** Xử lý 100% thống kê DNS bằng Ring Buffer cục bộ, báo lỗi ẩn danh Opt-in mặc định TẮT, tuân thủ Google Play Data Safety & Apple App Privacy Labels.

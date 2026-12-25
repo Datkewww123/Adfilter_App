@@ -1,4 +1,5 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import {
   buildCanonicalPackPayload,
@@ -14,6 +15,11 @@ import {
   resetFallbackIosBlockerForTests,
 } from '../src/ios/iosBlockerBridge';
 import App from '../App';
+import {
+  getAppProtectionStatus,
+  resetFallbackAppProtectionForTests,
+} from '../src/media/appProtectionBridge';
+import { AppProtectionScreen } from '../src/screens/AppProtectionScreen';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
@@ -50,6 +56,7 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     resetFallbackVpnForTests();
     resetFallbackIosBlockerForTests();
     resetFallbackBillingForTests();
+    resetFallbackAppProtectionForTests();
   });
 
   test('SettingsScreen handles Quad9 DNS, domain/app whitelists add+remove, and keeps telemetry OFF by default', async () => {
@@ -651,6 +658,110 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
 
     await ReactTestRenderer.act(async () => {
       tree.unmount();
+    });
+  });
+
+  test('Phase 20.5 AppProtectionScreen handles DoH guard toggle, Share-to-AdFilter handoff, hides Audio Ad Muter on iOS, and works on Android with Podcast exemption', async () => {
+    const onOpenSharedUrl = jest.fn();
+    const onBack = jest.fn();
+    const originalOs = Platform.OS;
+
+    // 1. Trên iOS: ẩn Audio Ad Muter để tuân thủ Apple Sandbox / Rule 8
+    (Platform as { OS: string }).OS = 'ios';
+    let iosTree!: ReactTestRenderer.ReactTestRenderer;
+    try {
+      await ReactTestRenderer.act(async () => {
+        iosTree = ReactTestRenderer.create(
+          <AppProtectionScreen
+            language="vi"
+            onBack={onBack}
+            onOpenSharedUrl={onOpenSharedUrl}
+          />,
+        );
+      });
+      expect(
+        iosTree.root.findAllByProps({ testID: 'audio-ad-muter-switch' }),
+      ).toHaveLength(0);
+
+      // Bật/tắt DoH Bypass Guard & thử Share-to-AdFilter trên iOS
+      const dohSwitch = iosTree.root.findByProps({ testID: 'doh-bypass-guard-switch' });
+      expect(dohSwitch.props.value).toBe(true);
+      await ReactTestRenderer.act(async () => {
+        dohSwitch.props.onValueChange(false);
+      });
+      expect((await getAppProtectionStatus()).blockDohBypass).toBe(false);
+
+      await ReactTestRenderer.act(async () => {
+        iosTree.root.findByProps({ testID: 'test-share-youtube-button' }).props.onPress();
+      });
+      expect(onOpenSharedUrl).toHaveBeenCalledWith('https://m.youtube.com/watch?v=dQw4w9WgXcQ');
+    } finally {
+      await ReactTestRenderer.act(async () => {
+        iosTree?.unmount();
+      });
+    }
+
+    // 2. Trên Android: Audio Ad Muter mặc định TẮT (Opt-in), bật lên -> QC mute 0 -> Bài nhạc khôi phục -> Podcast miễn trừ
+    (Platform as { OS: string }).OS = 'android';
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    try {
+      await ReactTestRenderer.act(async () => {
+        tree = ReactTestRenderer.create(
+          <AppProtectionScreen
+            language="vi"
+            onBack={onBack}
+            onOpenSharedUrl={onOpenSharedUrl}
+          />,
+        );
+      });
+
+      const audioSwitch = tree.root.findByProps({ testID: 'audio-ad-muter-switch' });
+      expect(audioSwitch.props.value).toBe(false);
+      await ReactTestRenderer.act(async () => {
+        audioSwitch.props.onValueChange(true);
+      });
+
+      await ReactTestRenderer.act(async () => {
+        tree.root.findByProps({ testID: 'simulate-spotify-ad-button' }).props.onPress();
+      });
+      expect(
+        tree.root.findByProps({ testID: 'audio-muter-status-text' }).props.children,
+      ).toContain('ĐANG TẮT TIẾNG');
+      expect((await getAppProtectionStatus()).currentVolume).toBe(0);
+
+      await ReactTestRenderer.act(async () => {
+        tree.root.findByProps({ testID: 'simulate-spotify-song-button' }).props.onPress();
+      });
+      expect((await getAppProtectionStatus()).currentVolume).toBe(10);
+
+      await ReactTestRenderer.act(async () => {
+        tree.root.findByProps({ testID: 'simulate-spotify-podcast-button' }).props.onPress();
+      });
+      expect((await getAppProtectionStatus()).isAudioCurrentlyMuted).toBe(false);
+      expect((await getAppProtectionStatus()).currentVolume).toBe(10);
+    } finally {
+      await ReactTestRenderer.act(async () => {
+        tree?.unmount();
+      });
+      (Platform as { OS: string }).OS = originalOs;
+    }
+
+    // 3. BrowserScreen nhận initialUrl từ Share-to-AdFilter hiển thị đúng badge YouTube
+    let browserTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      browserTree = ReactTestRenderer.create(
+        <BrowserScreen initialUrl="https://m.youtube.com/watch?v=dQw4w9WgXcQ" />,
+      );
+    });
+    expect(
+      browserTree.root.findByProps({ testID: 'browser-url-input' }).props.value,
+    ).toBe('https://m.youtube.com/watch?v=dQw4w9WgXcQ');
+    expect(
+      browserTree.root.findByProps({ testID: 'browser-protection-badge' }).props.children,
+    ).toBe('YOUTUBE DEFUSER + COSMETIC');
+
+    await ReactTestRenderer.act(async () => {
+      browserTree.unmount();
     });
   });
 });

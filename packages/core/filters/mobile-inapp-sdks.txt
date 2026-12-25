@@ -1,56 +1,168 @@
-! AdFilter Mobile In-App Ad SDKs & Audio Ad Trackers Pack (v1.0.5)
+! AdFilter Mobile In-App Ad SDKs & Audio Ad Trackers Pack (v1.2.5)
 ! Chỉ chặn SDK quảng cáo in-app & tracker bên thứ ba trên cả Android và iOS.
-! Tuyệt đối KHÔNG chặn domain cốt lõi phát nhạc/video hay PROTECTED_DOMAINS (ngân hàng, OTP, SSO, thanh toán).
+! Tuyệt đối KHÔNG chặn domain cốt lõi phát nhạc/video (apresolve.spotify.com, spclient.wg.spotify.com,
+! audio-ak-spotify-com.akamaized.net, scdn.co gốc, youtube.com, googlevideo.com) hay PROTECTED_DOMAINS.
 
-! Google AdMob / AdServices
+! Google AdMob / AdServices / Firebase Ads
 ||googleadservices.com^
 ||adservice.google.com^
 ||pagead2.googlesyndication.com^
 ||googleads.g.doubleclick.net^
+||admob.com^
 ||app-measurement.com^
+||firebase-settings.crashlytics.com^
+||securepubads.g.doubleclick.net^
+||pubads.g.doubleclick.net^
+||adclick.g.doubleclick.net^
 
 ! AppLovin
 ||applovin.com^
 ||applvn.com^
 ||ms4.applovin.com^
 ||rt.applovin.com^
+||prod-mediate-events.applovin.com^
+||d.applovin.com^
+||vid.applovin.com^
 
 ! Unity Ads
 ||unityads.unity3d.com^
 ||auction.unityads.unity3d.com^
 ||config.unityads.unity3d.com^
 ||adserver.unityads.unity3d.com^
+||webview.unityads.unity3d.com^
+||cdp.cloud.unity3d.com^
+||events.unity3d.com^
 
 ! IronSource / Supersonic
 ||ironsrc.com^
+||ironsource.mobi^
 ||supersonicads.com^
 ||init.supersonicads.com^
 ||outcome-ssp.supersonicads.com^
+||logs.ironsrc.com^
+||ssric.ironsrc.com^
 
 ! Vungle / Liftoff
 ||vungle.com^
 ||ads.api.vungle.com^
 ||events.api.vungle.com^
 ||ingest.vungle.com^
+||config.ads.vungle.com^
+||liftoff.io^
+||liftoff-creatives.io^
 
 ! Pangle / TikTok Ads / ByteDance
 ||pangleglobal.com^
 ||pangle-ads.com^
+||pangle.io^
 ||ads-sg.tiktok.com^
+||ads.tiktok.com^
 ||analytics.tiktok.com^
+||log-va.tiktokv.com^
+||mon-va.byteoversea.com^
+||sf16-scmcdn-sg.ibytedtos.com^
+||bds.snssdk.com^
 
-! Mintegral / Chartboost / InMobi / Meta Audience Network
+! Mintegral / Rayjump / Mobvista
 ||mintegral.com^
+||mintegral.net^
 ||rayjump.com^
+||mobvista.com^
+||mtgglobals.com^
+
+! Chartboost / InMobi / Tapjoy / Smaato / Fyber / Start.io / Ogury / Bigo
 ||chartboost.com^
+||live.chartboost.com^
+||da.chartboost.com^
 ||inmobi.com^
+||inmobicdn.net^
+||telemetry.sdk.inmobi.com^
+||tapjoy.com^
+||tapjoyads.com^
+||rpc.tapjoy.com^
+||smaato.net^
+||soma.smaato.net^
+||fyber.com^
+||inner-active.mobi^
+||digitalturbine.com^
+||startappservice.com^
+||startappexchange.com^
+||start.io^
+||info.startappservice.com^
+||ogury.com^
+||presage.io^
+||bidmachine.io^
+||appodeal.com^
+||appodealx.com^
+||bigossp.com^
+||bigo-ads.com^
+||ad-assets.bigo.sg^
+||verve.com^
+||pubnative.net^
+||kidoz.net^
+||superawesome.tv^
+||pollfish.com^
+||ironsrc.mobi^
+||heyzap.com^
+||flurry.com^
+||ads.mopub.com^
+||mopub.com^
+||mobilefuse.com^
+||mfx.mobilefuse.com^
+||yieldlove.com^
+||loopme.com^
+||loopme.me^
+||admost.com^
+||yandexadexchange.net^
+||mobileads.yandex.ru^
+||ads.huawei.com^
+||metrics.data.hicloud.com^
+||logservice.hicloud.com^
+
+! Meta Audience Network
 ||an.facebook.com^
 ||audience.facebook.com^
+||graph-video.facebook.com^
+||pixel.facebook.com^
 
-! Spotify third-party ad & event trackers (không chặn apresolve/spclient/audio-ak)
+! Mobile Attribution & Telemetry SDKs
+||sdk.iad-01.braze.com^
+||sdk.iad-03.braze.com^
+||app-analytics-services.com^
+||events.appsflyer.com^
+||launches.appsflyer.com^
+||inapps.appsflyer.com^
+||app.adjust.com^
+||analytics.adjust.com^
+||api2.branch.io^
+||kochava.com^
+||control.kochava.com^
+||singular.net^
+||sdk-api-v1.singular.net^
+||tenjin.io^
+||tenjin.com^
+||gameanalytics.com^
+||api.gameanalytics.com^
+
+! Spotify third-party ad, banner & event trackers (KHÔNG chặn apresolve/spclient/audio-ak-spotify-com.akamaized.net/scdn.co gốc)
 ||adeventtracker.spotify.com^
 ||ads-fa.spotify.com^
-||adclick.g.doubleclick.net^
-||pubads.g.doubleclick.net^
-||log.spotify.com^
+||ads-akp.spotify.com^
 ||audio-ads.scdn.co^
+||audio4-fa.scdn.co^
+||analytics.spotify.com^
+||crashdump.spotify.com^
+||log.spotify.com^
+||log2.spotify.com^
+||pixel.spotify.com^
+||spclient-ads.spotify.com^
+||video-ads.spotify.com^
+||gabo-receiver-service.spotify.com^
+
+! YouTube third-party ad beacons (KHÔNG chặn youtube.com / googlevideo.com)
+||pagead2.googleadservices.com^
+||static.doubleclick.net^
+||m.doubleclick.net^
+||ad.youtube.com^
+||ads.youtube.com^
+||stats.g.doubleclick.net^

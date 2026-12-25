@@ -40,6 +40,9 @@ export interface ShieldPreferences {
   protectionLevel?: ProtectionLevel;
   customThreatCategories?: ThreatCategory[];
   customFilterLines?: string[];
+  launchIntoYoutubeMode?: boolean;
+  sponsorBlockEnabled?: boolean;
+  backgroundPlayEnabled?: boolean;
 }
 
 export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
@@ -57,6 +60,9 @@ export const DEFAULT_SHIELD_PREFERENCES: ShieldPreferences = {
   protectionLevel: 'basic',
   customThreatCategories: ['ads', 'trackers'],
   customFilterLines: [],
+  launchIntoYoutubeMode: false,
+  sponsorBlockEnabled: false,
+  backgroundPlayEnabled: true,
 };
 
 export interface DnsLogEntry {

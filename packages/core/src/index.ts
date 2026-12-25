@@ -61,5 +61,6 @@ export * from './tv/androidTvStoreAudit';
 export * from './cast/mediaStreamExtractor';
 export * from './cast/dlnaUpnpProtocol';
 export * from './cast/castSessionController';
+export * from './youtube/sponsorBlock';
 export * from './compile/android';
 export * from './compile/ios';

@@ -957,4 +957,124 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
       browserTree.unmount();
     });
   });
+
+  test('Phase 22.5 Live WebView uses clean User-Agent, bypasses accounts.google.com, supports YouTube Full-Screen floating shield menu & HomeScreen quick actions', async () => {
+    // 1. Live WebView trên BrowserScreen: User-Agent sạch không chứa '; wv' và bypass Google Login
+    let browserTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      browserTree = ReactTestRenderer.create(
+        <BrowserScreen initialUrl="https://m.youtube.com" />,
+      );
+    });
+    const liveWebView = browserTree.root.findByProps({ testID: 'browser-live-webview' });
+    expect(String(liveWebView.props.userAgent)).not.toContain('; wv');
+    expect(String(liveWebView.props.injectedJavaScriptBeforeContentLoaded)).toContain(
+      'stripYtAdsDeep',
+    );
+    expect(
+      liveWebView.props.onShouldStartLoadWithRequest({
+        url: 'https://googleads.g.doubleclick.net/pagead/id',
+      }),
+    ).toBe(false);
+    expect(
+      liveWebView.props.onShouldStartLoadWithRequest({
+        url: 'https://accounts.google.com/signin',
+      }),
+    ).toBe(true);
+
+    // Chuyển sang accounts.google.com -> bypass hoàn toàn script
+    await ReactTestRenderer.act(async () => {
+      browserTree.root
+        .findByProps({ testID: 'browser-url-input' })
+        .props.onChangeText('https://accounts.google.com');
+    });
+    await ReactTestRenderer.act(async () => {
+      browserTree.root.findByProps({ testID: 'browser-go-button' }).props.onPress();
+    });
+    expect(
+      String(
+        browserTree.root.findByProps({ testID: 'browser-live-webview' }).props
+          .injectedJavaScriptBeforeContentLoaded,
+      ),
+    ).toContain('injection bypassed');
+
+    await ReactTestRenderer.act(async () => {
+      browserTree.unmount();
+    });
+
+    // 2. YouTube Full-Screen Mode + Nút Khiên tròn nổi bật/tắt VPN tại chỗ & quay về dashboard
+    const onReturnHome = jest.fn();
+    const onToggleFullScreen = jest.fn();
+    let fullTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      fullTree = ReactTestRenderer.create(
+        <BrowserScreen
+          fullScreenMode
+          initialUrl="https://m.youtube.com"
+          onReturnHome={onReturnHome}
+          onToggleFullScreen={onToggleFullScreen}
+        />,
+      );
+    });
+    expect(fullTree.root.findByProps({ testID: 'youtube-fullscreen-webview' })).toBeDefined();
+    expect(fullTree.root.findAllByProps({ testID: 'floating-shield-menu' })).toHaveLength(0);
+
+    await ReactTestRenderer.act(async () => {
+      fullTree.root.findByProps({ testID: 'floating-shield-pill' }).props.onPress();
+    });
+    expect(fullTree.root.findByProps({ testID: 'floating-shield-menu' })).toBeDefined();
+
+    await ReactTestRenderer.act(async () => {
+      await fullTree.root.findByProps({ testID: 'floating-vpn-toggle-button' }).props.onPress();
+    });
+    expect((await getVpnSnapshot()).status).toBe('CONNECTED');
+
+    await ReactTestRenderer.act(async () => {
+      fullTree.root.findByProps({ testID: 'floating-return-home-button' }).props.onPress();
+    });
+    expect(onReturnHome).toHaveBeenCalledTimes(1);
+
+    await ReactTestRenderer.act(async () => {
+      fullTree.unmount();
+    });
+
+    // 3. HomeScreen quick actions & SettingsScreen launch-into-YouTube Opt-in toggle
+    const onOpenYt = jest.fn();
+    const onOpenSpotify = jest.fn();
+    let homeTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      homeTree = ReactTestRenderer.create(
+        <HomeScreen
+          language="vi"
+          onOpenYoutubeFullScreen={onOpenYt}
+          onOpenAppProtection={onOpenSpotify}
+        />,
+      );
+    });
+    await ReactTestRenderer.act(async () => {
+      homeTree.root.findByProps({ testID: 'home-open-youtube-fullscreen' }).props.onPress();
+      homeTree.root.findByProps({ testID: 'home-open-spotify-protection' }).props.onPress();
+    });
+    expect(onOpenYt).toHaveBeenCalledTimes(1);
+    expect(onOpenSpotify).toHaveBeenCalledTimes(1);
+    await ReactTestRenderer.act(async () => {
+      homeTree.unmount();
+    });
+
+    let settingsTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      settingsTree = ReactTestRenderer.create(<SettingsScreen language="vi" />);
+    });
+    const launchSwitch = settingsTree.root.findByProps({
+      testID: 'switch-launch-youtube-mode',
+    });
+    expect(launchSwitch.props.value).toBe(false);
+    await ReactTestRenderer.act(async () => {
+      launchSwitch.props.onValueChange(true);
+    });
+    expect((await getShieldPreferences()).launchIntoYoutubeMode).toBe(true);
+    await ReactTestRenderer.act(async () => {
+      settingsTree.unmount();
+    });
+  });
 });

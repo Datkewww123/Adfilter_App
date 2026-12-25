@@ -40,6 +40,7 @@ function App(): React.JSX.Element {
   const [showTvMode, setShowTvMode] = useState<boolean>(() => isRunningOnTvHardware());
   const [showTvBrowser, setShowTvBrowser] = useState<boolean>(false);
   const [showCastRemote, setShowCastRemote] = useState<boolean>(false);
+  const [showYoutubeFullScreen, setShowYoutubeFullScreen] = useState<boolean>(false);
   const [castTarget, setCastTarget] = useState<{ url: string; title: string } | null>(null);
   const [sharedBrowserUrl, setSharedBrowserUrl] = useState<string | undefined>(undefined);
 
@@ -97,6 +98,9 @@ function App(): React.JSX.Element {
       }
       if (prefs.onboardingCompleted) {
         setShowOnboarding(false);
+        if (prefs.launchIntoYoutubeMode) {
+          setShowYoutubeFullScreen(true);
+        }
       }
     });
     return () => {
@@ -222,16 +226,57 @@ function App(): React.JSX.Element {
     );
   }
 
+  if (showYoutubeFullScreen) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <BrowserScreen
+          language={language}
+          fullScreenMode
+          initialUrl={sharedBrowserUrl ?? 'https://m.youtube.com'}
+          onToggleFullScreen={(next) => {
+            setShowYoutubeFullScreen(next);
+            if (!next) {
+              setActiveTab('browser');
+            }
+          }}
+          onReturnHome={() => {
+            setShowYoutubeFullScreen(false);
+            setActiveTab('shield');
+          }}
+          onOpenAppProtection={() => {
+            setShowYoutubeFullScreen(false);
+            setShowAppProtection(true);
+          }}
+          onCastCurrentPage={(url, title) => {
+            setShowYoutubeFullScreen(false);
+            setCastTarget({ url, title });
+            setShowCastRemote(true);
+          }}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
 
       <View style={styles.screenArea}>
-        {activeTab === 'shield' && <HomeScreen language={language} />}
+        {activeTab === 'shield' && (
+          <HomeScreen
+            language={language}
+            onOpenYoutubeFullScreen={() => setShowYoutubeFullScreen(true)}
+            onOpenAppProtection={() => setShowAppProtection(true)}
+          />
+        )}
         {activeTab === 'browser' && (
           <BrowserScreen
             language={language}
             initialUrl={sharedBrowserUrl}
+            onToggleFullScreen={(next) => setShowYoutubeFullScreen(next)}
+            onReturnHome={() => setActiveTab('shield')}
+            onOpenAppProtection={() => setShowAppProtection(true)}
             onCastCurrentPage={(url, title) => {
               setCastTarget({ url, title });
               setShowCastRemote(true);

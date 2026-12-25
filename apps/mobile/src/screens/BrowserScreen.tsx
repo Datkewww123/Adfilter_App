@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -10,15 +10,27 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { WebView } from 'react-native-webview';
 import { type AppLanguage, getStrings } from '../i18n';
 import {
   type BrowserPageProtectionPlan,
+  CLEAN_MOBILE_USER_AGENTS,
+  type VpnSnapshot,
   addCustomCosmeticRule,
+  buildSponsorBlockPrivacyUrl,
+  extractYouTubeVideoId,
   getShieldPreferences,
+  getVpnSnapshot,
   inspectBrowserPageProtection,
+  parseSponsorBlockResponse,
   recordBrowserSelectorTelemetry,
   removeCustomCosmeticRule,
+  shouldInterceptWebViewRequest,
+  startVpnShield,
+  stopVpnShield,
   submitFeedbackReport,
+  subscribeVpnSnapshot,
+  updateYoutubeMediaPreferences,
 } from '../vpn/vpnBridge';
 
 const SAMPLE_SUB_REQUESTS: Record<string, string[]> = {
@@ -46,29 +58,58 @@ const QUICK_BOOKMARKS = [
 export interface BrowserScreenProps {
   language?: AppLanguage;
   initialUrl?: string;
+  fullScreenMode?: boolean;
   onCastCurrentPage?: (url: string, title: string) => void;
+  onToggleFullScreen?: (next: boolean) => void;
+  onReturnHome?: () => void;
+  onOpenAppProtection?: () => void;
 }
 
 export function BrowserScreen({
   language = 'vi',
   initialUrl,
+  fullScreenMode = false,
   onCastCurrentPage,
+  onToggleFullScreen,
+  onReturnHome,
+  onOpenAppProtection,
 }: BrowserScreenProps): React.JSX.Element {
   const strings = getStrings(language).browser;
+  const isEn = language === 'en';
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const startUrl = initialUrl?.trim() ? initialUrl.trim() : 'https://m.youtube.com';
+  const webViewRef = useRef<WebView | null>(null);
+
   const [urlInput, setUrlInput] = useState(startUrl);
   const [activeUrl, setActiveUrl] = useState(startUrl);
   const [pickerEnabled, setPickerEnabled] = useState(false);
   const [customSelectorInput, setCustomSelectorInput] = useState('');
   const [customRules, setCustomRules] = useState<string[]>([]);
+  const [whitelistedDomains, setWhitelistedDomains] = useState<string[]>([]);
   const [reportConsent, setReportConsent] = useState(false);
   const [reportStatus, setReportStatus] = useState<string | null>(null);
+  const [bgPlayEnabled, setBgPlayEnabled] = useState(true);
+  const [sponsorBlockEnabled, setSponsorBlockEnabled] = useState(false);
+  const [sponsorSkippedCount, setSponsorSkippedCount] = useState(0);
+  const [floatingMenuOpen, setFloatingMenuOpen] = useState(false);
+  const [vpnSnapshot, setVpnSnapshot] = useState<VpnSnapshot>({
+    status: 'DISCONNECTED',
+    blockedCount: 0,
+    allowedCount: 0,
+    loadedRulesCount: 0,
+    lastBlockedDomain: null,
+    errorMessage: null,
+  });
+
   const [plan, setPlan] = useState<BrowserPageProtectionPlan>(() =>
     inspectBrowserPageProtection(
       startUrl,
       SAMPLE_SUB_REQUESTS['m.youtube.com'],
       false,
+      {
+        enableBackgroundPlayGuard: true,
+        enableSponsorBlockBridge: false,
+      },
     ),
   );
 
@@ -80,12 +121,20 @@ export function BrowserScreen({
   }, [initialUrl]);
 
   const refreshPlan = useCallback(
-    (targetUrl: string, picker: boolean) => {
+    (
+      targetUrl: string,
+      picker: boolean,
+      bgPlay: boolean = bgPlayEnabled,
+      sponsorBlock: boolean = sponsorBlockEnabled,
+    ) => {
       const cleaned = targetUrl.trim().replace(/^https?:\/\//i, '').split('/')[0] ?? '';
       const subReqs = SAMPLE_SUB_REQUESTS[cleaned.toLowerCase()] ?? [
         'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js',
       ];
-      const nextPlan = inspectBrowserPageProtection(targetUrl, subReqs, picker);
+      const nextPlan = inspectBrowserPageProtection(targetUrl, subReqs, picker, {
+        enableBackgroundPlayGuard: bgPlay,
+        enableSponsorBlockBridge: sponsorBlock,
+      });
       setPlan(nextPlan);
       if (!nextPlan.isProtectedBankingOrSso && nextPlan.activeCosmeticSelectors.length > 0) {
         recordBrowserSelectorTelemetry(
@@ -96,7 +145,7 @@ export function BrowserScreen({
         );
       }
     },
-    [],
+    [bgPlayEnabled, sponsorBlockEnabled],
   );
 
   useEffect(() => {
@@ -104,23 +153,99 @@ export function BrowserScreen({
     void getShieldPreferences().then((prefs) => {
       if (!active) return;
       setCustomRules(prefs.customCosmeticSelectors ?? []);
+      setWhitelistedDomains(prefs.whitelistedDomains ?? []);
+      setBgPlayEnabled(prefs.backgroundPlayEnabled ?? true);
+      setSponsorBlockEnabled(Boolean(prefs.sponsorBlockEnabled));
+    });
+    void getVpnSnapshot()
+      .then((snap) => {
+        if (active) setVpnSnapshot(snap);
+      })
+      .catch(() => {});
+    const unsub = subscribeVpnSnapshot((snap) => {
+      if (active) setVpnSnapshot(snap);
     });
     return () => {
       active = false;
+      unsub();
     };
   }, []);
 
   useEffect(() => {
-    refreshPlan(activeUrl, pickerEnabled);
-  }, [activeUrl, pickerEnabled, refreshPlan]);
+    refreshPlan(activeUrl, pickerEnabled, bgPlayEnabled, sponsorBlockEnabled);
+  }, [activeUrl, pickerEnabled, bgPlayEnabled, sponsorBlockEnabled, refreshPlan]);
+
+  // SponsorBlock ẩn danh (chỉ gửi 4 ký tự đầu SHA-256) khi người dùng bật Opt-in
+  useEffect(() => {
+    if (!sponsorBlockEnabled) return;
+    const videoId = extractYouTubeVideoId(activeUrl);
+    if (!videoId) return;
+    let cancelled = false;
+
+    const loadSegments = async (): Promise<void> => {
+      try {
+        const res = await fetch(buildSponsorBlockPrivacyUrl(videoId));
+        if (!res.ok || cancelled) return;
+        const payload: unknown = await res.json();
+        const segments = parseSponsorBlockResponse(videoId, payload);
+        if (!cancelled && segments.length > 0) {
+          webViewRef.current?.injectJavaScript(
+            `window.__ADFILTER_SET_SPONSOR_SEGMENTS__ && window.__ADFILTER_SET_SPONSOR_SEGMENTS__(${JSON.stringify(segments)}); true;`,
+          );
+        }
+      } catch {
+        // Bỏ qua an toàn khi thiết bị offline hoặc API tạm thời không phản hồi
+      }
+    };
+
+    void loadSegments();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeUrl, sponsorBlockEnabled]);
+
+  const handleToggleVpnInline = async (): Promise<void> => {
+    try {
+      const next =
+        vpnSnapshot.status === 'CONNECTED'
+          ? await stopVpnShield()
+          : await startVpnShield();
+      setVpnSnapshot(next);
+    } catch {
+      // Giữ nguyên trạng thái hiện tại nếu người dùng hủy cấp quyền VPN
+    }
+  };
+
+  const handleToggleBgPlay = async (next: boolean): Promise<void> => {
+    setBgPlayEnabled(next);
+    await updateYoutubeMediaPreferences({ backgroundPlayEnabled: next });
+  };
+
+  const handleToggleSponsorBlock = async (next: boolean): Promise<void> => {
+    setSponsorBlockEnabled(next);
+    await updateYoutubeMediaPreferences({ sponsorBlockEnabled: next });
+  };
+
+  const handleWebViewMessage = (event: { nativeEvent: { data: string } }): void => {
+    try {
+      const msg = JSON.parse(event.nativeEvent.data) as { type?: string };
+      if (msg.type === 'SPONSOR_SKIPPED') {
+        setSponsorSkippedCount((prev) => prev + 1);
+      }
+    } catch {
+      // Bỏ qua payload không phải JSON nội bộ
+    }
+  };
 
   const handleNavigate = (): void => {
     const trimmed = urlInput.trim();
     if (!trimmed) return;
-    if (trimmed === activeUrl) {
-      refreshPlan(trimmed, pickerEnabled);
+    const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    if (normalized === activeUrl) {
+      refreshPlan(normalized, pickerEnabled);
     } else {
-      setActiveUrl(trimmed);
+      setUrlInput(normalized);
+      setActiveUrl(normalized);
     }
   };
 
@@ -161,6 +286,183 @@ export function BrowserScreen({
       setReportStatus(strings.feedbackInvalidUrl);
     }
   };
+
+  const cleanUserAgent =
+    Platform.OS === 'ios' ? CLEAN_MOBILE_USER_AGENTS.ios : CLEAN_MOBILE_USER_AGENTS.android;
+  const isVpnConnected = vpnSnapshot.status === 'CONNECTED';
+
+  if (fullScreenMode) {
+    return (
+      <View testID="youtube-fullscreen-container" style={styles.fullScreenContainer}>
+        <WebView
+          ref={webViewRef}
+          testID="youtube-fullscreen-webview"
+          source={{ uri: plan.url }}
+          userAgent={cleanUserAgent}
+          javaScriptEnabled
+          domStorageEnabled
+          sharedCookiesEnabled
+          thirdPartyCookiesEnabled
+          allowsInlineMediaPlayback
+          allowsPictureInPictureMediaPlayback
+          mediaPlaybackRequiresUserAction={false}
+          injectedJavaScriptBeforeContentLoaded={plan.injectedScript}
+          onShouldStartLoadWithRequest={(req: { url: string }) => {
+            const decision = shouldInterceptWebViewRequest(
+              req.url,
+              plan.host,
+              whitelistedDomains,
+            );
+            return !decision.shouldBlock;
+          }}
+          onMessage={handleWebViewMessage}
+          onNavigationStateChange={(nav: { url?: string }) => {
+            if (nav.url && nav.url !== activeUrl) {
+              setActiveUrl(nav.url);
+              setUrlInput(nav.url);
+            }
+          }}
+          style={[styles.fullScreenWebView, { marginTop: topInset }]}
+        />
+
+        <Pressable
+          testID="floating-shield-pill"
+          accessibilityRole="button"
+          accessibilityLabel={
+            isEn ? 'Open AdFilter quick shield menu' : 'Mở menu nhanh Khiên AdFilter'
+          }
+          onPress={() => setFloatingMenuOpen((prev) => !prev)}
+          style={[
+            styles.floatingPill,
+            { top: topInset + 10 },
+            isVpnConnected ? styles.floatingPillOn : styles.floatingPillOff,
+          ]}>
+          <Text style={styles.floatingPillText}>🛡️</Text>
+        </Pressable>
+
+        {floatingMenuOpen ? (
+          <View
+            testID="floating-shield-menu"
+            style={[styles.floatingMenu, { top: topInset + 62 }]}>
+            <Text style={styles.floatingMenuTitle}>
+              {isEn ? 'AdFilter Quick Control' : 'Điều khiển nhanh AdFilter'}
+            </Text>
+
+            <Pressable
+              testID="floating-vpn-toggle-button"
+              accessibilityRole="button"
+              onPress={() => {
+                void handleToggleVpnInline();
+              }}
+              style={[
+                styles.floatingActionBtn,
+                isVpnConnected ? styles.floatingActionOn : styles.floatingActionOff,
+              ]}>
+              <Text style={styles.floatingActionText}>
+                {isVpnConnected
+                  ? isEn
+                    ? 'DNS Shield: ON (Tap to pause)'
+                    : 'Khiên DNS Chrome: ĐANG BẬT (Chạm tắt)'
+                  : isEn
+                    ? 'DNS Shield: OFF (Tap for Chrome/apps)'
+                    : 'Khiên DNS Chrome: TẮT (Chạm bật đọc truyện)'}
+              </Text>
+            </Pressable>
+
+            <View style={styles.floatingSwitchRow}>
+              <Text style={styles.floatingSwitchLabel}>
+                {isEn ? 'Background Play' : 'Phát nền tắt màn hình'}
+              </Text>
+              <Switch
+                testID="floating-bg-play-switch"
+                value={bgPlayEnabled}
+                onValueChange={(val) => {
+                  void handleToggleBgPlay(val);
+                }}
+              />
+            </View>
+
+            <View style={styles.floatingSwitchRow}>
+              <Text style={styles.floatingSwitchLabel}>
+                {isEn
+                  ? `SponsorBlock (${sponsorSkippedCount})`
+                  : `SponsorBlock ẩn danh (${sponsorSkippedCount})`}
+              </Text>
+              <Switch
+                testID="floating-sponsorblock-switch"
+                value={sponsorBlockEnabled}
+                onValueChange={(val) => {
+                  void handleToggleSponsorBlock(val);
+                }}
+              />
+            </View>
+
+            {onToggleFullScreen ? (
+              <Pressable
+                testID="floating-switch-browser-button"
+                accessibilityRole="button"
+                onPress={() => {
+                  setFloatingMenuOpen(false);
+                  onToggleFullScreen(false);
+                }}
+                style={styles.floatingSecondaryBtn}>
+                <Text style={styles.floatingSecondaryText}>
+                  {isEn
+                    ? 'Open Browser Bar (Manga / News)'
+                    : 'Mở thanh địa chỉ (Đọc truyện / Báo)'}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {!plan.isProtectedBankingOrSso && onCastCurrentPage ? (
+              <Pressable
+                testID="floating-cast-button"
+                accessibilityRole="button"
+                onPress={() => {
+                  setFloatingMenuOpen(false);
+                  onCastCurrentPage(activeUrl, plan.host);
+                }}
+                style={styles.floatingSecondaryBtn}>
+                <Text style={styles.floatingSecondaryText}>
+                  {isEn ? 'Cast clean video to TV' : 'Cast video sạch lên Smart TV'}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {onOpenAppProtection ? (
+              <Pressable
+                testID="floating-spotify-button"
+                accessibilityRole="button"
+                onPress={() => {
+                  setFloatingMenuOpen(false);
+                  onOpenAppProtection();
+                }}
+                style={styles.floatingSecondaryBtn}>
+                <Text style={styles.floatingSecondaryText}>
+                  {isEn ? 'Spotify & Cross-App Shield' : 'Bảo vệ Spotify & Xuyên App'}
+                </Text>
+              </Pressable>
+            ) : null}
+
+            {onReturnHome ? (
+              <Pressable
+                testID="floating-return-home-button"
+                accessibilityRole="button"
+                onPress={() => {
+                  setFloatingMenuOpen(false);
+                  onReturnHome();
+                }}
+                style={styles.floatingSecondaryBtn}>
+                <Text style={styles.floatingSecondaryText}>
+                  {isEn ? '← Back to AdFilter Dashboard' : '← Về bảng điều khiển AdFilter'}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -209,6 +511,23 @@ export function BrowserScreen({
             <Text style={styles.bookmarkText}>{bm.label}</Text>
           </Pressable>
         ))}
+        {onToggleFullScreen ? (
+          <Pressable
+            testID="browser-fullscreen-youtube-button"
+            accessibilityRole="button"
+            accessibilityLabel={
+              isEn ? 'Open Clean YouTube Full-Screen' : 'Mở YouTube Sạch Full-Screen'
+            }
+            onPress={() => {
+              handleSelectBookmark('https://m.youtube.com');
+              onToggleFullScreen(true);
+            }}
+            style={styles.ytFullChip}>
+            <Text style={styles.ytFullChipText}>
+              {isEn ? '▶ Full-Screen YouTube' : '▶ YouTube Full-Screen'}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.viewportCard}>
@@ -231,6 +550,33 @@ export function BrowserScreen({
                   : strings.badgeCosmetic}
             </Text>
           </View>
+        </View>
+
+        <View style={styles.embeddedWebViewBox}>
+          <WebView
+            ref={webViewRef}
+            testID="browser-live-webview"
+            source={{ uri: plan.url }}
+            userAgent={cleanUserAgent}
+            javaScriptEnabled
+            domStorageEnabled
+            sharedCookiesEnabled
+            thirdPartyCookiesEnabled
+            allowsInlineMediaPlayback
+            allowsPictureInPictureMediaPlayback
+            mediaPlaybackRequiresUserAction={false}
+            injectedJavaScriptBeforeContentLoaded={plan.injectedScript}
+            onShouldStartLoadWithRequest={(req: { url: string }) => {
+              const decision = shouldInterceptWebViewRequest(
+                req.url,
+                plan.host,
+                whitelistedDomains,
+              );
+              return !decision.shouldBlock;
+            }}
+            onMessage={handleWebViewMessage}
+            style={styles.embeddedWebView}
+          />
         </View>
 
         <View style={styles.metricsRow}>
@@ -270,14 +616,14 @@ export function BrowserScreen({
             testID="browser-cast-button"
             accessibilityRole="button"
             accessibilityLabel={
-              language === 'en'
+              isEn
                 ? 'Cast clean video to TV (0s ads)'
                 : 'Cast lên TV (0s quảng cáo)'
             }
             onPress={() => onCastCurrentPage(activeUrl, plan.host)}
             style={[styles.goButton, { marginTop: 12, paddingVertical: 10, alignItems: 'center' }]}>
             <Text style={styles.goButtonText}>
-              {language === 'en'
+              {isEn
                 ? 'Cast to Smart TV (Cast / AirPlay 2 / DLNA)'
                 : 'Cast lên Smart TV (0s QC — Cast / AirPlay 2 / DLNA)'}
             </Text>
@@ -376,6 +722,97 @@ export function BrowserScreen({
 }
 
 const styles = StyleSheet.create({
+  fullScreenContainer: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+  fullScreenWebView: {
+    flex: 1,
+    backgroundColor: '#000000',
+  },
+  floatingPill: {
+    position: 'absolute',
+    right: 12,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    elevation: 6,
+  },
+  floatingPillOn: {
+    backgroundColor: 'rgba(6, 78, 59, 0.92)',
+    borderColor: '#10B981',
+  },
+  floatingPillOff: {
+    backgroundColor: 'rgba(30, 41, 59, 0.92)',
+    borderColor: '#64748B',
+  },
+  floatingPillText: {
+    fontSize: 20,
+  },
+  floatingMenu: {
+    position: 'absolute',
+    right: 12,
+    width: 280,
+    backgroundColor: 'rgba(15, 23, 42, 0.96)',
+    borderRadius: 16,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: '#334155',
+    elevation: 8,
+    gap: 8,
+  },
+  floatingMenuTitle: {
+    color: '#F8FAFC',
+    fontSize: 14,
+    fontWeight: '800',
+    marginBottom: 2,
+  },
+  floatingActionBtn: {
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+  },
+  floatingActionOn: {
+    backgroundColor: '#047857',
+  },
+  floatingActionOff: {
+    backgroundColor: '#334155',
+  },
+  floatingActionText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  floatingSwitchRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  floatingSwitchLabel: {
+    color: '#E2E8F0',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  floatingSecondaryBtn: {
+    backgroundColor: '#1E293B',
+    borderRadius: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#334155',
+    alignItems: 'center',
+  },
+  floatingSecondaryText: {
+    color: '#38BDF8',
+    fontSize: 12,
+    fontWeight: '700',
+  },
   container: {
     flex: 1,
     backgroundColor: '#0B1220',
@@ -440,6 +877,19 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
   },
+  ytFullChip: {
+    backgroundColor: '#1E3A8A',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#3B82F6',
+  },
+  ytFullChipText: {
+    color: '#FFFFFF',
+    fontSize: 11,
+    fontWeight: '700',
+  },
   viewportCard: {
     backgroundColor: '#111827',
     borderRadius: 16,
@@ -452,7 +902,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 14,
+    flexWrap: 'wrap',
+    gap: 6,
+    marginBottom: 12,
   },
   viewportHost: {
     color: '#F8FAFC',
@@ -477,6 +929,18 @@ const styles = StyleSheet.create({
     color: '#F8FAFC',
     fontSize: 10,
     fontWeight: '800',
+  },
+  embeddedWebViewBox: {
+    height: 260,
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: '#334155',
+    marginBottom: 12,
+    backgroundColor: '#000000',
+  },
+  embeddedWebView: {
+    flex: 1,
   },
   metricsRow: {
     flexDirection: 'row',

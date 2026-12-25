@@ -30,6 +30,7 @@ import {
   updateProtectionMode,
   updateTelemetryOptIn,
   updateUpstreamDns,
+  updateYoutubeMediaPreferences,
 } from '../vpn/vpnBridge';
 import { getEntitlementSnapshot } from '../billing/billingBridge';
 
@@ -359,6 +360,28 @@ export function SettingsScreen({
                 prefs.vietnamFilterEnabled,
                 val,
               );
+            }}
+          />
+        </View>
+
+        <View style={styles.switchRow}>
+          <View style={styles.switchTextBox}>
+            <Text style={styles.switchLabel}>
+              {language === 'en'
+                ? 'Launch directly into Clean YouTube'
+                : 'Mở thẳng YouTube Sạch Full-Screen khi khởi động'}
+            </Text>
+            <Text style={styles.switchHint}>
+              {language === 'en'
+                ? 'Tap the floating 🛡️ shield anytime to toggle DNS for Chrome/reading.'
+                : 'Chạm nút Khiên 🛡️ ở góc để bật/tắt VPN cho Chrome đọc truyện bất cứ lúc nào.'}
+            </Text>
+          </View>
+          <Switch
+            testID="switch-launch-youtube-mode"
+            value={Boolean(prefs.launchIntoYoutubeMode)}
+            onValueChange={val => {
+              void updateYoutubeMediaPreferences({ launchIntoYoutubeMode: val }).then(setPrefs);
             }}
           />
         </View>

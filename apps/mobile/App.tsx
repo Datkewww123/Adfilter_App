@@ -7,6 +7,7 @@ import {
 } from './src/media/appProtectionBridge';
 import { AppProtectionScreen } from './src/screens/AppProtectionScreen';
 import { BrowserScreen } from './src/screens/BrowserScreen';
+import { CastRemoteScreen } from './src/screens/CastRemoteScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { IosBlockerScreen } from './src/screens/IosBlockerScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
@@ -38,6 +39,8 @@ function App(): React.JSX.Element {
   const [showAppProtection, setShowAppProtection] = useState<boolean>(false);
   const [showTvMode, setShowTvMode] = useState<boolean>(() => isRunningOnTvHardware());
   const [showTvBrowser, setShowTvBrowser] = useState<boolean>(false);
+  const [showCastRemote, setShowCastRemote] = useState<boolean>(false);
+  const [castTarget, setCastTarget] = useState<{ url: string; title: string } | null>(null);
   const [sharedBrowserUrl, setSharedBrowserUrl] = useState<string | undefined>(undefined);
 
   const openSharedUrlInBrowser = useCallback((rawUrl: string): void => {
@@ -201,6 +204,24 @@ function App(): React.JSX.Element {
     );
   }
 
+  if (showCastRemote) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <CastRemoteScreen
+          language={language}
+          initialPageUrl={castTarget?.url}
+          initialPageTitle={castTarget?.title}
+          onBack={() => setShowCastRemote(false)}
+          onOpenSubscription={() => {
+            setShowCastRemote(false);
+            setShowSubscription(true);
+          }}
+        />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" />
@@ -208,7 +229,14 @@ function App(): React.JSX.Element {
       <View style={styles.screenArea}>
         {activeTab === 'shield' && <HomeScreen language={language} />}
         {activeTab === 'browser' && (
-          <BrowserScreen language={language} initialUrl={sharedBrowserUrl} />
+          <BrowserScreen
+            language={language}
+            initialUrl={sharedBrowserUrl}
+            onCastCurrentPage={(url, title) => {
+              setCastTarget({ url, title });
+              setShowCastRemote(true);
+            }}
+          />
         )}
         {activeTab === 'stats' && <StatsScreen language={language} />}
         {activeTab === 'settings' && (
@@ -220,6 +248,7 @@ function App(): React.JSX.Element {
             onOpenSubscription={() => setShowSubscription(true)}
             onOpenAppProtection={() => setShowAppProtection(true)}
             onOpenTvMode={() => setShowTvMode(true)}
+            onOpenCastRemote={() => setShowCastRemote(true)}
           />
         )}
       </View>

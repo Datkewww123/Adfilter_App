@@ -46,11 +46,13 @@ const QUICK_BOOKMARKS = [
 export interface BrowserScreenProps {
   language?: AppLanguage;
   initialUrl?: string;
+  onCastCurrentPage?: (url: string, title: string) => void;
 }
 
 export function BrowserScreen({
   language = 'vi',
   initialUrl,
+  onCastCurrentPage,
 }: BrowserScreenProps): React.JSX.Element {
   const strings = getStrings(language).browser;
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
@@ -262,6 +264,25 @@ export function BrowserScreen({
             onValueChange={setPickerEnabled}
           />
         </View>
+
+        {!plan.isProtectedBankingOrSso && onCastCurrentPage ? (
+          <Pressable
+            testID="browser-cast-button"
+            accessibilityRole="button"
+            accessibilityLabel={
+              language === 'en'
+                ? 'Cast clean video to TV (0s ads)'
+                : 'Cast lên TV (0s quảng cáo)'
+            }
+            onPress={() => onCastCurrentPage(activeUrl, plan.host)}
+            style={[styles.goButton, { marginTop: 12, paddingVertical: 10, alignItems: 'center' }]}>
+            <Text style={styles.goButtonText}>
+              {language === 'en'
+                ? 'Cast to Smart TV (Cast / AirPlay 2 / DLNA)'
+                : 'Cast lên Smart TV (0s QC — Cast / AirPlay 2 / DLNA)'}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={styles.card}>

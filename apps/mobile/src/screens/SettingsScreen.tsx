@@ -43,6 +43,7 @@ export interface SettingsScreenProps {
   onOpenSubscription?: () => void;
   onOpenAppProtection?: () => void;
   onOpenTvMode?: () => void;
+  onOpenCastRemote?: () => void;
 }
 
 export function SettingsScreen({
@@ -53,6 +54,7 @@ export function SettingsScreen({
   onOpenSubscription,
   onOpenAppProtection,
   onOpenTvMode,
+  onOpenCastRemote,
 }: SettingsScreenProps): React.JSX.Element {
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const t = getStrings(language).settings;
@@ -436,6 +438,19 @@ export function SettingsScreen({
               {language === 'en'
                 ? 'Android TV / Fire TV Mode (10-foot D-Pad)'
                 : 'Giao diện Android TV / Fire TV (10-foot D-Pad)'}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {onOpenCastRemote ? (
+          <Pressable
+            testID="open-cast-remote-button"
+            onPress={onOpenCastRemote}
+            style={styles.secondaryBtn}>
+            <Text style={styles.secondaryBtnText}>
+              {language === 'en'
+                ? 'Clean TV Casting (Google Cast / AirPlay 2 / DLNA)'
+                : 'Truyền phát sạch QC lên TV (Google Cast / AirPlay 2 / DLNA)'}
             </Text>
           </Pressable>
         ) : null}

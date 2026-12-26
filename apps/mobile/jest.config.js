@@ -4,6 +4,7 @@ module.exports = {
   preset: '@react-native/jest-preset',
   moduleNameMapper: {
     '^@adfilter/core$': path.resolve(__dirname, '../../packages/core/src/index.ts'),
+    '^react-native-webview$': path.resolve(__dirname, '__mocks__/react-native-webview.tsx'),
   },
   transform: {
     '^.+\\.(js|jsx|ts|tsx)$': [

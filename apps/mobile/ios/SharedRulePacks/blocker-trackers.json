@@ -1,6 +1,375 @@
 [
   {
     "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?google-analytics\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?google-analytics\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?doubleverify\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?doubleverify\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?mixpanel\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?mixpanel\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?amplitude\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?amplitude\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?heapanalytics\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?heapanalytics\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?kissmetrics\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?kissmetrics\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?sentry\\.io[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?sentry\\.io[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pixel\\.wp\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pixel\\.wp\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.twitter\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.twitter\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ],
+      "load-type": [
+        "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.tiktok\\.com[/:?&=]",
       "resource-type": [
         "script",
@@ -36,6 +405,251 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?telemetry\\.sdk\\.inmobi\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?telemetry\\.sdk\\.inmobi\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.data\\.hicloud\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.data\\.hicloud\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pixel\\.facebook\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pixel\\.facebook\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?app-analytics-services\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?app-analytics-services\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.adjust\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.adjust\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?gameanalytics\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?gameanalytics\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?api\\.gameanalytics\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?api\\.gameanalytics\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+://+([^:/]+\\.)?adeventtracker\\.spotify\\.com[/:?&=]",
       "resource-type": [
         "script",
@@ -54,6 +668,76 @@
   {
     "trigger": {
       "url-filter": "^[^:]+://+([^:/]+\\.)?adeventtracker\\.spotify\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.spotify\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.spotify\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pixel\\.spotify\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?pixel\\.spotify\\.com[/:?&=]",
       "resource-type": [
         "document"
       ],

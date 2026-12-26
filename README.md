@@ -1,11 +1,11 @@
-# AdFilter Mobile (`v1.2.0`)
+# AdFilter Mobile (`v1.2.5`)
 
-![Version](https://img.shields.io/badge/version-1.2.0-emerald)
+![Version](https://img.shields.io/badge/version-1.2.5-emerald)
 
 Ứng dụng chặn quảng cáo đa nền tảng **Android, iOS & Smart TV** xây dựng bằng **TypeScript + React Native** (kèm Native `VpnService` trên Android, Trình duyệt tích hợp `WebView` / `WKWebView`, 4 gói **Safari Content Blocker**, **Safari Web Extension MV3** và **DNS-over-HTTPS** trên iOS).
 
 ## Trạng thái dự án
-- **Phiên bản hiện tại:** `1.2.0` (**Giai đoạn F — Phase 22: Truyền phát Video sạch QC lên MỌI TV: Google Cast, AirPlay 2 & DLNA**, nối tiếp Phase 20.5 `v1.0.5` và Phase 21 `v1.1.0`)
+- **Phiên bản hiện tại:** `1.2.5` (**Phase 22.5: YouTube 0s QC Full-Screen `react-native-webview`, Spotify Real-Time Ad Shield & Bộ lọc DNS 343+ miền**)
 
 ## Tính năng chính
 - **Khiên VPN DNS Cục bộ (Android):** Chặn quảng cáo và trình theo dõi toàn hệ thống ở tầng DNS (`0.0.0.0` / `NXDOMAIN`) Dual-Stack IPv4/IPv6 không làm chậm băng thông, hỗ trợ tự động khôi phục sau khi khởi động lại máy (`BootCompletedReceiver`).
@@ -14,6 +14,10 @@
   - **Safari Web Extension (MV3)** tiêm Cosmetic CSS & YouTube Mobile Ad Defuser ở `document_start`, tự động bỏ qua Ngân hàng/Thanh toán/SSO.
   - **DNS-over-HTTPS (`NEDNSSettingsManager` & `.mobileconfig`)** chặn tên miền quảng cáo cho mọi ứng dụng ngoài Safari mà không cần VPN MITM.
   - **In-App Browser `WKWebView`** nạp `WKUserScript` + `WKContentRuleList`.
+- **YouTube 0s QC Full-Screen, Spotify Real-Time & DNS 343+ miền (Phase 22.5 — `v1.2.5`):**
+  - Chạy **`react-native-webview` thật** tải trực tiếp `m.youtube.com` Full-Screen (User-Agent sạch không `; wv`, bypass 0 can thiệp `accounts.google.com`, đồng bộ 100% tài khoản Google), diệt QC 3 lớp, **SponsorBlock hash-prefix ẩn danh** (Opt-in), phát nền và **Nút Khiên tròn nổi (`🛡️`)** bật/tắt DNS tại chỗ cho Chrome đọc truyện.
+  - Mở rộng bộ lọc lên **343 miền DNS Android** & 4 gói iOS JSON (giữ mở miền phát nhạc lõi Spotify và 20 miền ngân hàng).
+  - Nâng cấp `AdAudioMuteService.kt` lắng nghe `MediaSessionManager` **real-time** trên Android.
 - **Truyền phát Video sạch QC lên MỌI TV (Phase 22 — `v1.2.0`):**
   - Dò luồng `.m3u8` / `.mp4` sạch (lọc chèn QC SCTE-35/HLS), bắn trực tiếp qua **Google Cast**, **Apple AirPlay 2 (`AVRoutePickerView`)** và **DLNA/UPnP** (khóa IP LAN RFC1918 chống SSRF).
   - Giao diện **Remote Control (`CastRemoteScreen.tsx`)**: tua `-15s/+15s`, âm lượng, phụ đề, tự chuyển tập và tự ẩn nút Cast trên trang ngân hàng/SSO.
@@ -35,7 +39,8 @@ pnpm install
 pnpm verify                     # Chạy tsc --noEmit + vitest (core) + jest (mobile)
 pnpm tv:check                   # Kiểm định Android TV / Fire TV (manifest, banner 320x180, RAM thấp)
 pnpm cast:check                 # Kiểm định Clean Cast / AirPlay 2 / DLNA & chống SSRF
-pnpm verify:all                 # Chạy đủ 14 cổng kiểm định chất lượng & bảo mật
+pnpm media:check                # Kiểm định bộ lọc DNS >= 300 miền, YouTube WebView Pro & Spotify real-time
+pnpm verify:all                 # Chạy đủ 15 cổng kiểm định chất lượng & bảo mật
 pnpm compile:mobile             # Xuất rule cho Android (assets/blocklist.txt) và 4 gói iOS (SharedRulePacks/blocker-*.json)
 pnpm -F AdFilterMobile android  # Chạy ứng dụng lên máy ảo hoặc thiết bị Android
 ```

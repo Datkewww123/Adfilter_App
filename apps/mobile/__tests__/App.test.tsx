@@ -21,7 +21,7 @@ describe('AdFilterMobile Onboarding, i18n, 4-Tab App & OTA Bridge', () => {
     let tree!: ReactTestRenderer.ReactTestRenderer;
 
     await ReactTestRenderer.act(async () => {
-      tree = ReactTestRenderer.create(<App />);
+      tree = ReactTestRenderer.create(<App initialShowOnboarding />);
     });
 
     // Bước 1: Kiểm tra màn hình Onboarding & chuyển ngôn ngữ sang English rồi về Tiếng Việt

@@ -13,6 +13,7 @@ data class ShieldPrefsData(
   val whitelistedApps: List<String>,
   val customCosmeticSelectors: List<String>,
   val blockDohBypass: Boolean = true,
+  val launchIntoYoutubeMode: Boolean = true,
 ) {
   fun toWritableMap(): WritableMap {
     val map = Arguments.createMap()
@@ -20,6 +21,7 @@ data class ShieldPrefsData(
     map.putBoolean("vietnamFilterEnabled", vietnamFilterEnabled)
     map.putBoolean("autoStartOnBoot", autoStartOnBoot)
     map.putBoolean("blockDohBypass", blockDohBypass)
+    map.putBoolean("launchIntoYoutubeMode", launchIntoYoutubeMode)
     map.putString("upstreamDns", upstreamDns)
 
     val domainsArray = Arguments.createArray()
@@ -54,6 +56,7 @@ object VpnPreferencesStore {
   private const val KEY_CUSTOM_COSMETIC = "custom_cosmetic_selectors"
   private const val KEY_WAS_VPN_ACTIVE = "was_vpn_active"
   private const val KEY_BLOCK_DOH_BYPASS = "block_doh_bypass"
+  private const val KEY_LAUNCH_YOUTUBE_MODE = "launch_into_youtube_mode"
 
   private val FORBIDDEN_SELECTORS =
     setOf("#movie_player", "video", "body", "html", "head", "main", "#app", "#root")
@@ -88,6 +91,7 @@ object VpnPreferencesStore {
       whitelistedApps = apps,
       customCosmeticSelectors = cosmetic,
       blockDohBypass = p.getBoolean(KEY_BLOCK_DOH_BYPASS, true),
+      launchIntoYoutubeMode = p.getBoolean(KEY_LAUNCH_YOUTUBE_MODE, true),
     )
   }
 
@@ -193,6 +197,11 @@ object VpnPreferencesStore {
 
   fun setBlockDohBypass(context: Context, enabled: Boolean): ShieldPrefsData {
     prefs(context).edit().putBoolean(KEY_BLOCK_DOH_BYPASS, enabled).apply()
+    return load(context)
+  }
+
+  fun setLaunchIntoYoutubeMode(context: Context, enabled: Boolean): ShieldPrefsData {
+    prefs(context).edit().putBoolean(KEY_LAUNCH_YOUTUBE_MODE, enabled).apply()
     return load(context)
   }
 

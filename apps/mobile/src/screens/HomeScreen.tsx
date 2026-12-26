@@ -33,9 +33,15 @@ const INITIAL_SNAPSHOT: VpnSnapshot = {
 
 export interface HomeScreenProps {
   language?: AppLanguage;
+  onOpenYoutubeFullScreen?: () => void;
+  onOpenAppProtection?: () => void;
 }
 
-export function HomeScreen({ language = 'vi' }: HomeScreenProps): React.JSX.Element {
+export function HomeScreen({
+  language = 'vi',
+  onOpenYoutubeFullScreen,
+  onOpenAppProtection,
+}: HomeScreenProps): React.JSX.Element {
   const strings = getStrings(language).home;
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const [snapshot, setSnapshot] = useState<VpnSnapshot>(INITIAL_SNAPSHOT);
@@ -175,6 +181,43 @@ export function HomeScreen({ language = 'vi' }: HomeScreenProps): React.JSX.Elem
           <Text style={styles.statLabel}>{strings.statProtectedDomains}</Text>
         </View>
       </View>
+
+      {onOpenYoutubeFullScreen || onOpenAppProtection ? (
+        <View style={styles.quickActionsRow}>
+          {onOpenYoutubeFullScreen ? (
+            <Pressable
+              testID="home-open-youtube-fullscreen"
+              accessibilityRole="button"
+              accessibilityLabel={
+                language === 'en'
+                  ? 'Open Clean YouTube Full-Screen'
+                  : 'Mở YouTube Sạch Full-Screen'
+              }
+              onPress={onOpenYoutubeFullScreen}
+              style={[styles.quickActionBtn, styles.quickActionYt]}>
+              <Text style={styles.quickActionText}>
+                {language === 'en' ? '▶ Clean YouTube (0s Ads)' : '▶ YouTube Sạch (0s QC)'}
+              </Text>
+            </Pressable>
+          ) : null}
+          {onOpenAppProtection ? (
+            <Pressable
+              testID="home-open-spotify-protection"
+              accessibilityRole="button"
+              accessibilityLabel={
+                language === 'en'
+                  ? 'Spotify and Cross-App Protection'
+                  : 'Bảo vệ Spotify và Xuyên App'
+              }
+              onPress={onOpenAppProtection}
+              style={[styles.quickActionBtn, styles.quickActionSpotify]}>
+              <Text style={styles.quickActionText}>
+                {language === 'en' ? '🎵 Spotify & Apps' : '🎵 Spotify & Xuyên App'}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       <View style={styles.checkerCard}>
         <Text style={styles.checkerTitle}>{strings.checkerTitle}</Text>
@@ -327,6 +370,34 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: 11,
     color: '#94A3B8',
+    textAlign: 'center',
+  },
+  quickActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 20,
+  },
+  quickActionBtn: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  quickActionYt: {
+    backgroundColor: '#1E3A8A',
+    borderColor: '#3B82F6',
+  },
+  quickActionSpotify: {
+    backgroundColor: '#064E3B',
+    borderColor: '#10B981',
+  },
+  quickActionText: {
+    color: '#F8FAFC',
+    fontSize: 12,
+    fontWeight: '800',
     textAlign: 'center',
   },
   checkerCard: {

@@ -8,6 +8,7 @@ services:
     environment:
       API_DOMAIN: ${API_DOMAIN:-api.adfilter.app}
       OTA_DOMAIN: ${OTA_DOMAIN:-ota.adfilter.app}
+      SMART_DNS_DOMAIN: ${SMART_DNS_DOMAIN:-dns.adfilter.app}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ota_packs:/srv/ota:ro
@@ -18,6 +19,38 @@ services:
     depends_on:
       api:
         condition: service_started
+      smart-dns:
+        condition: service_started
+
+  smart-dns:
+    image: ghcr.io/datkewww123/adfilter-smart-dns:${ADFILTER_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    read_only: true
+    user: "10001:10001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+      - "853:853/tcp"
+    expose:
+      - "8053"
+    environment:
+      SMART_DNS_DOH_PORT: "8053"
+      SMART_DNS_UDP_PORT: "53"
+      SMART_DNS_DOT_PORT: "853"
+      SMART_DNS_RATE_LIMIT_QPS: ${SMART_DNS_RATE_LIMIT_QPS:-120}
+      SMART_DNS_LINK_SECRET: ${SMART_DNS_LINK_SECRET:?SMART_DNS_LINK_SECRET is required}
+      SMART_DNS_UPSTREAM_HOST: ${SMART_DNS_UPSTREAM_HOST:-1.1.1.1}
+    networks:
+      - edge
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
 
   api:
     image: ghcr.io/datkewww123/adfilter-api:${ADFILTER_IMAGE_TAG:-latest}

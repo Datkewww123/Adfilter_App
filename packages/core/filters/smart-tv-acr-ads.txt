@@ -1,0 +1,91 @@
+! AdFilter Smart TV Ads & ACR Telemetry Filter List (Phase 23 - v1.3.0)
+! Chặn quảng cáo màn hình chính & thu thập ACR trên Smart TV.
+! KHÔNG chặn NTP, cập nhật firmware, dịch vụ streaming cốt lõi hoặc PROTECTED_DOMAINS.
+
+! --- Samsung Tizen (Smart Hub Ads & ACR) ---
+||ads.samsung.com^
+||samsungads.com^
+||samsungacr.com^
+||ad.samsungadhub.com^
+||gpm.samsungqbe.com^
+||log-config.samsungacr.com^
+||events.samsungads.com^
+||config.samsungads.com^
+||acr0.samsungcloudsolution.com^
+||lcprd1.samsungcloudsolution.net^
+||osb-apps.samsungqbe.com^
+||osb-v2.samsungqbe.com^
+||noticefile.samsungcloudsolution.com^
+||vdterms.samsungcloudsolution.com^
+||samsungrm.net^
+||metrics.samsung.com^
+||analytics.samsungknox.com^
+||game.internetat.tv^
+
+! --- LG webOS (Home Banner & LivePlus ACR) ---
+||lgad.cjpowercast.com^
+||lgsmartad.com^
+||us.ad.lgsmartad.com^
+||eu.ad.lgsmartad.com^
+||kr.ad.lgsmartad.com^
+||kic.ad.lgsmartad.com^
+||ad.lgappstv.com^
+||us.ibs.lgappstv.com^
+||aic.recommend.lgtvcommon.com^
+||aic.api.adts.lgtvcommon.com^
+||aic.cdpbeacon.lgtvcommon.com^
+||rdx2.lgtvsdp.com^
+||yumenetworks.com^
+||smartclip.net^
+||smartclip.com^
+||ngfts.lge.com^
+
+! --- Roku (Home Ads & ACR) ---
+||ads.roku.com^
+||p.ads.roku.com^
+||cooper.logs.roku.com^
+||scribe.logs.roku.com^
+||traces.sr.roku.com^
+||amarillo.logs.roku.com^
+||austin.logs.roku.com^
+||liberty.logs.roku.com^
+||cloudservices.roku.com^
+||display.ravm.tv^
+||ravm.tv^
+||customer-feedbacks.web.roku.com^
+
+! --- Hisense Vidaa ---
+||ad.vidaa.com^
+||ads.vidaa.com^
+||telemetry.vidaa.com^
+||log.vidaa.com^
+||unified-ter-na.vidaahub.com^
+||ad.hisense.com^
+||metrics.hisense.com^
+||ads.aimitv.com^
+
+! --- Vizio Inscape & Samba TV ACR ---
+||inscape.tv^
+||t.inscape.tv^
+||data.inscape.tv^
+||tvinteractive.tv^
+||cognitivlabs.com^
+||samba.tv^
+||ads.samba.tv^
+||preferences.samba.tv^
+||sambavideo.com^
+||flingo.tv^
+
+! --- Sony Bravia & Amazon Fire TV Ads / Telemetry ---
+||ssm1.internet.sony.tv^
+||ssm2.internet.sony.tv^
+||ssm3.internet.sony.tv^
+||metrics.sony.com^
+||analytics.sony.tv^
+||ad.sony.tv^
+||mads.amazon.com^
+||device-metrics-us.amazon.com^
+||device-metrics-us-2.amazon.com^
+||unagi-na.amazon.com^
+||aax-us-east.amazon-adsystem.com^
+||advertising.amazon.com^

@@ -58,6 +58,7 @@ export * from './release/smartTvReadiness';
 export * from './tv/tvFocusNavigation';
 export * from './tv/tvLowRamProfile';
 export * from './tv/androidTvStoreAudit';
+export * from './tv/smartTvStorePackagingAudit';
 export * from './cast/mediaStreamExtractor';
 export * from './cast/dlnaUpnpProtocol';
 export * from './cast/castSessionController';

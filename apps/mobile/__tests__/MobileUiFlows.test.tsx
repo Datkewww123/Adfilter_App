@@ -28,6 +28,7 @@ import { resetSmartDnsStateForTests } from '../src/smartDns/smartDnsBridge';
 import { TvBrowserScreen } from '../src/screens/TvBrowserScreen';
 import { TvHomeScreen } from '../src/screens/TvHomeScreen';
 import { resetFallbackTvForTests } from '../src/tv/tvBridge';
+import { resetTvOsSyncForTests } from '../src/tv/tvOsSyncBridge';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { SettingsScreen } from '../src/screens/SettingsScreen';
 import { StatsScreen } from '../src/screens/StatsScreen';
@@ -65,6 +66,7 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     resetFallbackBillingForTests();
     resetFallbackAppProtectionForTests();
     resetFallbackTvForTests();
+    resetTvOsSyncForTests();
     resetFallbackCastForTests();
     resetSmartDnsStateForTests();
   });
@@ -1156,6 +1158,14 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     expect(
       tree.root.findByProps({ testID: 'smart-dns-feedback' }).props.children,
     ).toContain('PROTECTED_DOMAINS');
+
+    // Phase 24: Đồng bộ cấu hình Smart DNS sang Apple TV qua iCloud KVS
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'smart-dns-icloud-sync-button' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'smart-dns-feedback' }).props.children,
+    ).toContain('iCloud KVS');
 
     // 3. Duyệt qua hướng dẫn Samsung, LG, Apple TV và Router Viettel / FPT / VNPT
     await ReactTestRenderer.act(async () => {

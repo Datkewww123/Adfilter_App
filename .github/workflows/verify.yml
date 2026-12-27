@@ -28,6 +28,7 @@ jobs:
       - run: pnpm cast:check
       - run: pnpm media:check
       - run: pnpm smartdns:check
+      - run: pnpm tvstore:check
       - name: Validate Mobile Rule Pack Artifacts (Android & iOS)
         run: |
           node -e "

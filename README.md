@@ -1,11 +1,11 @@
-# AdFilter Mobile (`v1.3.0`)
+# AdFilter Ecosystem (`v2.0.0`)
 
-![Version](https://img.shields.io/badge/version-1.3.0-emerald)
+![Version](https://img.shields.io/badge/version-2.0.0-emerald)
 
 Ứng dụng chặn quảng cáo đa nền tảng **Android, iOS & Smart TV** xây dựng bằng **TypeScript + React Native** (kèm Native `VpnService` trên Android, Trình duyệt tích hợp `WebView` / `WKWebView`, 4 gói **Safari Content Blocker**, **Safari Web Extension MV3** và **DNS-over-HTTPS** trên iOS).
 
 ## Trạng thái dự án
-- **Phiên bản hiện tại:** `1.3.0` (**Phase 23: AdFilter Smart DNS cho toàn bộ Smart TV & Router gia đình — DoH/DoT/UDP 53, QR Linked IP & 405 miền lọc**)
+- **Phiên bản hiện tại:** `2.0.0` (**Hoàn tất 24/24 Phase — Mobile Android/iOS + Hệ sinh thái Smart TV: Android TV, Fire TV, Cast/AirPlay/DLNA, Smart DNS, Samsung Tizen `.wgt`, LG webOS `.ipk` & Apple tvOS**)
 
 ## Tính năng chính
 - **Khiên VPN DNS Cục bộ (Android):** Chặn quảng cáo và trình theo dõi toàn hệ thống ở tầng DNS (`0.0.0.0` / `NXDOMAIN`) Dual-Stack IPv4/IPv6 không làm chậm băng thông, hỗ trợ tự động khôi phục sau khi khởi động lại máy (`BootCompletedReceiver`).
@@ -14,6 +14,10 @@
   - **Safari Web Extension (MV3)** tiêm Cosmetic CSS & YouTube Mobile Ad Defuser ở `document_start`, tự động bỏ qua Ngân hàng/Thanh toán/SSO.
   - **DNS-over-HTTPS (`NEDNSSettingsManager` & `.mobileconfig`)** chặn tên miền quảng cáo cho mọi ứng dụng ngoài Safari mà không cần VPN MITM.
   - **In-App Browser `WKWebView`** nạp `WKUserScript` + `WKContentRuleList`.
+- **Đóng gói App gốc Samsung Tizen, LG webOS & Apple tvOS (Phase 24 — `v2.0.0`):**
+  - `apps/tv-web`: 10-foot UI 1920×1080, mã ghép nối Smart DNS 6 ký tự, thống kê QC đã chặn, **Custom Cast Receiver**, **Samsung One Remote** (`10009`/`10252`) & **LG Magic Remote** (`461`/`cursorStateChange`), staging đóng gói `.wgt`/`.ipk` (`pnpm package:tv`).
+  - `apps/mobile/ios/AdFilterTVOS`: Đồng bộ iCloud KVS (`NSUbiquitousKeyValueStore`) giữa iPhone & Apple TV + `AVPlayer` / AirPlay 2 receiver.
+  - Hồ sơ nộp 3 chợ TV: `docs/SMART_TV_STORE_SUBMISSION_v2.md` & tổng kết phát hành `docs/RELEASE_NOTES_v2.0.0.md`.
 - **AdFilter Smart DNS cho Smart TV & Router gia đình (Phase 23 — `v1.3.0`):**
   - Mở rộng `smart-tv-acr-ads.txt` (nâng bộ lọc Android lên **405 miền**, `0%` chặn nhầm `PROTECTED_DOMAINS`, NTP, cập nhật firmware và streaming).
   - Dịch vụ `server/smart-dns` (Node.js 22 built-in): UDP 53, DoH `/dns-query`, DoT 853, chống open-resolver (`LinkedIpRegistry`), chống khuếch đại `ANY`, giới hạn tốc độ `120 qps / subnet` (`/24` & `/56`), Prometheus `/metrics`, 0 lưu nhật ký truy vấn.
@@ -45,7 +49,9 @@ pnpm tv:check                   # Kiểm định Android TV / Fire TV (manifest,
 pnpm cast:check                 # Kiểm định Clean Cast / AirPlay 2 / DLNA & chống SSRF
 pnpm media:check                # Kiểm định bộ lọc DNS >= 300 miền, YouTube WebView Pro & Spotify real-time
 pnpm smartdns:check             # Kiểm định Smart TV/ACR filter, anti-open-resolver, DoH/DoT/UDP & 9 hướng dẫn
-pnpm verify:all                 # Chạy đủ 16 cổng kiểm định chất lượng & bảo mật
+pnpm package:tv                 # Đóng gói staging Samsung Tizen (.wgt) & LG webOS (.ipk)
+pnpm tvstore:check              # Kiểm định hồ sơ đóng gói 3 chợ TV (Tizen, webOS, Apple tvOS)
+pnpm verify:all                 # Chạy đủ 17 cổng kiểm định chất lượng & bảo mật
 pnpm compile:mobile             # Xuất rule cho Android (assets/blocklist.txt) và 4 gói iOS (SharedRulePacks/blocker-*.json)
 pnpm -F AdFilterMobile android  # Chạy ứng dụng lên máy ảo hoặc thiết bị Android
 ```

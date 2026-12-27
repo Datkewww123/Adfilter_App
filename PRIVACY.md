@@ -63,3 +63,7 @@
 - **0 nhật ký lịch sử truy vấn tên miền:** Máy chủ `server/smart-dns` (UDP 53 / DoH / DoT) **không ghi lại tên miền người dùng hoặc Smart TV đã truy cập**; chỉ ghi bộ đếm tổng ẩn danh (số truy vấn chặn/cho qua/từ chối/latency p95) phục vụ vận hành.
 - **Linked IP tạm thời & chống Open-Resolver:** Khi người dùng chủ động liên kết IP mạng nhà (bằng mã QR hoặc nút 1 chạm), hệ thống chỉ lưu ánh xạ tạm thời `IP → profileId` có thời hạn TTL (mặc định 24 giờ) và tự xóa khi hết hạn hoặc khi người dùng bấm **Gỡ IP**. Mọi IP chưa liên kết đều bị từ chối bằng `REFUSED`.
 - **Đồng bộ Whitelist an toàn:** Chỉ đồng bộ danh sách tên miền ngoại lệ người dùng chủ động chọn (tối đa 500 miền/hồ sơ) và luôn bảo toàn 100% `PROTECTED_DOMAINS` (ngân hàng, thanh toán, SSO) cùng các miền cập nhật/NTP cốt lõi của TV.
+
+## 13. Ứng dụng Smart TV gốc — Samsung Tizen, LG webOS & Apple tvOS (Phase 24 — `v2.0.0`)
+- **TV Web App (`apps/tv-web` — `.wgt` / `.ipk`):** Hoạt động 100% như ứng dụng ghép nối Smart DNS & Custom Cast Receiver cục bộ; không theo dõi thói quen xem, không lưu cookie đăng nhập, từ chối mọi URL thuộc `PROTECTED_DOMAINS`.
+- **Apple tvOS (`NSUbiquitousKeyValueStore` / iCloud KVS):** Chỉ đồng bộ **mã ghép nối 6 ký tự**, `profileId` và danh sách **whitelist tên miền ngoại lệ** giữa iPhone và Apple TV thuộc cùng tài khoản iCloud của người dùng (lọc bỏ `PROTECTED_DOMAINS`). Không bao giờ lưu hay đồng bộ lịch sử truy vấn DNS/web.

@@ -58,3 +58,8 @@
 ## 11. Trình duyệt WebView tích hợp, Cookie đăng nhập & SponsorBlock ẩn danh (Phase 22.5)
 - **Cookie & phiên đăng nhập WebView cục bộ:** Khi người dùng tự đăng nhập tài khoản Google/YouTube trong Trình duyệt bảo vệ của AdFilter, cookie chỉ lưu cục bộ trong sandbox WebView của chính thiết bị để đồng bộ lịch sử/kênh đăng ký trực tiếp với Google. AdFilter **không bao giờ đọc, sao chép hay gửi cookie/mật khẩu** ra ngoài. Miền `accounts.google.com` luôn nằm trong `PROTECTED_DOMAINS` (0 can thiệp JS/CSS).
 - **SponsorBlock ẩn danh (Opt-in, mặc định TẮT):** Khi người dùng chủ động bật **SponsorBlock**, ứng dụng chỉ gửi **4 ký tự hex đầu tiên của mã băm `SHA-256(videoId)`** tới `sponsor.ajay.app` để lấy danh sách mốc thời gian tài trợ; nhờ giao thức hash-prefix, máy chủ không biết chính xác video người dùng đang xem.
+
+## 12. AdFilter Smart DNS cho Smart TV & Router gia đình (Phase 23 — `v1.3.0`)
+- **0 nhật ký lịch sử truy vấn tên miền:** Máy chủ `server/smart-dns` (UDP 53 / DoH / DoT) **không ghi lại tên miền người dùng hoặc Smart TV đã truy cập**; chỉ ghi bộ đếm tổng ẩn danh (số truy vấn chặn/cho qua/từ chối/latency p95) phục vụ vận hành.
+- **Linked IP tạm thời & chống Open-Resolver:** Khi người dùng chủ động liên kết IP mạng nhà (bằng mã QR hoặc nút 1 chạm), hệ thống chỉ lưu ánh xạ tạm thời `IP → profileId` có thời hạn TTL (mặc định 24 giờ) và tự xóa khi hết hạn hoặc khi người dùng bấm **Gỡ IP**. Mọi IP chưa liên kết đều bị từ chối bằng `REFUSED`.
+- **Đồng bộ Whitelist an toàn:** Chỉ đồng bộ danh sách tên miền ngoại lệ người dùng chủ động chọn (tối đa 500 miền/hồ sơ) và luôn bảo toàn 100% `PROTECTED_DOMAINS` (ngân hàng, thanh toán, SSO) cùng các miền cập nhật/NTP cốt lõi của TV.

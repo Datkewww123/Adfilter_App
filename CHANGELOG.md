@@ -2,6 +2,17 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [1.3.0] - 2026-12-27
+
+### Added — Giai đoạn F: AdFilter Smart DNS cho toàn bộ Smart TV & Router gia đình (`Phase 23`)
+- **Bộ luật Smart TV & ACR Telemetry (`packages/core/filters/smart-tv-acr-ads.txt`):** Bổ sung 70+ dòng luật ABP chặn quảng cáo màn hình chính & thu thập ACR của Samsung Tizen, LG webOS, Roku, Hisense Vidaa, Vizio Inscape, Samba TV, Sony Bravia và Fire TV — nâng tổng bộ lọc Android lên **405 miền** (`0%` chặn nhầm `PROTECTED_DOMAINS`, NTP, cập nhật firmware và streaming cốt lõi).
+- **Lõi Smart DNS trong `@adfilter/core` (`packages/core/src/smartDns/`):** Bổ sung `dnsWireCodec.ts` (RFC 1035 parser/builder an toàn), `smartDnsSecurity.ts` (`LinkedIpRegistry` chống open-resolver, `SubnetRateLimiter` `/24` & `/56`, `SmartDnsMetricsTracker` Prometheus ẩn danh), `smartDnsPairing.ts` (mã 6 ký tự `ADF-XXX-XXX` + URI QR có chữ ký + đồng bộ whitelist <= 500 miền), và `smartDnsSetupGuides.ts` (9 hướng dẫn song ngữ `vi`/`en` cho Samsung, LG, Apple TV, Sony/Android TV, TP-Link, Asus, Viettel, FPT, VNPT).
+- **Dịch vụ `server/smart-dns` (`@adfilter/smart-dns`):** Hỗ trợ **UDP 53**, **DoH RFC 8484 (`/dns-query`)**, **DoT RFC 7858 (TLS 853)**, Control API QR/Linked IP/Whitelist, `/healthz`, `/metrics` (Prometheus), cập nhật `deploy/docker-compose.prod.yml`, `deploy/Caddyfile` và `deploy/.env.example`.
+- **Giao diện di động (`SmartDnsScreen.tsx` & `smartDnsBridge.ts`):** Tạo mã QR ghép nối, liên kết 1 chạm IP mạng nhà, đồng bộ whitelist điện thoại → TV (ràng buộc Pro `smart_dns_family`), mở miễn phí cả 9 hướng dẫn TV/Router; nối vào `SettingsScreen.tsx`, `App.tsx`, `TvHomeScreen.tsx` kèm test hồi quy Jest (`20/20 PASS`).
+- **Cổng kiểm định CI `pnpm smartdns:check` (16 cổng `verify:all`):** Bổ sung `scripts/run-smart-dns-check.ts`, cập nhật `.github/workflows/verify.yml`, tài liệu `docs/SMART_DNS_TV_ROUTER_GUIDE.md` và `PRIVACY.md` (Mục 12).
+- **Dự án mã nguồn mở GitHub đã tham khảo (Rule 12):** `AdguardTeam/AdGuardHome` (GPL-3.0), `AdguardTeam/dnsproxy` (Apache-2.0), `Perflyst/PiHoleBlocklist` (GPL-3.0), `hagezi/dns-blocklists` (GPL-3.0), `nextdns/nextdns` (MIT).
+- **Đồng bộ phiên bản `v1.3.0`:** Android (`versionCode 25`, `versionName "1.3.0"`), iOS (`CURRENT_PROJECT_VERSION = 25`, `MARKETING_VERSION = 1.3.0`) và toàn bộ workspace.
+
 ## [1.2.5] - 2026-12-25
 
 ### Added — YouTube 0s QC Full-Screen (`react-native-webview`), Spotify Real-Time Ad Shield & Bộ lọc DNS Thực chiến (`Phase 22.5`)

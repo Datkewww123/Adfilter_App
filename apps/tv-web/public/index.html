@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdFilter TV (v2.0.0)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="tv-root" id="tv-app" data-input-mode="dpad">
+    <header class="tv-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="AdFilter TV" class="brand-icon" />
+        <div>
+          <h1>AdFilter TV</h1>
+          <p class="subtitle">Smart DNS Pairing &amp; Clean Cast Receiver · v2.0.0</p>
+        </div>
+      </div>
+      <div class="platform-pill" id="platform-badge">SMART TV · 10-FOOT UI</div>
+    </header>
+
+    <section class="tv-grid">
+      <article class="card focused" tabindex="0" data-focus-id="pairing" id="card-pairing">
+        <span class="kicker">SMART DNS · MÃ GHÉP NỐI 6 SỐ</span>
+        <div class="pairing-code" id="pairing-code">ADF-202-6TV</div>
+        <p class="meta">Mở app AdFilter trên điện thoại → Smart DNS → nhập mã để liên kết IP mạng nhà (TTL 24h).</p>
+        <p class="endpoint">DNS 1: <strong>103.170.122.10</strong> · DNS 2: <strong>103.170.122.11</strong></p>
+      </article>
+
+      <article class="card" tabindex="0" data-focus-id="stats" id="card-stats">
+        <span class="kicker">THỐNG KÊ CHẶN TRÊN TV (0 LOG TRUY VẤN)</span>
+        <div class="stat-value" id="blocked-count">0</div>
+        <p class="meta">Truy vấn quảng cáo giao diện TV &amp; ACR telemetry đã chặn.</p>
+        <p class="endpoint" id="latency-note">Độ trễ lọc DNS p95: &lt; 15ms</p>
+      </article>
+    </section>
+
+    <section class="card receiver-card" tabindex="0" data-focus-id="receiver" id="card-receiver">
+      <div class="receiver-header">
+        <div>
+          <span class="kicker">CUSTOM CAST RECEIVER (0s QUẢNG CÁO)</span>
+          <h2 id="receiver-title">Sẵn sàng nhận luồng video sạch từ điện thoại</h2>
+        </div>
+        <span class="status-chip" id="playback-status">IDLE</span>
+      </div>
+      <p class="meta" id="receiver-url">Không lưu cookie, không MITM, từ chối mọi trang ngân hàng/SSO (PROTECTED_DOMAINS).</p>
+      <div class="controls-row">
+        <button type="button" class="tv-btn" tabindex="0" id="btn-seek-back">⏪ -15s</button>
+        <button type="button" class="tv-btn primary" tabindex="0" id="btn-play-pause">⏯ Phát / Tạm dừng</button>
+        <button type="button" class="tv-btn" tabindex="0" id="btn-seek-fwd">⏩ +15s</button>
+        <button type="button" class="tv-btn" tabindex="0" id="btn-new-code">🔄 Đổi mã ghép nối</button>
+      </div>
+    </section>
+
+    <footer class="tv-footer">
+      <span id="remote-hint">Remote: Mũi tên di chuyển · OK chọn · Return/Back (10009 / 461) quay lại</span>
+      <span id="input-mode-badge">Chế độ: D-PAD</span>
+    </footer>
+  </main>
+  <script src="./app.js"></script>
+</body>
+</html>

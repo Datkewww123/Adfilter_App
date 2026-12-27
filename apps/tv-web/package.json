@@ -1,0 +1,21 @@
+{
+  "name": "@adfilter/tv-web",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package:tv": "tsx scripts/package-tv-apps.ts"
+  },
+  "dependencies": {
+    "@adfilter/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}

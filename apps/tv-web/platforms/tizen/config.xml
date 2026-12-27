@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets"
+        xmlns:tizen="http://tizen.org/ns/widgets"
+        id="http://adfilter.app/tv"
+        version="2.0.0"
+        viewmodes="maximized">
+  <tizen:application id="adfiltertv.AdFilterTV" package="adfiltertv" required_version="5.0"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/screen.size.all"/>
+  <icon src="icon.svg"/>
+  <name>AdFilter TV</name>
+  <description>AdFilter Smart DNS Pairing &amp; Ad-Free Cast Receiver for Samsung Smart TV (0 query logs).</description>
+  <author email="support@adfilter.app" href="https://adfilter.app">AdFilter Team</author>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/productinfo"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape"
+                 context-menu="enable"
+                 background-support="disable"
+                 encryption="disable"
+                 install-location="auto"
+                 hwkey-event="enable"/>
+</widget>

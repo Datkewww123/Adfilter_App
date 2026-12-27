@@ -39,3 +39,21 @@
 		hide .env .git *.key *.pem
 	}
 }
+
+{$SMART_DNS_DOMAIN:dns.adfilter.app} {
+	import security_headers
+
+	request_body {
+		max_size 64KB
+	}
+
+	@smart_dns_paths path /dns-query /api/v1/smart-dns/* /healthz
+	handle @smart_dns_paths {
+		reverse_proxy smart-dns:8053 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	respond 404
+}

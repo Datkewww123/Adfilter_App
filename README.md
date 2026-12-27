@@ -1,11 +1,11 @@
-# AdFilter Mobile (`v1.2.5`)
+# AdFilter Mobile (`v1.3.0`)
 
-![Version](https://img.shields.io/badge/version-1.2.5-emerald)
+![Version](https://img.shields.io/badge/version-1.3.0-emerald)
 
 Ứng dụng chặn quảng cáo đa nền tảng **Android, iOS & Smart TV** xây dựng bằng **TypeScript + React Native** (kèm Native `VpnService` trên Android, Trình duyệt tích hợp `WebView` / `WKWebView`, 4 gói **Safari Content Blocker**, **Safari Web Extension MV3** và **DNS-over-HTTPS** trên iOS).
 
 ## Trạng thái dự án
-- **Phiên bản hiện tại:** `1.2.5` (**Phase 22.5: YouTube 0s QC Full-Screen `react-native-webview`, Spotify Real-Time Ad Shield & Bộ lọc DNS 343+ miền**)
+- **Phiên bản hiện tại:** `1.3.0` (**Phase 23: AdFilter Smart DNS cho toàn bộ Smart TV & Router gia đình — DoH/DoT/UDP 53, QR Linked IP & 405 miền lọc**)
 
 ## Tính năng chính
 - **Khiên VPN DNS Cục bộ (Android):** Chặn quảng cáo và trình theo dõi toàn hệ thống ở tầng DNS (`0.0.0.0` / `NXDOMAIN`) Dual-Stack IPv4/IPv6 không làm chậm băng thông, hỗ trợ tự động khôi phục sau khi khởi động lại máy (`BootCompletedReceiver`).
@@ -14,6 +14,10 @@
   - **Safari Web Extension (MV3)** tiêm Cosmetic CSS & YouTube Mobile Ad Defuser ở `document_start`, tự động bỏ qua Ngân hàng/Thanh toán/SSO.
   - **DNS-over-HTTPS (`NEDNSSettingsManager` & `.mobileconfig`)** chặn tên miền quảng cáo cho mọi ứng dụng ngoài Safari mà không cần VPN MITM.
   - **In-App Browser `WKWebView`** nạp `WKUserScript` + `WKContentRuleList`.
+- **AdFilter Smart DNS cho Smart TV & Router gia đình (Phase 23 — `v1.3.0`):**
+  - Mở rộng `smart-tv-acr-ads.txt` (nâng bộ lọc Android lên **405 miền**, `0%` chặn nhầm `PROTECTED_DOMAINS`, NTP, cập nhật firmware và streaming).
+  - Dịch vụ `server/smart-dns` (Node.js 22 built-in): UDP 53, DoH `/dns-query`, DoT 853, chống open-resolver (`LinkedIpRegistry`), chống khuếch đại `ANY`, giới hạn tốc độ `120 qps / subnet` (`/24` & `/56`), Prometheus `/metrics`, 0 lưu nhật ký truy vấn.
+  - Màn hình `SmartDnsScreen.tsx`: Liên kết QR / 1 chạm IP mạng nhà, đồng bộ whitelist điện thoại → TV và 9 hướng dẫn từng bước song ngữ `vi`/`en` cho Samsung, LG, Apple TV, Sony/Android TV, TP-Link, Asus, Viettel, FPT, VNPT.
 - **YouTube 0s QC Full-Screen, Spotify Real-Time & DNS 343+ miền (Phase 22.5 — `v1.2.5`):**
   - Chạy **`react-native-webview` thật** tải trực tiếp `m.youtube.com` Full-Screen (User-Agent sạch không `; wv`, bypass 0 can thiệp `accounts.google.com`, đồng bộ 100% tài khoản Google), diệt QC 3 lớp, **SponsorBlock hash-prefix ẩn danh** (Opt-in), phát nền và **Nút Khiên tròn nổi (`🛡️`)** bật/tắt DNS tại chỗ cho Chrome đọc truyện.
   - Mở rộng bộ lọc lên **343 miền DNS Android** & 4 gói iOS JSON (giữ mở miền phát nhạc lõi Spotify và 20 miền ngân hàng).
@@ -40,7 +44,8 @@ pnpm verify                     # Chạy tsc --noEmit + vitest (core) + jest (mo
 pnpm tv:check                   # Kiểm định Android TV / Fire TV (manifest, banner 320x180, RAM thấp)
 pnpm cast:check                 # Kiểm định Clean Cast / AirPlay 2 / DLNA & chống SSRF
 pnpm media:check                # Kiểm định bộ lọc DNS >= 300 miền, YouTube WebView Pro & Spotify real-time
-pnpm verify:all                 # Chạy đủ 15 cổng kiểm định chất lượng & bảo mật
+pnpm smartdns:check             # Kiểm định Smart TV/ACR filter, anti-open-resolver, DoH/DoT/UDP & 9 hướng dẫn
+pnpm verify:all                 # Chạy đủ 16 cổng kiểm định chất lượng & bảo mật
 pnpm compile:mobile             # Xuất rule cho Android (assets/blocklist.txt) và 4 gói iOS (SharedRulePacks/blocker-*.json)
 pnpm -F AdFilterMobile android  # Chạy ứng dụng lên máy ảo hoặc thiết bị Android
 ```

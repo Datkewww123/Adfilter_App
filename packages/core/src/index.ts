@@ -1,4 +1,4 @@
-export const version = '1.2.5';
+export const version = '1.3.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -62,5 +62,9 @@ export * from './cast/mediaStreamExtractor';
 export * from './cast/dlnaUpnpProtocol';
 export * from './cast/castSessionController';
 export * from './youtube/sponsorBlock';
+export * from './smartDns/dnsWireCodec';
+export * from './smartDns/smartDnsSecurity';
+export * from './smartDns/smartDnsPairing';
+export * from './smartDns/smartDnsSetupGuides';
 export * from './compile/android';
 export * from './compile/ios';

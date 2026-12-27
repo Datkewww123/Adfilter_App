@@ -752,5 +752,320 @@
     "action": {
       "type": "block"
     }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.samsung\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.samsung\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.samsungknox\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.samsungknox\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?aic\\.cdpbeacon\\.lgtvcommon\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?aic\\.cdpbeacon\\.lgtvcommon\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?telemetry\\.vidaa\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?telemetry\\.vidaa\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.hisense\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.hisense\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.sony\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?metrics\\.sony\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.sony\\.tv[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?analytics\\.sony\\.tv[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?device-metrics-us\\.amazon\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?device-metrics-us\\.amazon\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?device-metrics-us-2\\.amazon\\.com[/:?&=]",
+      "resource-type": [
+        "script",
+        "raw",
+        "image"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+://+([^:/]+\\.)?device-metrics-us-2\\.amazon\\.com[/:?&=]",
+      "resource-type": [
+        "document"
+      ],
+      "unless-domain": [
+        "*youtube.com",
+        "*youtu.be"
+      ],
+      "load-context": [
+        "child-frame"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
   }
 ]

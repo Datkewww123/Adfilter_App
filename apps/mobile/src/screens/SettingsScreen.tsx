@@ -45,6 +45,7 @@ export interface SettingsScreenProps {
   onOpenAppProtection?: () => void;
   onOpenTvMode?: () => void;
   onOpenCastRemote?: () => void;
+  onOpenSmartDns?: () => void;
 }
 
 export function SettingsScreen({
@@ -56,6 +57,7 @@ export function SettingsScreen({
   onOpenAppProtection,
   onOpenTvMode,
   onOpenCastRemote,
+  onOpenSmartDns,
 }: SettingsScreenProps): React.JSX.Element {
   const topInset = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 44;
   const t = getStrings(language).settings;
@@ -474,6 +476,19 @@ export function SettingsScreen({
               {language === 'en'
                 ? 'Clean TV Casting (Google Cast / AirPlay 2 / DLNA)'
                 : 'Truyền phát sạch QC lên TV (Google Cast / AirPlay 2 / DLNA)'}
+            </Text>
+          </Pressable>
+        ) : null}
+
+        {onOpenSmartDns ? (
+          <Pressable
+            testID="open-smart-dns-button"
+            onPress={onOpenSmartDns}
+            style={styles.secondaryBtn}>
+            <Text style={styles.secondaryBtnText}>
+              {language === 'en'
+                ? 'AdFilter Smart DNS for Smart TV & Router (QR)'
+                : 'AdFilter Smart DNS cho Smart TV & Router (QR)'}
             </Text>
           </Pressable>
         ) : null}

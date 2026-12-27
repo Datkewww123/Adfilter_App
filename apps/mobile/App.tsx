@@ -12,6 +12,7 @@ import { HomeScreen } from './src/screens/HomeScreen';
 import { IosBlockerScreen } from './src/screens/IosBlockerScreen';
 import { OnboardingScreen } from './src/screens/OnboardingScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
+import { SmartDnsScreen } from './src/screens/SmartDnsScreen';
 import { StatsScreen } from './src/screens/StatsScreen';
 import { SubscriptionScreen } from './src/screens/SubscriptionScreen';
 import { TvBrowserScreen } from './src/screens/TvBrowserScreen';
@@ -46,6 +47,7 @@ function App({ initialShowOnboarding = false }: AppProps): React.JSX.Element {
   const [showTvMode, setShowTvMode] = useState<boolean>(() => isRunningOnTvHardware());
   const [showTvBrowser, setShowTvBrowser] = useState<boolean>(false);
   const [showCastRemote, setShowCastRemote] = useState<boolean>(false);
+  const [showSmartDns, setShowSmartDns] = useState<boolean>(false);
   const [showYoutubeFullScreen, setShowYoutubeFullScreen] = useState<boolean>(
     !initialShowOnboarding && !isRunningOnTvHardware(),
   );
@@ -228,6 +230,10 @@ function App({ initialShowOnboarding = false }: AppProps): React.JSX.Element {
           language={language}
           onOpenTvBrowser={() => setShowTvBrowser(true)}
           onOpenAppProtection={() => setShowAppProtection(true)}
+          onOpenSmartDns={() => {
+            setShowTvMode(false);
+            setShowSmartDns(true);
+          }}
           onExitTvMode={() => setShowTvMode(false)}
         />
       </View>
@@ -245,6 +251,22 @@ function App({ initialShowOnboarding = false }: AppProps): React.JSX.Element {
           onBack={() => setShowCastRemote(false)}
           onOpenSubscription={() => {
             setShowCastRemote(false);
+            setShowSubscription(true);
+          }}
+        />
+      </View>
+    );
+  }
+
+  if (showSmartDns) {
+    return (
+      <View style={styles.root}>
+        <StatusBar barStyle="light-content" />
+        <SmartDnsScreen
+          language={language}
+          onBack={() => setShowSmartDns(false)}
+          onOpenSubscription={() => {
+            setShowSmartDns(false);
             setShowSubscription(true);
           }}
         />
@@ -320,6 +342,7 @@ function App({ initialShowOnboarding = false }: AppProps): React.JSX.Element {
             onOpenAppProtection={() => setShowAppProtection(true)}
             onOpenTvMode={() => setShowTvMode(true)}
             onOpenCastRemote={() => setShowCastRemote(true)}
+            onOpenSmartDns={() => setShowSmartDns(true)}
           />
         )}
       </View>

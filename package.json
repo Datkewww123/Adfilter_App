@@ -1,7 +1,7 @@
 {
   "name": "adfilter-app",
   "private": true,
-  "version": "1.2.5",
+  "version": "1.3.0",
   "packageManager": "pnpm@12.11.2",
   "scripts": {
     "test": "pnpm -r test",
@@ -21,6 +21,7 @@
     "tv:check": "pnpm -F @adfilter/core tv:check",
     "cast:check": "pnpm -F @adfilter/core cast:check",
     "media:check": "pnpm -F @adfilter/core media:check",
-    "verify:all": "pnpm verify && pnpm compile:mobile && pnpm rules:sign && pnpm ota:drill && pnpm watcher:canary && pnpm sentinel:dry-run && pnpm ai:eval-ops && pnpm security:audit && pnpm hardening:soak && pnpm beta:readiness && pnpm rc:check && pnpm launch:check && pnpm tv:check && pnpm cast:check && pnpm media:check"
+    "smartdns:check": "pnpm -F @adfilter/core smartdns:check",
+    "verify:all": "pnpm verify && pnpm compile:mobile && pnpm rules:sign && pnpm ota:drill && pnpm watcher:canary && pnpm sentinel:dry-run && pnpm ai:eval-ops && pnpm security:audit && pnpm hardening:soak && pnpm beta:readiness && pnpm rc:check && pnpm launch:check && pnpm tv:check && pnpm cast:check && pnpm media:check && pnpm smartdns:check"
   }
 }

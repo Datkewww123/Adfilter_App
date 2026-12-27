@@ -1,6 +1,7 @@
 packages:
   - "packages/*"
   - "apps/*"
+  - "server/*"
 nodeLinker: hoisted
 allowBuilds:
   esbuild: true

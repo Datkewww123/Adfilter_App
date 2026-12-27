@@ -24,6 +24,7 @@ export interface TvHomeScreenProps {
   language?: AppLanguage;
   onOpenTvBrowser: () => void;
   onOpenAppProtection: () => void;
+  onOpenSmartDns?: () => void;
   onExitTvMode: () => void;
 }
 
@@ -39,6 +40,7 @@ export function TvHomeScreen({
   language = 'vi',
   onOpenTvBrowser,
   onOpenAppProtection,
+  onOpenSmartDns,
   onExitTvMode,
 }: TvHomeScreenProps): React.JSX.Element {
   const isEn = language === 'en';
@@ -267,6 +269,22 @@ export function TvHomeScreen({
           {isEn ? '← Switch to Phone Layout' : '← Quay về Giao diện Điện thoại'}
         </Text>
       </Pressable>
+
+      {onOpenSmartDns ? (
+        <Pressable
+          testID="tv-open-smart-dns-tile"
+          accessible
+          focusable
+          accessibilityRole="button"
+          onPress={onOpenSmartDns}
+          style={styles.exitBtn}>
+          <Text style={styles.exitBtnText}>
+            {isEn
+              ? 'AdFilter Smart DNS (QR & Router Guides)'
+              : 'AdFilter Smart DNS (Liên kết QR & Hướng dẫn Router)'}
+          </Text>
+        </Pressable>
+      ) : null}
 
       <View style={styles.dpadBar}>
         <Text testID="tv-focused-node-label" style={styles.dpadLabel}>

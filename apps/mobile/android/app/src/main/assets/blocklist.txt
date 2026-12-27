@@ -1,11 +1,17 @@
 # AdFilter Android DNS Blocklist
-# rulesVersion: 2026-12-25
-# domains: 343
+# rulesVersion: 2026-12-27
+# domains: 405
 2mdn.net
 33across.com
 3lift.com
 accesstrade.vn
+acr0.samsungcloudsolution.com
 ad-assets.bigo.sg
+ad.hisense.com
+ad.lgappstv.com
+ad.samsungadhub.com
+ad.sony.tv
+ad.vidaa.com
 ad.zing.vn
 adblade.com
 adcash.com
@@ -37,16 +43,20 @@ ads-sg.tiktok.com
 ads-truyentranh.com
 ads-twitter.com
 ads.24h.com.vn
+ads.aimitv.com
 ads.appota.com
 ads.dantri.com.vn
 ads.huawei.com
 ads.kenh14.vn
 ads.linkedin.com
 ads.reddit.com
+ads.roku.com
+ads.samsung.com
 ads.soha.vn
 ads.thanhnien.vn
 ads.tiktok.com
 ads.tuoitre.vn
+ads.vidaa.com
 ads.vietnamnet.vn
 ads.zalo.me
 adsafeprotected.com
@@ -60,14 +70,21 @@ adtima-media.zadn.vn
 adtima.vn
 adtimaserver.vn
 adtrue.com
+advertising.amazon.com
 agkn.com
+aic.api.adts.lgtvcommon.com
+aic.cdpbeacon.lgtvcommon.com
+aic.recommend.lgtvcommon.com
 al5sm.com
+amarillo.logs.roku.com
 amazon-adsystem.com
 ambient.vn
 ambientdigitalgroup.com
 amplitude.com
 an.facebook.com
 an.yandex.ru
+analytics.samsungknox.com
+analytics.sony.tv
 analytics.spotify.com
 analytics.tiktok.com
 analytics.twitter.com
@@ -85,6 +102,7 @@ appsflyer.com
 audience.facebook.com
 audio-ads.scdn.co
 audio4-fa.scdn.co
+austin.logs.roku.com
 b52club-ads.net
 banner-truyen.com
 bat.bing.com
@@ -109,19 +127,25 @@ clarity.ms
 clck.ru
 cleverads.vn
 clickadu.com
+cloudservices.roku.com
+cognitivlabs.com
 comscore.com
 connatix.com
 connect.facebook.net
 contentad.net
 contextweb.com
+cooper.logs.roku.com
 crashdump.spotify.com
 crazyegg.com
 criteo.com
 criteo.net
 crwdcntrl.net
 ct.pinterest.com
+customer-feedbacks.web.roku.com
 dable.io
 demdex.net
+device-metrics-us-2.amazon.com
+device-metrics-us.amazon.com
 dianomi.com
 digitalturbine.com
 districtm.io
@@ -146,6 +170,7 @@ ezoic.net
 ezojs.com
 firebase-settings.crashlytics.com
 flashtalking.com
+flingo.tv
 flurry.com
 freestar.com
 fullstory.com
@@ -153,6 +178,7 @@ fwmrm.net
 fyber.com
 gabo-receiver-service.spotify.com
 galaksion.com
+game.internetat.tv
 gameanalytics.com
 gammaplatform.com
 gammassp.com
@@ -165,6 +191,7 @@ googleadservices.com
 googlesyndication.com
 googletagmanager.com
 googletagservices.com
+gpm.samsungqbe.com
 graph-video.facebook.com
 gumgum.com
 heap.io
@@ -184,6 +211,7 @@ inner-active.mobi
 innity.com
 innity.net
 innovid.com
+inscape.tv
 ironsource.mobi
 ironsrc.com
 ironsrc.mobi
@@ -195,6 +223,10 @@ kissmetrics.com
 kochava.com
 krxd.net
 lavadigital.net
+lcprd1.samsungcloudsolution.net
+lgad.cjpowercast.com
+lgsmartad.com
+liberty.logs.roku.com
 liftoff-creatives.io
 liftoff.io
 ligatus.com
@@ -203,6 +235,7 @@ liveintent.com
 liveramp.com
 log-va.tiktokv.com
 log.spotify.com
+log.vidaa.com
 log2.spotify.com
 logrocket.io
 logservice.hicloud.com
@@ -210,6 +243,7 @@ loopme.com
 loopme.me
 lotame.com
 luckyorange.com
+mads.amazon.com
 magiamgia.space
 masoffer.com
 mathtag.com
@@ -218,6 +252,9 @@ media.net
 mediamath.com
 mediavine.com
 metrics.data.hicloud.com
+metrics.hisense.com
+metrics.samsung.com
+metrics.sony.com
 mgid.com
 mintegral.com
 mintegral.net
@@ -236,7 +273,9 @@ mwork.vn
 narrative.io
 nativo.com
 newrelic.com
+ngfts.lge.com
 nhacai88-promo.com
+noticefile.samsungcloudsolution.com
 novanet.vn
 nr-data.net
 ogury.com
@@ -245,6 +284,8 @@ onclickads.net
 onclkds.com
 onesignal.com
 openx.net
+osb-apps.samsungqbe.com
+osb-v2.samsungqbe.com
 outbrain.com
 pangle-ads.com
 pangle.io
@@ -277,7 +318,9 @@ quangcaovn.net
 quantcount.com
 quantserve.com
 raptive.com
+ravm.tv
 rayjump.com
+rdx2.lgtvsdp.com
 realsrv.com
 revcontent.com
 richads.com
@@ -285,7 +328,13 @@ rikvipchinhhang.com
 rlcdn.com
 rollerads.com
 rubiconproject.com
+samba.tv
+sambavideo.com
+samsungacr.com
+samsungads.com
+samsungrm.net
 scorecardresearch.com
+scribe.logs.roku.com
 segment.com
 segment.io
 sentry.io
@@ -297,6 +346,8 @@ singular.net
 sizmek.com
 smaato.net
 smartadserver.com
+smartclip.com
+smartclip.net
 snap.licdn.com
 snigelweb.com
 sovrn.com
@@ -304,6 +355,9 @@ spclient-ads.spotify.com
 spotx.tv
 spotxchange.com
 springserve.com
+ssm1.internet.sony.tv
+ssm2.internet.sony.tv
+ssm3.internet.sony.tv
 start.io
 startappexchange.com
 startappservice.com
@@ -316,21 +370,28 @@ tapad.com
 tapjoy.com
 tapjoyads.com
 teads.tv
+telemetry.vidaa.com
 tenjin.com
 tenjin.io
+traces.sr.roku.com
 trafficjunky.net
 trafficstars.com
 tremorhub.com
 triplelift.com
 tsyndicate.com
 turn.com
+tvinteractive.tv
+unagi-na.amazon.com
 undertone.com
+unified-ter-na.vidaahub.com
 unityads.unity3d.com
 unrulymedia.com
 ureka.vn
 urekamedia.vn
+us.ibs.lgappstv.com
 vatgia-ad.vn
 vcmedia.vn
+vdterms.samsungcloudsolution.com
 verve.com
 vidazoo.com
 video-ads.spotify.com
@@ -341,6 +402,7 @@ yandexadexchange.net
 yieldlove.com
 yieldmo.com
 yomedia.vn
+yumenetworks.com
 zemanta.com
 zergnet.com
 zeropark.com

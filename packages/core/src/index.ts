@@ -1,4 +1,4 @@
-export const version = '1.3.0';
+export const version = '2.0.0';
 
 export * from './types';
 export * from './domainMatcher';
@@ -58,6 +58,7 @@ export * from './release/smartTvReadiness';
 export * from './tv/tvFocusNavigation';
 export * from './tv/tvLowRamProfile';
 export * from './tv/androidTvStoreAudit';
+export * from './tv/smartTvStorePackagingAudit';
 export * from './cast/mediaStreamExtractor';
 export * from './cast/dlnaUpnpProtocol';
 export * from './cast/castSessionController';

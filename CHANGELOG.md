@@ -2,6 +2,18 @@
 
 Mọi thay đổi đáng chú ý của dự án **AdFilter Mobile** được ghi nhận tại đây.
 
+## [2.0.0] - 2026-12-27
+
+### Added — Giai đoạn F (Hoàn tất 24 Phase): Samsung Tizen (`.wgt`), LG webOS (`.ipk`) & Apple tvOS (`Phase 24`)
+- **Workspace `apps/tv-web` (`@adfilter/tv-web`):** Giao diện 10-foot 1920×1080 dark-mode, mã ghép nối Smart DNS 6 ký tự (`ADF-XXX-XXX`), thống kê QC/ACR đã chặn trên TV, **Custom Cast Receiver** lọc bỏ QC HLS/MP4 (từ chối tuyệt đối `PROTECTED_DOMAINS`).
+- **Bộ điều hợp Remote gốc (`apps/tv-web/src/remotes/`):** **Samsung One Remote** (`tizenOneRemote.ts`: `Return=10009`, `MediaPlayPause=10252`, `Rewind=412`, `FastForward=417`) và **LG Magic Remote** (`webosMagicRemote.ts`: `Back=461`, `webOS.platformBack()`, `cursorStateChange` chuyển đổi mượt giữa con trỏ chuột bay và D-Pad).
+- **Đóng gói `.wgt` / `.ipk` (`apps/tv-web/platforms/` & `scripts/package-tv-apps.ts`):** `tizen/config.xml` (`tv-samsung`, `hwkey-event="enable"`, `tv.inputdevice`), `webos/appinfo.json` (`disableBackHistoryAPI: true`, `1920x1080`), lệnh `pnpm package:tv`.
+- **Target Apple TV (`apps/mobile/ios/AdFilterTVOS/` & `tvOsSyncBridge.ts`):** `Info.plist` (ATS bảo mật), `AdFilterTVOS.entitlements` (iCloud KVS + App Group), `AdTvOsICloudSync.swift` (`NSUbiquitousKeyValueStore` đồng bộ mã ghép nối & whitelist iPhone ↔ Apple TV, 0 lịch sử truy vấn), `AdTvOsReceiverViewController.swift` (`AVPlayer` / AirPlay 2 & Siri Remote), nối nút đồng bộ iCloud vào `SmartDnsScreen.tsx` kèm test hồi quy Jest.
+- **Bộ kiểm định 3 chợ TV & Cổng CI thứ 17 (`pnpm tvstore:check`):** `smartTvStorePackagingAudit.ts`, `run-tv-store-check.ts`, tích hợp vào `verify:all` & `.github/workflows/verify.yml`.
+- **Hồ sơ nộp duyệt & Tổng kết 24 Phase:** `docs/SMART_TV_STORE_SUBMISSION_v2.md` (Samsung Seller Office + lưu ý đăng ký kinh doanh, LG Seller Lounge, App Store Connect tvOS), `docs/RELEASE_NOTES_v2.0.0.md`, `PRIVACY.md` (Mục 13).
+- **Dự án mã nguồn mở GitHub đã tham khảo (Rule 12):** `jellyfin/jellyfin-tizen` (GPL-2.0), `jellyfin/jellyfin-webos` (MPL-2.0), `react-native-tvos/react-native-tvos` (MIT).
+- **Đồng bộ phiên bản lớn `v2.0.0`:** Android (`versionCode 26`, `versionName "2.0.0"`), iOS (`CURRENT_PROJECT_VERSION = 26`, `MARKETING_VERSION = 2.0.0`) và cả 5 workspace.
+
 ## [1.3.0] - 2026-12-27
 
 ### Added — Giai đoạn F: AdFilter Smart DNS cho toàn bộ Smart TV & Router gia đình (`Phase 23`)

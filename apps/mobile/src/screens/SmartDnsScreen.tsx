@@ -25,6 +25,7 @@ import {
   getSmartDnsState,
   syncWhitelistFromPhone,
 } from '../smartDns/smartDnsBridge';
+import { syncSmartDnsWithICloud } from '../tv/tvOsSyncBridge';
 
 export interface SmartDnsScreenProps {
   language?: AppLanguage;
@@ -153,6 +154,15 @@ export function SmartDnsScreen({
       isEn
         ? 'Unlinked household IP from Smart DNS.'
         : 'Đã gỡ liên kết IP mạng nhà khỏi Smart DNS.',
+    );
+  };
+
+  const handleSyncICloudTvOs = async (): Promise<void> => {
+    const synced = await syncSmartDnsWithICloud();
+    setFeedback(
+      isEn
+        ? `Synced Smart DNS config (${synced.pairingCode}) to Apple TV via iCloud KVS.`
+        : `Đã đồng bộ cấu hình Smart DNS (${synced.pairingCode}) sang Apple TV qua iCloud KVS (0 lịch sử truy vấn).`,
     );
   };
 
@@ -377,6 +387,18 @@ export function SmartDnsScreen({
             {isEn
               ? 'Sync Whitelist to Smart DNS'
               : 'Đồng bộ Whitelist lên Smart DNS'}
+          </Text>
+        </Pressable>
+        <Pressable
+          testID="smart-dns-icloud-sync-button"
+          onPress={() => {
+            void handleSyncICloudTvOs();
+          }}
+          style={[styles.secondaryBtn, { marginTop: 8 }]}>
+          <Text style={styles.secondaryBtnText}>
+            {isEn
+              ? 'Sync to Apple TV (iCloud KVS)'
+              : 'Đồng bộ sang Apple TV (iCloud KVS)'}
           </Text>
         </Pressable>
       </View>

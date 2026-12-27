@@ -1,6 +1,6 @@
 {
   "name": "@adfilter/core",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
@@ -20,7 +20,8 @@
     "tv:check": "tsx scripts/run-tv-check.ts",
     "cast:check": "tsx scripts/run-cast-check.ts",
     "media:check": "tsx scripts/run-media-shield-check.ts",
-    "smartdns:check": "tsx scripts/run-smart-dns-check.ts"
+    "smartdns:check": "tsx scripts/run-smart-dns-check.ts",
+    "tvstore:check": "tsx scripts/run-tv-store-check.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

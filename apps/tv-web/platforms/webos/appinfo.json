@@ -1,0 +1,18 @@
+{
+  "id": "com.adfilter.tv",
+  "version": "2.0.0",
+  "vendor": "AdFilter",
+  "type": "web",
+  "main": "index.html",
+  "title": "AdFilter TV",
+  "icon": "icon.svg",
+  "largeIcon": "icon.svg",
+  "iconColor": "#0B1220",
+  "bgColor": "#0B1220",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "supportsAudioGuidance": true,
+  "requiredPermissions": [
+    "time.query"
+  ]
+}

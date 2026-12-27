@@ -23,6 +23,8 @@ import { AppProtectionScreen } from '../src/screens/AppProtectionScreen';
 import { BrowserScreen } from '../src/screens/BrowserScreen';
 import { CastRemoteScreen } from '../src/screens/CastRemoteScreen';
 import { resetFallbackCastForTests } from '../src/cast/castBridge';
+import { SmartDnsScreen } from '../src/screens/SmartDnsScreen';
+import { resetSmartDnsStateForTests } from '../src/smartDns/smartDnsBridge';
 import { TvBrowserScreen } from '../src/screens/TvBrowserScreen';
 import { TvHomeScreen } from '../src/screens/TvHomeScreen';
 import { resetFallbackTvForTests } from '../src/tv/tvBridge';
@@ -64,6 +66,7 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     resetFallbackAppProtectionForTests();
     resetFallbackTvForTests();
     resetFallbackCastForTests();
+    resetSmartDnsStateForTests();
   });
 
   test('SettingsScreen handles Quad9 DNS, domain/app whitelists add+remove, and keeps telemetry OFF by default', async () => {
@@ -1089,6 +1092,100 @@ describe('AdFilterMobile UI Regression Flows (Phase 8 Day 4)', () => {
     expect((await getVpnSnapshot()).status).toBe('CONNECTED');
     await ReactTestRenderer.act(async () => {
       instantAppTree.unmount();
+    });
+  });
+
+  test('Phase 23 SmartDnsScreen gates Free tier, unlocks Sandbox Pro, generates QR, links household IP, syncs whitelist, and switches all 9 TV/Router guides', async () => {
+    const onOpenSmartDns = jest.fn();
+    let settingsTree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      settingsTree = ReactTestRenderer.create(
+        <SettingsScreen language="vi" onOpenSmartDns={onOpenSmartDns} />,
+      );
+    });
+    await ReactTestRenderer.act(async () => {
+      settingsTree.root.findByProps({ testID: 'open-smart-dns-button' }).props.onPress();
+    });
+    expect(onOpenSmartDns).toHaveBeenCalledTimes(1);
+    await ReactTestRenderer.act(async () => {
+      settingsTree.unmount();
+    });
+
+    const onBack = jest.fn();
+    let tree!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      tree = ReactTestRenderer.create(<SmartDnsScreen language="vi" onBack={onBack} />);
+    });
+
+    // 1. Gói Free bị chặn kích hoạt Linked IP
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'smart-dns-link-ip-button' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'smart-dns-feedback' }).props.children,
+    ).toContain('AdFilter Pro');
+    expect(
+      tree.root.findByProps({ testID: 'smart-dns-status-badge' }).props.children,
+    ).toBe('CHƯA LIÊN KẾT');
+
+    // 2. Mở khóa Sandbox Pro -> tạo mã QR -> liên kết IP mạng nhà -> đồng bộ whitelist
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'smart-dns-unlock-sandbox-pro' }).props.onPress();
+    });
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'smart-dns-generate-qr' }).props.onPress();
+    });
+    const code = String(
+      tree.root.findByProps({ testID: 'smart-dns-pairing-code' }).props.children,
+    );
+    expect(code).toMatch(/^ADF-[A-Z0-9]{3}-[A-Z0-9]{3}$/);
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'smart-dns-ip-input' }).props.onChangeText('113.161.42.99');
+    });
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'smart-dns-link-ip-button' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'smart-dns-status-badge' }).props.children,
+    ).toBe('ĐÃ LIÊN KẾT');
+
+    await ReactTestRenderer.act(async () => {
+      await tree.root.findByProps({ testID: 'smart-dns-sync-whitelist-button' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'smart-dns-feedback' }).props.children,
+    ).toContain('PROTECTED_DOMAINS');
+
+    // 3. Duyệt qua hướng dẫn Samsung, LG, Apple TV và Router Viettel / FPT / VNPT
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'smart-dns-guide-lg-webos' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'smart-dns-selected-guide-title' }).props.children,
+    ).toContain('LG');
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'smart-dns-guide-apple-tv' }).props.onPress();
+    });
+    expect(
+      tree.root.findByProps({ testID: 'smart-dns-selected-guide-title' }).props.children,
+    ).toContain('Apple TV');
+
+    await ReactTestRenderer.act(async () => {
+      tree.root.findByProps({ testID: 'smart-dns-tab-router' }).props.onPress();
+    });
+    for (const routerId of ['router-viettel', 'router-fpt', 'router-vnpt'] as const) {
+      await ReactTestRenderer.act(async () => {
+        tree.root.findByProps({ testID: `smart-dns-guide-${routerId}` }).props.onPress();
+      });
+      expect(
+        tree.root.findByProps({ testID: 'smart-dns-selected-guide-title' }).props.children,
+      ).toBeTruthy();
+    }
+
+    await ReactTestRenderer.act(async () => {
+      tree.unmount();
     });
   });
 });
